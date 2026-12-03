@@ -8,6 +8,7 @@ async function getClient() {
   if (cachedClient) return cachedClient;
   const client = new MongoClient(process.env.MONGODB_URI);
   await client.connect();
+  await client.db('kindearth').collection('waitlist').createIndex({ email: 1 }, { unique: true });
   cachedClient = client;
   return client;
 }
@@ -100,13 +101,27 @@ module.exports = async (req, res) => {
       // resend a fresh token if they signed up again before confirming
       await collection.updateOne({ email: cleanEmail }, { $set: { token, tokenCreatedAt: new Date().toISOString() } });
     } else {
-      await collection.insertOne({
-        email: cleanEmail,
-        confirmed: false,
-        token,
-        joinedAt: new Date().toISOString(),
-        tokenCreatedAt: new Date().toISOString()
-      });
+      try {
+        await collection.insertOne({
+          email: cleanEmail,
+          confirmed: false,
+          token,
+          joinedAt: new Date().toISOString(),
+          tokenCreatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        // Duplicate key: another request for the same email won the race and inserted first.
+        if (err && err.code === 11000) {
+          const raceDoc = await collection.findOne({ email: cleanEmail });
+          if (raceDoc && raceDoc.confirmed) {
+            const count = await collection.countDocuments({ confirmed: true });
+            return res.status(200).json({ message: 'Already confirmed, you are on the list!', count });
+          }
+          await collection.updateOne({ email: cleanEmail }, { $set: { token, tokenCreatedAt: new Date().toISOString() } });
+        } else {
+          throw err;
+        }
+      }
     }
 
     await sendConfirmationEmail(cleanEmail, token, origin);

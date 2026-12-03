@@ -50,13 +50,15 @@ module.exports = async (req, res) => {
 
     if (!entry) {
       res.setHeader('Content-Type', 'text/html');
-      return res.status(400).send(page('Link not found', 'This confirmation link is invalid or has already been used.', false));
+      return res.status(400).send(page('Link not found', 'This confirmation link is invalid.', false));
     }
 
     if (!entry.confirmed) {
+      // Keep the token around (don't $unset it) so this stays safe to hit more than once —
+      // email security scanners prefetch links before the user ever clicks them.
       await collection.updateOne(
         { token: token },
-        { $set: { confirmed: true, confirmedAt: new Date().toISOString() }, $unset: { token: "" } }
+        { $set: { confirmed: true, confirmedAt: new Date().toISOString() } }
       );
     }
 
