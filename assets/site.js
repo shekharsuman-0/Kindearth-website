@@ -90,7 +90,7 @@
   document.querySelectorAll('[data-share]').forEach(function(btn){
     var note = document.getElementById(btn.getAttribute('aria-describedby') || '');
     btn.addEventListener('click', async function(){
-      var data = { title: 'KindEarth', text: 'No one should have to care alone. KindEarth is building tools for people who look after community animals.', url: 'https://www.kindearth.app/' };
+      var data = { title: 'KindEarth', text: 'No one should have to care alone. KindEarth is building a family of small apps that make everyday kindness easy.', url: 'https://www.kindearth.app/' };
       try {
         if (navigator.share) { await navigator.share(data); return; }
         await navigator.clipboard.writeText(data.url);
