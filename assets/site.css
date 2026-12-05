@@ -896,3 +896,8 @@
   @media (max-width:760px){ .vision{ grid-template-columns:1fr; gap:1.4rem; } }
   .footer-cols{ grid-template-columns:repeat(3,1fr); }
   @media (max-width:560px){ .footer-cols{ grid-template-columns:1fr 1fr; } }
+
+  /* logo: transparent (no badge); a soft light outline keeps it readable on dark sections */
+  .nav-logo{ background:none; padding:0; border-radius:0; box-shadow:none; }
+  .nav-logo img{ filter:drop-shadow(0 0 1px rgba(254,250,224,.95)) drop-shadow(0 0 6px rgba(254,250,224,.75)); }
+  @media (max-width:900px){ .nav-logo{ padding:0; } }
