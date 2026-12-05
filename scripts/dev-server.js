@@ -7,15 +7,20 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { createHandler } = require('../api/early-access');
+const { createHandler: createNotifyHandler } = require('../api/notify');
 const { createMemoryDb } = require('./memory-db');
 
 const PORT = Number(process.env.PORT) || 8787;
 const ROOT = path.resolve(__dirname, '..');
 const db = createMemoryDb({ failInserts: process.argv.includes('--fail') });
-const handler = createHandler({
+const options = {
   getDb: async () => db,
   allowedOrigins: [`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`],
-});
+};
+const handlers = {
+  '/api/early-access': createHandler(options),
+  '/api/notify': createNotifyHandler(options),
+};
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
@@ -28,13 +33,14 @@ function withHelpers(res) {
 http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
 
-  if (url.pathname === '/api/early-access') {
+  const handler = handlers[url.pathname];
+  if (handler) {
     let raw = '';
     req.on('data', (c) => { raw += c; if (raw.length > 10_000) req.destroy(); });
     req.on('end', async () => {
       try { req.body = (req.headers['content-type'] || '').includes('application/json') ? JSON.parse(raw || '{}') : raw; } catch { req.body = raw; }
       await handler(req, withHelpers(res));
-      if (req.method === 'POST') console.log('stored so far:', JSON.stringify(db.store.early_access || []));
+      if (req.method === 'POST') console.log('stored so far:', JSON.stringify({ early_access: db.store.early_access || [], app_updates: db.store.app_updates || [] }));
     });
     return;
   }

@@ -8,7 +8,7 @@ function matches(doc, query) {
   });
 }
 
-function createMemoryDb({ uniqueKeys = { early_access: 'contact' }, failInserts = false } = {}) {
+function createMemoryDb({ uniqueKeys = { early_access: 'contact', app_updates: 'contact' }, failInserts = false } = {}) {
   const store = {};
   return {
     store,

@@ -901,3 +901,25 @@
   .nav-logo{ background:none; padding:0; border-radius:0; box-shadow:none; }
   .nav-logo img{ filter:drop-shadow(0 0 1px rgba(254,250,224,.95)) drop-shadow(0 0 6px rgba(254,250,224,.75)); }
   @media (max-width:900px){ .nav-logo{ padding:0; } }
+
+  /* =============== notify me about new apps =============== */
+  .notify-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; }
+  @media (max-width:900px){ .notify-wrap{ grid-template-columns:1fr; } }
+  .notify-lede{ max-width:46ch; font-size:1.05rem; margin:1.4rem 0 0; opacity:.9; }
+  .notify-form{ display:grid; gap:1rem; }
+  .notify-form .field label{ color:var(--sage); }
+  .notify-row{ display:flex; gap:.6rem; flex-wrap:wrap; }
+  .notify-row input{
+    flex:1 1 220px; min-width:0; font-family:var(--font-body); font-size:16px; color:var(--forest);
+    background:var(--cream); border:1.5px solid transparent; border-radius:2rem; padding:.95rem 1.2rem;
+  }
+  .notify-row input[aria-invalid="true"]{ border-color:#ffb4a8; }
+  .notify-form .consent{ color:var(--cream); font-size:13.5px; font-weight:400; letter-spacing:0; text-transform:none; }
+  .notify-form .consent a{ color:var(--cream); }
+  .notify-form .error{ color:#ffb4a8; }
+  .notify-form .ea-status{ color:var(--cream); }
+  .notify-form .ea-status.is-error{ color:#ffb4a8; }
+  .notify-form input:focus-visible, .notify-form button:focus-visible{ outline-color:var(--cream); }
+  .notify-done{ background:var(--cream); color:var(--forest); border-radius:2.2rem; padding:2.2rem; }
+  .notify-done h3{ font-family:var(--font-display); font-weight:400; text-transform:uppercase; font-size:2.2rem; line-height:1; margin:0 0 .6rem; }
+  .notify-done p{ margin:0; }
