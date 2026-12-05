@@ -849,3 +849,19 @@
   .section-head{ margin-bottom:3rem; }
   .section-head .block-title{ margin-top:.8rem; }
   .section-head p{ max-width:56ch; margin:1.2rem 0 0; font-size:1.05rem; }
+
+  /* logo: larger, on a cream badge so it shows over every section */
+  .nav-logo{
+    background:var(--cream); padding:10px 18px; border-radius:1.6rem;
+    box-shadow:0 14px 30px -16px rgba(1,71,46,0.45);
+  }
+  .nav-logo img{ height:84px; }
+  .home-hero{ padding-top:11rem; }
+  .page-hero{ padding-top:12rem; }
+  .hero{ padding-top:11rem; }
+  .doc-page{ padding-top:11rem; }
+  @media (max-width:900px){
+    .nav-logo img{ height:64px; }
+    .nav-logo{ padding:8px 14px; border-radius:1.3rem; }
+    .home-hero{ padding-top:9.5rem; }
+  }
