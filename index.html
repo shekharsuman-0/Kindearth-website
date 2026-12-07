@@ -130,13 +130,13 @@
           <p>Everyday kindness, amplified.</p>
           <span class="status soon">Taking root</span>
         </div>
-        <div class="app-tile is-more" data-reveal>
+        <a class="app-tile is-more" href="#notify" data-reveal>
           <span class="app-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#01472e" stroke-width="1.8" stroke-linecap="round"/></svg></span>
           <span class="area">In the lab</span>
           <h3>Many more</h3>
           <p>Dozens more ideas, each one small and focused, for people, animals, streets and the planet.</p>
-          <span class="status">Coming over time</span>
-        </div>
+          <span class="status">Get notified →</span>
+        </a>
         <a class="app-tile is-more" href="get-involved.html#ideas" data-reveal>
           <span class="app-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" stroke="#01472e" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
           <span class="area">Your turn</span>
@@ -193,6 +193,44 @@
     </div>
   </section>
 
+  <section class="block block-top-round bg-forest" id="notify">
+    <div class="block-inner notify-wrap">
+      <div data-reveal>
+        <div class="eyebrow">New apps</div>
+        <h2 class="block-title" style="margin-top:.8rem;">Be the first<br>to know.</h2>
+        <p class="notify-lede">We're building a family of 50+ small apps. Leave your email or phone number and we'll tell you when a new one is ready to try. No spam, and you can ask us to remove you at any time.</p>
+      </div>
+      <div data-reveal>
+        <form class="notify-form" data-notify-form data-success="notify-done" novalidate>
+          <div class="field">
+            <label for="notify-contact">Email or phone number</label>
+            <div class="notify-row">
+              <input type="text" id="notify-contact" name="contact" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="notify-err-contact">
+              <button type="submit" class="btn-primary btn-light">Notify me <span aria-hidden="true">→</span></button>
+            </div>
+            <p class="error" id="notify-err-contact" data-error="contact" aria-live="polite"></p>
+          </div>
+          <div class="hp-field" aria-hidden="true">
+            <label for="notify-website">Leave this empty</label>
+            <input type="text" id="notify-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="consent" for="notify-consent">
+              <input type="checkbox" id="notify-consent" name="consent" aria-describedby="notify-err-consent">
+              <span>I agree that KindEarth may store my email address or phone number and contact me when a new KindEarth app is ready to try, as described in the <a href="privacy.html">Privacy Policy</a>.</span>
+            </label>
+            <p class="error" id="notify-err-consent" data-error="consent" aria-live="polite"></p>
+          </div>
+          <p class="ea-status" data-status role="status" aria-live="polite"></p>
+        </form>
+        <div class="notify-done" id="notify-done" hidden tabindex="-1">
+          <h3>You're on the list.</h3>
+          <p>We'll tell you when a new KindEarth app is ready to try.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="block block-top-round bg-moss">
     <div class="block-inner">
       <div class="section-head" data-reveal>
@@ -239,6 +277,7 @@
           <li><a href="our-work.html">All apps</a></li>
           <li><a href="the-watch.html">The Watch</a></li>
           <li><a href="get-involved.html#ideas">Suggest an app</a></li>
+          <li><a href="our-work.html#notify">Get notified</a></li>
         </ul>
       </div>
       <div>
@@ -259,5 +298,6 @@
 </footer>
 <script src="assets/site.js" defer></script>
 <!-- /include:footer -->
+<script src="assets/notify.js" defer></script>
 </body>
 </html>
