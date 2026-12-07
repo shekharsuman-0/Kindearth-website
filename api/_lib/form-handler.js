@@ -122,4 +122,4 @@ function createFormHandler(spec, { getDb: loadDb = getDb, allowedOrigins = ALLOW
   };
 }
 
-module.exports = { createFormHandler, cleanText, parseContact, ALLOWED_ORIGINS };
+module.exports = { createFormHandler, cleanText, parseContact, getDb, ALLOWED_ORIGINS };
