@@ -1,8 +1,8 @@
 // Copies the shared header and footer (partials/*.html) into every page, so
 // they only need editing in one place. The pages stay plain HTML, so GitHub
 // Pages publishes them exactly as before.
-//   npm run build            -> update the pages
-//   npm run build -- --check -> only report pages that are out of date
+//   npm run pages            -> update the pages
+//   npm run pages -- --check -> only report pages that are out of date
 
 const fs = require('fs');
 const path = require('path');
@@ -53,7 +53,7 @@ if (require.main === module) {
   const check = process.argv.includes('--check');
   const stale = build({ check });
   if (check && stale.length) {
-    console.error(`Out of date, run "npm run build": ${stale.join(', ')}`);
+    console.error(`Out of date, run "npm run pages": ${stale.join(', ')}`);
     process.exit(1);
   }
   console.log(check ? 'All pages up to date.' : `Updated: ${stale.join(', ') || 'nothing'}`);
