@@ -303,3 +303,7 @@ h1 .cell{ display:inline-block; text-align:center; }
 }
 
 @media (max-width:640px){ .hero.growing .landscape{ height:250px; } }
+
+/* living logo */
+.alive-logo{ display:block; max-width:100%; cursor:pointer; }
+.hero.has-alive img.hero-logo{ display:none !important; }
