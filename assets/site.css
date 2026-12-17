@@ -270,7 +270,7 @@ h1 .cell{ display:inline-block; text-align:center; }
 @keyframes splash{ 0%{ transform:translate(0,0) rotate(-40deg); opacity:0; } 15%,80%{ opacity:1; } 50%{ transform:translate(28px,-50px) rotate(0); } 100%{ transform:translate(56px,0) rotate(45deg); opacity:0; } }
 .game .friend{ cursor:pointer; }
 
-.game #sky,.game #peak1,.game #peak2,.game #land1,.game #land2,.game #bank,.game #river,.game #sun{ transition:fill 5s ease; }
+.game #sky,.game #far1,.game #far2,.game #peak1,.game #peak2,.game #land1,.game #land2,.game #bank,.game #river,.game #sun{ transition:fill 5s ease; }
 .game #scar,.game #slick,.game #shine{ transition:opacity 5s ease; }
 .game [class]{ transform-box:fill-box; }
 .game .grown{ transform-box:view-box; transform-origin:0 0; transition:transform 6s ease; }

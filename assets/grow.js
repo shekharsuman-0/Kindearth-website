@@ -78,12 +78,51 @@
     return list;
   }
 
-  function peakTrees(x0, apexX, apexY, x1) {
-    var list = [], base = 0.54;
-    for (var y = base; y > apexY + (base - apexY) * 0.34; y -= 0.021) {
-      var t = (base - y) / (base - apexY), left = (x0 + (apexX - x0) * t) * W, right = (x1 + (apexX - x1) * t) * W;
-      for (var x = Math.max(4, left + 9); x < Math.min(W - 4, right - 7); x += 17) {
-        list.push({ x: x + rand(-5, 5), y: H * y + rand(-4, 4), order: rand(0, 0.09) - y });
+  // skylines as [x, y] fractions of the scene: uneven, rounded summits, no two alike
+  var RANGES = {
+    far2: [[0, .23], [.09, .17], [.15, .19], [.22, .25], [.31, .15], [.36, .17], [.41, .21], [.51, .16], [.56, .18], [.63, .25], [.72, .13], [.77, .16], [.83, .2], [.91, .12], [1, .17]],
+    far1: [[0, .34], [.07, .28], [.12, .29], [.18, .33], [.26, .25], [.3, .28], [.35, .3], [.42, .21], [.48, .225], [.54, .31], [.64, .33], [.73, .23], [.79, .205], [.84, .25], [.89, .265], [.95, .2], [1, .23]],
+    peak2: [[.38, .6], [.46, .45], [.51, .37], [.55, .355], [.6, .275], [.645, .24], [.69, .245], [.73, .295], [.775, .31], [.825, .27], [.87, .3], [.93, .4], [1.03, .47]],
+    peak1: [[-.03, .41], [.04, .34], [.095, .275], [.14, .265], [.19, .19], [.23, .175], [.27, .215], [.31, .24], [.355, .215], [.4, .27], [.445, .37], [.5, .43], [.57, .53], [.62, .6]]
+  };
+
+  // a smooth line through the knots, roughened a little like real rock
+  function skyline(knots) {
+    var pts = [], at = function (i) { return knots[Math.max(0, Math.min(knots.length - 1, i))]; };
+    for (var i = 0; i < knots.length - 1; i++) {
+      for (var j = 0; j < 8; j++) {
+        var t = j / 8, p = [0, 1].map(function (d) {
+          var a = at(i - 1)[d], b = at(i)[d], c = at(i + 1)[d], e = at(i + 2)[d];
+          return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t * t * t);
+        });
+        var rough = Math.sin((i * 8 + j) * 2.3) * 0.0032 + Math.sin((i * 8 + j) * 0.9) * 0.0022;
+        pts.push([p[0] * W, (p[1] + rough) * H]);
+      }
+    }
+    pts.push([at(knots.length - 1)[0] * W, at(knots.length - 1)[1] * H]);
+    return pts;
+  }
+  var line = function (pts) { return pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'); };
+  var massif = function (pts) { return 'M' + line(pts) + ' L' + pts[pts.length - 1][0] + ' ' + H * 0.62 + ' L' + pts[0][0] + ' ' + H * 0.62 + 'Z'; };
+
+  // the shaded side of a mountain, falling away from its highest point
+  function shade(pts) {
+    var top = pts.reduce(function (best, p, i) { return p[1] < pts[best][1] ? i : best; }, 0);
+    var s = pts[top], side = pts.slice(top), end = side[side.length - 1];
+    return 'M' + line(side) + ' L' + (end[0] - W * 0.09) + ' ' + H * 0.62 + ' L' + (s[0] + W * 0.06) + ' ' + (s[1] + H * 0.2) +
+      ' L' + (s[0] + W * 0.015) + ' ' + (s[1] + H * 0.11) + ' L' + (s[0] + W * 0.035) + ' ' + (s[1] + H * 0.075) + 'Z';
+  }
+
+  function heightAt(pts, x) {
+    for (var i = 1; i < pts.length; i++) if (pts[i][0] >= x) return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * ((x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0] || 1));
+    return H;
+  }
+  function peakTrees(pts) {
+    var list = [];
+    for (var x = 8; x < W - 6; x += 17) {
+      // bare rock near the summits, with a ragged tree line
+      for (var y = heightAt(pts, x) + H * rand(0.04, 0.085); y < H * 0.545; y += H * 0.021) {
+        list.push({ x: x + rand(-5, 5), y: y + rand(-3, 3), order: rand(0, 0.09) - y / H });
       }
     }
     return list.sort(function (a, b) { return a.order - b.order; });
@@ -114,11 +153,14 @@
       '<circle id="sun" cx="' + W * 0.84 + '" cy="' + H * 0.12 + '" r="34"/>' +
       '<circle id="bite" cx="' + (W * 0.84 + 14) + '" cy="' + (H * 0.12 - 9) + '" r="29"/>' +
       '<g id="stars" fill="#fdf6d8"></g><g id="clouds"></g>' +
-      '<path id="peak2" d="M' + m(0.34, 0.56) + ' L' + m(0.6, 0.2) + ' L' + m(0.9, 0.56) + 'Z"/>' +
-      '<g id="scar"><path d="M' + m(0.6, 0.2) + ' L' + m(0.7, 0.32) + ' L' + m(0.65, 0.32) + ' L' + m(0.73, 0.4) + ' L' + m(0.68, 0.4) + ' L' + m(0.78, 0.5) + ' L' + m(0.58, 0.5) + ' L' + m(0.62, 0.4) + ' L' + m(0.56, 0.36) + 'Z" fill="#a47a55"/>' +
-      '<path d="M' + m(0.62, 0.32) + ' L' + m(0.69, 0.32) + ' M' + m(0.6, 0.4) + ' L' + m(0.72, 0.4) + '" stroke="#7a5c42" stroke-width="4"/></g>' +
+      '<path id="far2"/><path id="far1"/>' +
+      '<clipPath id="cut"><path id="clip2"/></clipPath>' +
+      '<path id="peak2"/><path id="shade2" fill="#000" opacity=".07"/>' +
+      // terraces dug into the right-hand mountain
+      '<g id="scar" clip-path="url(#cut)"><path d="M' + [[.655, .2], [.72, .255], [.71, .29], [.77, .315], [.765, .35], [.83, .37], [.825, .41], [.89, .43], [.92, .55], [.66, .55], [.69, .46], [.645, .44], [.68, .38], [.64, .345], [.675, .29]].map(function (p) { return m(p[0], p[1]); }).join(' L') + 'Z" fill="#a47a55"/>' +
+      '<path d="M' + m(.675, .29) + ' L' + m(.71, .29) + ' M' + m(.68, .35) + ' L' + m(.765, .35) + ' M' + m(.69, .41) + ' L' + m(.825, .41) + ' M' + m(.71, .465) + ' L' + m(.87, .465) + '" stroke="#7a5c42" stroke-width="4" stroke-linecap="round"/></g>' +
       '<g id="ridge2" fill="#5f7d55"></g>' +
-      '<path id="peak1" d="M' + m(-0.04, 0.56) + ' L' + m(0.24, 0.14) + ' L' + m(0.54, 0.56) + 'Z"/>' +
+      '<path id="peak1"/><path id="shade1" fill="#000" opacity=".07"/>' +
       '<g id="ridge1" fill="#4f6e47"></g>' +
       '<path id="land1" d="' + hill(H * 0.5, 10, -26, 4) + '"/>' +
       '<path id="land2" d="' + hill(H * 0.6, -6, 18, -4) + '"/>' +
@@ -156,7 +198,12 @@
       return '<path d="M' + W * p[0] + ' ' + H * p[1] + ' q 14 -6 28 0 t 28 0"/>';
     }).join('');
 
-    peaks = [peakTrees(-0.04, 0.24, 0.14, 0.54), peakTrees(0.34, 0.6, 0.2, 0.9)];
+    var sky = {};
+    Object.keys(RANGES).forEach(function (n) { sky[n] = skyline(RANGES[n]); $(n).setAttribute('d', massif(sky[n])); });
+    $('clip2').setAttribute('d', massif(sky.peak2));
+    $('shade1').setAttribute('d', shade(sky.peak1));
+    $('shade2').setAttribute('d', shade(sky.peak2));
+    peaks = [peakTrees(sky.peak1), peakTrees(sky.peak2)];
     drawPeakTrees('ridge1', peaks[0]);
     drawPeakTrees('ridge2', peaks[1]);
     litter = [];
@@ -405,6 +452,8 @@
     var tone = function (id, day, dark, t) { var c = night ? dark : day; set(id, mix(c[0], c[1], t)); };
     svg.classList.toggle('night', night);
     tone('sky', ['#a89a84', '#cfe8ee'], ['#3a332e', '#172a45'], air);
+    tone('far2', ['#a99c88', '#b7cfd2'], ['#3b3631', '#22395a'], air);
+    tone('far1', ['#9d8f7c', '#99b6ae'], ['#3d3630', '#274150'], air);
     tone('peak1', ['#8f8170', '#86a07a'], ['#3f372f', '#2c473d'], air);
     tone('peak2', ['#a2937f', '#a3ba9a'], ['#4a4138', '#3a584b'], air);
     tone('land1', ['#b69a73', '#93b26f'], ['#554634', '#35543a'], land);
