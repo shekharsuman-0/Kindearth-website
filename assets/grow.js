@@ -140,8 +140,10 @@
 
   function build() {
     var narrow = panel.clientWidth < 640;
-    W = narrow ? 520 : 1000;
     H = narrow ? 620 : 560;
+    // on wide screens the scene stretches sideways to fill the page, without growing taller than the window
+    var roomy = Math.min(panel.clientWidth * 0.56, window.innerHeight * 0.66);
+    W = narrow ? 520 : Math.round(Math.max(1000, Math.min(1800, H * panel.clientWidth / roomy)));
     k = narrow ? 0.85 : 1;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var m = function (x, y) { return (W * x) + ' ' + (H * y); };

@@ -388,3 +388,100 @@ h1 .cell{ display:inline-block; text-align:center; }
 @keyframes glimmer{ from{ opacity:.25; } }
 :root[data-theme="night"] :is(.grow-meters > div,.grow-done){ color:#F5EFE6; }
 :root[data-theme="night"] .grow-meters em{ background:#303c35; }
+
+/* ================= home page: spread across the whole screen ================= */
+.home .nav{ max-width:none; padding-left:clamp(1rem,3.5vw,4rem); padding-right:clamp(1rem,3.5vw,4rem); }
+.home .grow-panel{ max-width:none; padding-left:clamp(0rem,1.5vw,1.5rem); padding-right:clamp(0rem,1.5vw,1.5rem); }
+.home .hero-grid{ position:relative; z-index:1; }
+.home .section-inner,.home .footer-inner,.home .footer-legal{ max-width:1600px; }
+.home .section{ padding-left:clamp(1.25rem,5vw,6rem); padding-right:clamp(1.25rem,5vw,6rem); }
+
+@media (min-width:1000px){
+  .home .hero{ padding-top:2rem; }
+  .home .hero-grid{ display:grid; grid-template-columns:1.15fr 1fr; gap:4vw; align-items:center; max-width:1700px; margin:0 auto; padding:0 clamp(1rem,4vw,5rem); min-height:min(64vh,640px); }
+  .home .hero-logo,.home .hero .hero-logo{ width:100%; max-width:860px; margin:0 auto; }
+  .home .hero-copy{ text-align:left; }
+  .home .hero h1{ margin:0 0 1.2rem; font-size:clamp(2.6rem,4.4vw,4.8rem); max-width:14ch; }
+  .home .hero-sub{ margin:0 0 2rem; font-size:1.25rem; }
+  .home .hero-actions{ justify-content:flex-start; padding-bottom:0; }
+  .home .stamp{ top:1rem; right:2rem; width:104px; }
+  .home .landscape{ height:clamp(220px,32vh,380px); }
+
+  .home .mission{ max-width:1500px; display:grid; grid-template-columns:1fr 1.1fr; column-gap:6vw; text-align:left; align-items:start; padding:0 7%; }
+  .home .mission .eyebrow{ grid-column:1; grid-row:1; }
+  .home .mission h2{ grid-column:1; grid-row:2 / span 2; font-size:clamp(2.6rem,4.6vw,4.8rem); }
+  .home .mission .lead{ grid-column:2; grid-row:2; }
+  .home .mission p:last-child{ grid-column:2; grid-row:3; }
+  .home .section-head{ max-width:60rem; }
+  .home .care-grid{ gap:2vw; padding:0 5%; }
+  .home .belief{ max-width:1200px; }
+  .home .belief blockquote{ font-size:clamp(2.2rem,3.8vw,3.9rem); }
+  .home .notify-wrap{ grid-template-columns:1.1fr 1fr; gap:7vw; }
+  .home .footer-inner,.home .footer-legal{ padding-left:2%; padding-right:2%; }
+}
+
+/* each section is its own little world */
+.world{ position:relative; isolation:isolate; --swell:inherit; }
+.home .section.world{ padding-top:8rem; padding-bottom:7rem; min-height:78vh; display:flex; flex-direction:column; justify-content:center; }
+.home .section.world > :not(.scene):not(.waves){ width:100%; margin-left:auto; margin-right:auto; position:relative; z-index:1; }
+.scene{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; translate:0 var(--drift,0px); }
+.scene .bit{ position:absolute; overflow:visible; }
+.scene .sway{ transform-origin:50% 100%; animation:sway 5s ease-in-out infinite alternate; }
+@keyframes sway{ from{ rotate:-2.4deg; } to{ rotate:2.4deg; } }
+.scene .flit{ animation:flit 9s ease-in-out infinite alternate; }
+@keyframes flit{ 33%{ translate:60px -40px; } 66%{ translate:-20px 30px; } 100%{ translate:50px 20px; } }
+.scene .soar{ left:-60px; animation:soar 24s linear infinite; }
+@keyframes soar{ from{ translate:0 0; } 50%{ translate:52vw -24px; } to{ translate:108vw 0; } }
+.scene .dart{ left:-70px; animation:soar linear infinite; opacity:.75; }
+.scene .spark{ position:absolute; bottom:-10px; width:7px; height:7px; border-radius:50%; background:#d99a3d; opacity:0; animation:rise-up 12s linear infinite; }
+.scene .bubble{ position:absolute; bottom:-14px; border:2px solid rgba(245,239,230,.55); border-radius:50%; opacity:0; animation:rise-up 11s linear infinite; }
+@keyframes rise-up{ 0%{ translate:0 0; opacity:0; } 12%{ opacity:.85; } 50%{ translate:26px -34vh; } 85%{ opacity:.6; } 100%{ translate:-14px -72vh; opacity:0; } }
+
+/* waves: each section rolls in over the one above */
+.waves{ position:absolute; left:0; right:0; bottom:calc(100% - 1px); height:70px; overflow:hidden; pointer-events:none; line-height:0; }
+.waves svg{ width:max(200%,2880px); height:100%; max-width:none; transform-origin:bottom; transform:scaleY(calc(.6 + var(--swell,0) * .5)); }
+.waves .roll{ animation:roll 14s linear infinite; }
+.waves .back{ opacity:.35; animation-duration:23s; animation-direction:reverse; }
+.waves .mid{ opacity:.6; animation-duration:18s; translate:0 8px; }
+.waves .front{ translate:0 16px; }
+@keyframes roll{ from{ transform:translateX(0); } to{ transform:translateX(-360px); } }
+.world-mission .waves,.world-belief .waves{ fill:var(--linen); }
+.world-care .waves{ fill:var(--cream); }
+.world-notify .waves{ fill:var(--teal); }
+.world-footer .waves{ fill:var(--bark); }
+
+/* care cards: tall, each with its own weather */
+.home .care-card{ position:relative; overflow:hidden; min-height:420px; padding-bottom:9rem; transition:opacity .8s ease, transform .8s cubic-bezier(.3,1.4,.5,1); }
+.home .care-card:nth-child(2){ transition-delay:.18s; }
+.home .care-card:nth-child(3){ transition-delay:.36s; }
+.js .home .care-card[data-reveal]:not(.in){ transform:translateY(70px); }
+.card-life{ position:absolute; left:0; right:0; bottom:0; height:100px; pointer-events:none; }
+.card-life-0 .leaf{ position:absolute; top:-10px; width:13px; height:13px; border-radius:100% 0; background:var(--sage); animation:leaf-fall 8.5s linear infinite; }
+@keyframes leaf-fall{ from{ translate:0 0; rotate:0deg; opacity:0; } 15%{ opacity:.9; } to{ translate:26px 105px; rotate:320deg; opacity:0; } }
+.card-life svg:not(.bit){ width:100%; height:100%; }
+.tide{ fill:var(--teal); opacity:.3; animation:tide 6s linear infinite; }
+.t1{ animation-duration:4.5s; animation-direction:reverse; }
+.t2{ animation-duration:3.6s; opacity:.55; }
+@keyframes tide{ to{ transform:translateX(100px); } }
+.card-life .wander{ position:absolute; left:-90px; overflow:visible; animation:wander 19s linear infinite; }
+@keyframes wander{ to{ left:110%; } }
+
+/* rest everything that is off screen */
+.world:not(.awake) .scene *,.world:not(.awake) .waves *,.world:not(.awake) .card-life *{ animation-play-state:paused !important; }
+
+@media (max-width:999px){
+  .home .section.world{ min-height:0; padding-top:5.5rem; padding-bottom:6rem; }
+  /* narrow screens have no side room: keep the scenery along the bottom and faint */
+  .scene .sway{ scale:.6; transform-origin:50% 100%; opacity:.8; }
+  .scene .flit{ display:none; }
+  .world-belief .scene .sway{ opacity:.45; }
+  .waves{ height:44px; }
+  .home .care-card{ min-height:0; }
+}
+
+:root[data-theme="night"] .world-mission .waves,:root[data-theme="night"] .world-belief .waves{ fill:#252f29; }
+:root[data-theme="night"] .world-care .waves{ fill:#1c2420; }
+:root[data-theme="night"] .world-notify .waves{ fill:#1d4b4f; }
+:root[data-theme="night"] .world-footer .waves{ fill:#131915; }
+:root[data-theme="night"] .scene .sway{ filter:brightness(.6); }
+:root[data-theme="night"] .scene .spark{ background:#ffe27a; box-shadow:0 0 10px 3px rgba(255,226,122,.45); }
