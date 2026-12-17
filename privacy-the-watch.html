@@ -14,15 +14,24 @@
 </head>
 <body>
 <!-- include:header -->
+<script>try{if(localStorage.getItem('ke-theme')==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav-wrap">
   <nav class="nav" aria-label="Main">
-    <a class="nav-logo" href="index.html"><img src="assets/logo-kindearth.png" alt="KindEarth home" width="1618" height="617"></a>
+    <a class="nav-logo" href="index.html"><img class="logo-day" src="assets/logo-kindearth.png" alt="KindEarth home" width="1618" height="617"><img class="logo-night" src="assets/logo-kindearth-night.png" alt="KindEarth home" width="1618" height="617"></a>
     <div class="nav-links">
+      <span class="nav-glide" aria-hidden="true"></span>
       <a href="index.html#mission">Our mission</a>
       <a href="index.html#care">What we care for</a>
     </div>
-    <a class="btn btn-primary nav-cta" href="index.html#notify">Get notified</a>
+    <button type="button" class="toggle theme-switch" role="switch" aria-checked="false" aria-label="Night mode" hidden><span class="knob" aria-hidden="true"></span></button>
+    <a class="btn btn-primary nav-cta" data-magnetic href="index.html#notify">Get notified</a>
+    <button type="button" class="menu-button" aria-expanded="false" aria-controls="phone-menu" hidden><span class="bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+    <div class="phone-menu" id="phone-menu">
+      <a href="index.html#mission">Our mission</a>
+      <a href="index.html#care">What we care for</a>
+      <a href="index.html#notify">Get notified</a>
+    </div>
   </nav>
 </header>
 <!-- /include:header -->
@@ -127,6 +136,7 @@
   <p class="footer-legal">© 2026 KindEarth. Made with care, for the living world.</p>
 </footer>
 <script src="assets/site.js" defer></script>
+<script src="assets/effects.js" defer></script>
 <!-- /include:footer -->
 </body>
 </html>

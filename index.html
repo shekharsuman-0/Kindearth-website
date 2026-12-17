@@ -15,40 +15,80 @@
 </head>
 <body>
 <!-- include:header -->
+<script>try{if(localStorage.getItem('ke-theme')==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav-wrap">
   <nav class="nav" aria-label="Main">
-    <a class="nav-logo" href="index.html" aria-current="page"><img src="assets/logo-kindearth.png" alt="KindEarth home" width="1618" height="617"></a>
+    <a class="nav-logo" href="index.html" aria-current="page"><img class="logo-day" src="assets/logo-kindearth.png" alt="KindEarth home" width="1618" height="617"><img class="logo-night" src="assets/logo-kindearth-night.png" alt="KindEarth home" width="1618" height="617"></a>
     <div class="nav-links">
+      <span class="nav-glide" aria-hidden="true"></span>
       <a href="index.html#mission">Our mission</a>
       <a href="index.html#care">What we care for</a>
     </div>
-    <a class="btn btn-primary nav-cta" href="index.html#notify">Get notified</a>
+    <button type="button" class="toggle theme-switch" role="switch" aria-checked="false" aria-label="Night mode" hidden><span class="knob" aria-hidden="true"></span></button>
+    <a class="btn btn-primary nav-cta" data-magnetic href="index.html#notify">Get notified</a>
+    <button type="button" class="menu-button" aria-expanded="false" aria-controls="phone-menu" hidden><span class="bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+    <div class="phone-menu" id="phone-menu">
+      <a href="index.html#mission">Our mission</a>
+      <a href="index.html#care">What we care for</a>
+      <a href="index.html#notify">Get notified</a>
+    </div>
   </nav>
 </header>
 <!-- /include:header -->
 
 <main id="main">
   <section class="hero">
-    <img class="hero-logo" src="assets/logo-kindearth.png" alt="KindEarth" width="1618" height="617">
+    <div class="drift" aria-hidden="true">
+      <svg class="leaf-drift l1" viewBox="0 0 24 24"><path d="M3 21C2 10 10 3 21 3c0 11-8 19-18 18Z"/></svg>
+      <svg class="leaf-drift l2" viewBox="0 0 24 24"><path d="M3 21C2 10 10 3 21 3c0 11-8 19-18 18Z"/></svg>
+      <svg class="leaf-drift l3" viewBox="0 0 24 24"><path d="M3 21C2 10 10 3 21 3c0 11-8 19-18 18Z"/></svg>
+      <svg class="leaf-drift l4" viewBox="0 0 24 24"><path d="M3 21C2 10 10 3 21 3c0 11-8 19-18 18Z"/></svg>
+      <svg class="leaf-drift l5" viewBox="0 0 24 24"><path d="M3 21C2 10 10 3 21 3c0 11-8 19-18 18Z"/></svg>
+      <svg class="leaf-drift l6" viewBox="0 0 24 24"><path d="M3 21C2 10 10 3 21 3c0 11-8 19-18 18Z"/></svg>
+    </div>
+    <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="58" class="stamp-bg"/>
+      <defs><path id="ring" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1 -86 0"/></defs>
+      <g class="stamp-ring"><text><textPath href="#ring" textLength="266" lengthAdjust="spacing">COMING SOON · FOR NATURE LOVERS ·</textPath></text></g>
+      <path class="stamp-leaf" d="M46 76C44 58 56 45 76 45c0 20-12 32-28 31Zm0 0c8-10 14-14 22-22"/>
+    </svg>
+    <img class="hero-logo logo-day" src="assets/logo-kindearth.png" alt="KindEarth" width="1618" height="617">
+    <img class="hero-logo logo-night" src="assets/logo-kindearth-night.png" alt="KindEarth" width="1618" height="617">
     <div class="eyebrow">A revolutionary app for nature lovers</div>
-    <h1>We don't own nature. We belong to it.</h1>
+    <h1 data-decode>We don't own nature. We belong to it.</h1>
     <p class="hero-sub">Something new is growing for everyone who loves the living world: the trees, the water, the breeze and every creature that shares this planet with us. Coming soon.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#notify">Get notified <span aria-hidden="true">→</span></a>
+      <a class="btn btn-primary" data-magnetic href="#notify">Get notified <span aria-hidden="true">→</span></a>
       <a class="link-quiet" href="#mission">Our mission</a>
+    </div>
+    <div class="grow-switch" hidden>
+      <span id="grow-label">Grow Mode</span>
+      <button type="button" class="toggle" role="switch" aria-checked="false" aria-labelledby="grow-label"><span class="knob" aria-hidden="true"></span></button>
+    </div>
+    <div class="grow-panel" hidden>
+      <p class="grow-status" role="status"></p>
+      <div class="grow-actions">
+        <button type="button" data-grow="tree">Plant a tree</button>
+        <button type="button" data-grow="ripple">Make a ripple</button>
+        <button type="button" data-grow="reset">Start over</button>
+      </div>
     </div>
 
     <svg class="landscape" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <circle cx="1130" cy="82" r="38" fill="#B5623F" opacity=".85"/>
+      <circle class="sun" cx="1130" cy="82" r="38" fill="#B5623F" opacity=".85"/>
       <path d="M0 120 C200 60 380 90 560 110 C760 130 900 50 1120 70 C1260 82 1360 110 1440 100 V240 H0Z" fill="#7E9266" opacity=".28"/>
       <path d="M0 160 C180 120 360 150 560 150 C780 150 940 100 1160 120 C1300 132 1380 150 1440 145 V240 H0Z" fill="#7E9266" opacity=".6"/>
+      <g id="grown-back"></g>
       <g fill="#4A3728"><rect x="208" y="128" width="4" height="24"/><rect x="298" y="136" width="3" height="16"/><rect x="1178" y="108" width="4" height="26"/><rect x="1262" y="118" width="3" height="18"/><rect x="1342" y="126" width="4" height="22"/><rect x="640" y="132" width="3" height="18"/></g>
       <g fill="#7E9266"><circle cx="210" cy="116" r="21"/><circle cx="299.5" cy="128" r="14"/><circle cx="1180" cy="94" r="24"/><circle cx="1263.5" cy="108" r="15"/><circle cx="1344" cy="112" r="19"/><circle cx="641.5" cy="124" r="14"/></g>
-      <g fill="none" stroke="#4A3728" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M470 52 q9 -9 18 0 q9 -9 18 0"/><path d="M530 30 q7 -7 14 0 q7 -7 14 0"/><path d="M880 44 q8 -8 16 0 q8 -8 16 0"/></g>
-      <path d="M0 192 C120 172 240 212 360 192 S600 172 720 192 S960 212 1080 192 S1320 172 1440 192 V240 H0Z" fill="#26686C"/>
+      <g class="birds" fill="none" stroke="#4A3728" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M470 52 q9 -9 18 0 q9 -9 18 0"/><path d="M530 30 q7 -7 14 0 q7 -7 14 0"/><path d="M880 44 q8 -8 16 0 q8 -8 16 0"/></g>
+      <path d="M0 192 C120 172 240 212 360 192 S600 172 720 192 S960 212 1080 192 S1320 172 1440 192 V240 H0Z" fill="#26686C" class="river"/>
       <path d="M0 204 C120 186 240 222 360 204 S600 186 720 204 S960 222 1080 204 S1320 186 1440 204" fill="none" stroke="#F5EFE6" stroke-width="2" opacity=".35"/>
-      <path d="M0 222 C240 208 480 232 720 226 C960 220 1200 208 1440 222 V240 H0Z" fill="#EAE2D3"/>
+      <path class="land-front" d="M0 222 C240 208 480 232 720 226 C960 220 1200 208 1440 222 V240 H0Z" fill="#EAE2D3"/>
+      <g id="ripples"></g>
+      <g id="grown-front"></g>
+      <g id="new-birds"></g>
     </svg>
   </section>
 
@@ -91,6 +131,14 @@
     <div class="belief" data-reveal>
       <blockquote>This isn't about saving nature from a distance. It's about <em>belonging to it</em>, together.</blockquote>
       <p>There is more to come. For now, we're quietly building.</p>
+      <button type="button" class="heart-button" aria-pressed="false" aria-label="Send a little love to the planet" hidden>
+        <svg viewBox="0 0 100 92" aria-hidden="true">
+          <defs><clipPath id="heart-clip"><path d="M50 88C20 66 4 49 4 28C4 14 15 4 28 4c10 0 18 6 22 15C54 10 62 4 72 4c13 0 24 10 24 24c0 21-16 38-46 60Z"/></clipPath></defs>
+          <g clip-path="url(#heart-clip)"><g class="liquid"><path class="wave" d="M-100 8q25 -12 50 0t50 0t50 0t50 0t50 0V120H-100Z"/></g></g>
+          <path class="heart-line" d="M50 88C20 66 4 49 4 28C4 14 15 4 28 4c10 0 18 6 22 15C54 10 62 4 72 4c13 0 24 10 24 24c0 21-16 38-46 60Z"/>
+        </svg>
+      </button>
+      <p class="heart-note" role="status">Tap to send a little love to the planet.</p>
     </div>
   </section>
 
@@ -125,6 +173,7 @@
           <p class="ea-status" data-status role="status" aria-live="polite"></p>
         </form>
         <div class="notify-done" id="notify-done" hidden tabindex="-1">
+          <svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" pathLength="1"/><path d="M15 27l7 7 15-16" pathLength="1"/></svg>
           <h3>You're on the list.</h3>
           <p>We'll tell you when a new KindEarth app is ready to try.</p>
         </div>
@@ -156,7 +205,9 @@
   <p class="footer-legal">© 2026 KindEarth. Made with care, for the living world.</p>
 </footer>
 <script src="assets/site.js" defer></script>
+<script src="assets/effects.js" defer></script>
 <!-- /include:footer -->
 <script src="assets/notify.js" defer></script>
+<script src="assets/grow.js" defer></script>
 </body>
 </html>

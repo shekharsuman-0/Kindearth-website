@@ -37,6 +37,7 @@
       if (errors.contact || errors.consent) return;
 
       button.disabled = true;
+      button.classList.add('is-sending');
       setStatus('Sending…');
       try {
         var res = await fetch(ENDPOINT, {
@@ -47,6 +48,9 @@
         var data = {};
         try { data = await res.json(); } catch (e) {}
         if (res.ok) {
+          // let the progress bar finish before swapping in the tick
+          button.classList.add('is-complete');
+          await new Promise(function (r) { setTimeout(r, 350); });
           setStatus('');
           form.hidden = true;
           done.hidden = false;
@@ -59,6 +63,7 @@
         setStatus("We couldn't send that. Check your connection and try again.", true);
       } finally {
         button.disabled = false;
+        button.classList.remove('is-sending', 'is-complete');
       }
     });
   });
