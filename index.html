@@ -67,28 +67,30 @@
       <button type="button" class="toggle" role="switch" aria-checked="false" aria-labelledby="grow-label"><span class="knob" aria-hidden="true"></span></button>
     </div>
     <div class="grow-panel" hidden>
+      <div class="grow-meters">
+        <div data-meter="forest"><span>Forest <b></b></span><em><i></i></em></div>
+        <div data-meter="river"><span>River <b></b></span><em><i></i></em></div>
+      </div>
       <p class="grow-status" role="status"></p>
+      <svg class="game" role="img" aria-label="A damaged forest and river that recover as you plant trees and clear litter"></svg>
       <div class="grow-actions">
         <button type="button" data-grow="tree">Plant a tree</button>
-        <button type="button" data-grow="ripple">Make a ripple</button>
+        <button type="button" data-grow="clean">Clean the river</button>
         <button type="button" data-grow="reset">Start over</button>
       </div>
+      <p class="grow-done" hidden>Want to do this for real? <a href="#notify">Be there at the beginning →</a></p>
     </div>
 
     <svg class="landscape" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <circle class="sun" cx="1130" cy="82" r="38" fill="#B5623F" opacity=".85"/>
       <path d="M0 120 C200 60 380 90 560 110 C760 130 900 50 1120 70 C1260 82 1360 110 1440 100 V240 H0Z" fill="#7E9266" opacity=".28"/>
       <path d="M0 160 C180 120 360 150 560 150 C780 150 940 100 1160 120 C1300 132 1380 150 1440 145 V240 H0Z" fill="#7E9266" opacity=".6"/>
-      <g id="grown-back"></g>
       <g fill="#4A3728"><rect x="208" y="128" width="4" height="24"/><rect x="298" y="136" width="3" height="16"/><rect x="1178" y="108" width="4" height="26"/><rect x="1262" y="118" width="3" height="18"/><rect x="1342" y="126" width="4" height="22"/><rect x="640" y="132" width="3" height="18"/></g>
       <g fill="#7E9266"><circle cx="210" cy="116" r="21"/><circle cx="299.5" cy="128" r="14"/><circle cx="1180" cy="94" r="24"/><circle cx="1263.5" cy="108" r="15"/><circle cx="1344" cy="112" r="19"/><circle cx="641.5" cy="124" r="14"/></g>
       <g class="birds" fill="none" stroke="#4A3728" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M470 52 q9 -9 18 0 q9 -9 18 0"/><path d="M530 30 q7 -7 14 0 q7 -7 14 0"/><path d="M880 44 q8 -8 16 0 q8 -8 16 0"/></g>
       <path d="M0 192 C120 172 240 212 360 192 S600 172 720 192 S960 212 1080 192 S1320 172 1440 192 V240 H0Z" fill="#26686C" class="river"/>
       <path d="M0 204 C120 186 240 222 360 204 S600 186 720 204 S960 222 1080 204 S1320 186 1440 204" fill="none" stroke="#F5EFE6" stroke-width="2" opacity=".35"/>
       <path class="land-front" d="M0 222 C240 208 480 232 720 226 C960 220 1200 208 1440 222 V240 H0Z" fill="#EAE2D3"/>
-      <g id="ripples"></g>
-      <g id="grown-front"></g>
-      <g id="new-birds"></g>
     </svg>
   </section>
 
