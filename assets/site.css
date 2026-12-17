@@ -243,6 +243,7 @@ h1 .cell{ display:inline-block; text-align:center; }
 .grow-meters em{ display:block; height:10px; margin-top:.3rem; border-radius:999px; background:#ddd3c2; overflow:hidden; }
 .grow-meters i{ display:block; height:100%; width:0; background:var(--sage); transition:width .5s ease; }
 .grow-meters [data-meter="river"] i{ background:var(--teal); }
+.grow-meters [data-meter="air"] i{ background:#7fb6cc; }
 .grow-status{ margin:0 auto .7rem; max-width:40rem; min-height:3.3em; color:var(--bark); font-weight:600; }
 .game{ width:100%; height:auto; border-radius:1.6rem; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
 .grow-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:.8rem; }
@@ -252,6 +253,23 @@ h1 .cell{ display:inline-block; text-align:center; }
 .hero.growing .landscape{ display:none; }
 
 /* inside the scene */
+.game #haze,.game #smog,.game #clouds,.game #wind,.game #stumps{ transition:opacity 1.2s ease; }
+.game #haze,.game #smog,.game #clouds,.game #wind{ pointer-events:none; }
+.game .drifting{ animation:drifting 14s ease-in-out infinite alternate; }
+@keyframes drifting{ from{ transform:translateX(-36px); } to{ transform:translateX(36px); } }
+.game .breeze{ stroke-dasharray:60 220; animation:breeze 4s linear infinite; }
+@keyframes breeze{ from{ stroke-dashoffset:280; } to{ stroke-dashoffset:0; } }
+.game .spread{ animation:spread 1.6s ease-out both; transform-origin:50% 60%; }
+@keyframes spread{ from{ transform:scale(.1); opacity:0; } }
+.game .hover{ animation:bob 1.6s ease-in-out infinite alternate; }
+.game .rise-heart{ animation:riseheart 1.8s ease-out both; }
+@keyframes riseheart{ from{ transform:translateY(8px) scale(.4); opacity:0; } 30%{ opacity:1; } to{ transform:translateY(-34px) scale(1.2); opacity:0; } }
+.game .cross{ animation:cross 7s linear both; transform-box:view-box; }
+@keyframes cross{ from{ transform:translateX(0); } to{ transform:translateX(1200px); } }
+.game .splash{ animation:splash 1.5s ease-in-out both; }
+@keyframes splash{ 0%{ transform:translate(0,0) rotate(-40deg); opacity:0; } 15%,80%{ opacity:1; } 50%{ transform:translate(28px,-50px) rotate(0); } 100%{ transform:translate(56px,0) rotate(45deg); opacity:0; } }
+.game .friend{ cursor:pointer; }
+
 .game #sky,.game #peak1,.game #peak2,.game #land1,.game #land2,.game #bank,.game #river,.game #sun{ transition:fill 1.2s ease; }
 .game #scar,.game #slick,.game #shine{ transition:opacity 1.2s ease; }
 .game *{ transform-box:fill-box; }
