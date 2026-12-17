@@ -253,7 +253,7 @@ h1 .cell{ display:inline-block; text-align:center; }
 .hero.growing .landscape{ display:none; }
 
 /* inside the scene */
-.game #haze,.game #smog,.game #clouds,.game #wind,.game #stumps{ transition:opacity 1.2s ease; }
+.game #haze,.game #smog,.game #clouds,.game #wind,.game #stumps{ transition:opacity 5s ease; }
 .game #haze,.game #smog,.game #clouds,.game #wind{ pointer-events:none; }
 .game .drifting{ animation:drifting 14s ease-in-out infinite alternate; }
 @keyframes drifting{ from{ transform:translateX(-36px); } to{ transform:translateX(36px); } }
@@ -270,9 +270,21 @@ h1 .cell{ display:inline-block; text-align:center; }
 @keyframes splash{ 0%{ transform:translate(0,0) rotate(-40deg); opacity:0; } 15%,80%{ opacity:1; } 50%{ transform:translate(28px,-50px) rotate(0); } 100%{ transform:translate(56px,0) rotate(45deg); opacity:0; } }
 .game .friend{ cursor:pointer; }
 
-.game #sky,.game #peak1,.game #peak2,.game #land1,.game #land2,.game #bank,.game #river,.game #sun{ transition:fill 1.2s ease; }
-.game #scar,.game #slick,.game #shine{ transition:opacity 1.2s ease; }
-.game *{ transform-box:fill-box; }
+.game #sky,.game #peak1,.game #peak2,.game #land1,.game #land2,.game #bank,.game #river,.game #sun{ transition:fill 5s ease; }
+.game #scar,.game #slick,.game #shine{ transition:opacity 5s ease; }
+.game [class]{ transform-box:fill-box; }
+.game .grown{ transform-box:view-box; transform-origin:0 0; transition:transform 6s ease; }
+.game .walking{ animation:gait .9s ease-in-out infinite alternate; transform-origin:50% 100%; }
+@keyframes gait{ from{ transform:rotate(-1.6deg); } to{ transform:translateY(-2px) rotate(1.6deg); } }
+.game .eating{ animation:graze 1.6s ease-in-out infinite alternate; transform-origin:30% 100%; }
+@keyframes graze{ from{ transform:rotate(3deg); } to{ transform:rotate(12deg); } }
+.game .fading{ animation:fadeout 2s ease forwards; }
+@keyframes fadeout{ to{ opacity:0; } }
+.game .lifted-fade{ transition:opacity .6s; opacity:0; }
+.game #ridge1 path,.game #ridge2 path{ animation:appear 4s ease both; }
+@keyframes appear{ from{ opacity:0; } }
+.game #shine{ animation:flow 7s linear infinite; }
+@keyframes flow{ from{ translate:-40px 0; } 50%{ translate:0 0; } to{ translate:40px 0; } }
 .game .machine{ transition:transform 3s ease-in, opacity 1s ease 2s; }
 .game #dozer.gone{ transform:translateX(-600px); opacity:0; }
 .game #digger.gone{ transform:translateX(600px); opacity:0; }
@@ -286,7 +298,7 @@ h1 .cell{ display:inline-block; text-align:center; }
 @keyframes bob{ to{ transform:translateY(5px); } }
 .game .junk .bob{ animation-duration:1.9s; }
 .game .lifted{ transition:transform .7s ease-in, opacity .7s; transform:translateY(-40px); opacity:0; }
-.game .sprout{ animation:sprout .9s cubic-bezier(.3,1.5,.5,1) both; transform-origin:50% 100%; }
+.game .sprout{ animation:sprout 4s cubic-bezier(.3,1.5,.5,1) both; transform-origin:50% 100%; }
 @keyframes sprout{ from{ transform:scale(0); } }
 .game .arrive{ animation:stride .9s ease-out both; }
 @keyframes stride{ from{ transform:translateX(-70px); opacity:0; } }
@@ -370,6 +382,9 @@ h1 .cell{ display:inline-block; text-align:center; }
 .alive-logo{ display:block; max-width:100%; cursor:pointer; }
 .hero.has-alive img.hero-logo{ display:none !important; }
 
-:root[data-theme="night"] .game{ filter:brightness(.82) saturate(.9); }
+.game.night :is(#woods,#ridge1,#ridge2,#grass,#bank-green,#lilies,#machines,#stumps,#litter,#people){ filter:brightness(.62) saturate(.85); }
+.game.night :is(#water-life,#perch){ filter:brightness(.85); }
+.game .glimmer{ animation:glimmer 2.2s ease-in-out infinite alternate; }
+@keyframes glimmer{ from{ opacity:.25; } }
 :root[data-theme="night"] :is(.grow-meters > div,.grow-done){ color:#F5EFE6; }
 :root[data-theme="night"] .grow-meters em{ background:#303c35; }
