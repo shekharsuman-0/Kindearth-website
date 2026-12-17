@@ -24,7 +24,7 @@
     if (!on) { svg.setAttribute('viewBox', '0 0 1440 240'); return; }
     var cw = svg.clientWidth, ch = svg.clientHeight;
     if (!cw || !ch) return;
-    var w = Math.min(1440, Math.max(600, cw)), h = w * ch / cw;
+    var w = Math.min(1440, Math.max(cw < 640 ? 440 : 600, cw)), h = w * ch / cw;
     svg.setAttribute('viewBox', (720 - w / 2) + ' ' + (240 - h) + ' ' + w + ' ' + h);
   }
 

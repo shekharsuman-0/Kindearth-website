@@ -301,3 +301,5 @@ h1 .cell{ display:inline-block; text-align:center; }
   .leaf-drift{ display:none; }
   .tick circle,.tick path{ stroke-dashoffset:0; }
 }
+
+@media (max-width:640px){ .hero.growing .landscape{ height:250px; } }
