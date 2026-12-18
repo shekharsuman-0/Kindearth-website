@@ -62,7 +62,12 @@
   };
 
   // (event, reaction) pairs for everything else; each has its own ending too
-  function pairs(event, react, tail) { return { event: event, react: react, tail: tail || TAIL }; }
+  var TIPS = [
+    'Take your litter home, always.', 'Please do not feed wild animals. Human food makes them ill.', 'Stay on the trail so the plants can grow.', 'Take only photos, leave only footprints.',
+    'Keep your voice low and let the forest talk.', 'Keep your distance from wildlife, even for the perfect shot.', 'No drones near nesting birds.', 'Do not pick flowers or break branches.',
+    'Never light fires in the forest.', 'Put every wrapper in a bin, or carry it out.', 'Carry a refillable bottle and a cloth bag.', 'Leave rocks, shells and feathers where you find them.'
+  ];
+  function pairs(event, react, tail, always) { return { event: event, react: react, tail: tail || TAIL, always: !!always }; }
   var SET = {
     stopLand: pairs(
       ['Volunteers form a line in front of the bulldozers.', 'Signs go up, and the engines fall quiet.', 'A peaceful wall of volunteers blocks the machines.', 'The drivers switch off their engines.',
@@ -122,6 +127,40 @@
        'The engines start up again.'],
       ['The land and the river are still hurt, so they come back.', 'They only stay away while people stand up.', 'Standing up has to be constant.', 'A place that is not healthy is not safe.', 'Until the land and water recover, they will keep coming back.'],
       ['Stand up again to send them away.', 'Plant, clean and protest, and they stay gone.', 'Healthy places are safe places.'].concat(TAIL)),
+    boat: pairs(
+      ['A little boat puts out onto the river.', 'A clean-up boat glides in among the litter.', 'Volunteers row out with nets.', 'A volunteer leans over the side and scoops up a bottle.',
+       'The boat nudges up to a floating bag.', 'Two volunteers paddle out to the middle of the river.', 'A boat full of volunteers heads for the rubbish.'],
+      ['The deck slowly fills with litter.', 'Rowing is slower than walking, but it reaches the places feet cannot.', 'The water ripples as the net comes up.', 'No bottle is too far out.',
+       'The boat rocks gently as another bag comes aboard.', 'The river is lucky to have them.'],
+      ['The boat keeps going while it can. Tap the river to call it again.', 'Every piece of plastic counts.'].concat(TAIL)),
+    tidy: pairs(
+      ['A volunteer picks up a bottle from the grass.', 'A bag of rubbish is collected from the hillside.', 'Litter goes into a sack.', 'Another wrapper is picked from the ground.', 'The grass is clear of one more can.',
+       'Gloved hands lift a crumpled bag from the soil.', 'A volunteer fills a sack with rubbish from under the trees.', 'A plastic cup is plucked from the undergrowth.'],
+      ['The ground looks cleaner already.', 'No animal will mistake it for food now.', 'The soil can breathe again.', 'One less thing for the wind to carry into the river.', 'The grass looks greener without it.',
+       'It takes a minute to pick up, and years to rot.'],
+      ['Pick up litter, even when it is not yours.'].concat(TAIL)),
+    tourist: pairs(
+      ['A travel vlogger arrives with a camera.', 'An influencer strikes a pose by the trees.', 'A group of travellers wanders in, backpacks and all.', 'Word has spread: the forest is beautiful again, and visitors are coming.',
+       'Visitors arrive to see the forest that came back.'],
+      ['Everyone wants a photo of the clean river.', 'Nature is for everyone, as long as it is looked after.', 'More visitors mean more care is needed.', 'Beautiful places attract crowds.',
+       'A healthy place draws people, and people can harm it by accident.'],
+      ['Welcome them kindly, and show them how.', 'Visitors can be allies too.', 'Press Guide visitors to keep friendly placards out.']),
+    tourLitter: pairs(
+      ['A traveller drops a wrapper for a better photo.', 'Someone leaves a bottle behind on the grass.', 'A snack bag blows out of a backpack.', 'A vlogger leaves a cup on the ground.', 'A visitor drops a bag and walks on.'],
+      ['It only takes a second to spoil a place.', 'Litter stays for years.', 'Animals mistake it for food.', 'Nobody noticed, except the volunteers.', 'The forest was clean a moment ago.'],
+      ['Tap the visitor to send volunteers with a placard.', 'Press Guide visitors to keep the placards out.', 'Speak up kindly, and the litter goes in the bag.']),
+    tourSorry: pairs(
+      ['Volunteers raise their placards politely.', 'A volunteer smiles and holds up a sign.', 'The visitor reads the placard and blushes.', 'The traveller picks up the wrapper and says sorry.', 'Kind volunteers explain, and the visitor listens.'],
+      ['Everyone leaves a little wiser.', 'The litter goes into a bag.', 'A kind word works better than anger.', 'The visitor promises to take litter home.', 'Another person who understands nature.'],
+      TIPS, true),
+    tourLeft: pairs(
+      ['The visitor walked off and left litter behind.', 'The traveller was gone before anyone could speak.', 'A wrapper was left on the grass.'],
+      ['Someone has to clean it up.', 'It will stay there until somebody picks it up.', 'The forest cannot pick up after visitors.'],
+      ['Be quicker next time, or keep the guides out.', 'Tap Clean the land to pick it up.']),
+    guide: pairs(
+      ['Volunteers line the path with friendly placards.', 'Placards go up: please look after this place.', 'Guides welcome the visitors with a smile and a sign.', 'A welcome team stands by the trail.'],
+      ['Visitors are welcome, and so are good manners.', 'A gentle reminder goes a long way.', 'Kindness teaches better than rules.', 'Most people just need to know.'],
+      TIPS, true),
     lost: pairs(
       ['Some of the animals have moved on.', 'The forest is quieter than before.', 'A few of the neighbours have left.', 'Some of the wildlife have gone.', 'The fish are thinning out.',
        'The birds are not coming as often.', 'Some of the shy visitors are not coming back.'],
@@ -149,7 +188,7 @@
     }
     var s = SET[kind];
     if (!s) return '';
-    return fresh(kind + 'e', s.event) + ' ' + fresh(kind + 'r', s.react) + (Math.random() < 0.6 ? ' ' + fresh(kind + 't', s.tail) : '');
+    return fresh(kind + 'e', s.event) + ' ' + fresh(kind + 'r', s.react) + (s.always || Math.random() < 0.6 ? ' ' + fresh(kind + 't', s.tail) : '');
   }
 
   // how many different messages a kind can make (the pieces multiply)

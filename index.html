@@ -77,6 +77,7 @@
         <h2 id="stage-title">Grow Mode</h2>
         <div class="stage-tools">
           <button type="button" data-grow="theme">Day / night</button>
+          <button type="button" data-grow="reset">Start over</button>
           <button type="button" data-grow="learn" aria-haspopup="dialog">Learn &amp; act</button>
         </div>
       </div>
@@ -90,12 +91,19 @@
         <svg class="game" role="img" aria-label="A damaged forest and river under smoky air. Volunteers plant trees, clean the water and stand up to bulldozers, sand miners and poachers, and nature slowly recovers."></svg>
       </div>
       <div class="grow-actions">
-        <button type="button" data-grow="tree">Plant a tree</button>
-        <button type="button" data-grow="clean">Clean the river</button>
-        <button type="button" data-grow="land">Stop the bulldozers</button>
-        <button type="button" data-grow="sand">Stop sand mining</button>
-        <button type="button" data-grow="poach" aria-pressed="false">Stop the poachers</button>
-        <button type="button" data-grow="reset">Start over</button>
+        <div class="action-group care" role="group" aria-label="Care for nature">
+          <span class="action-title">Care for nature</span>
+          <button type="button" data-grow="tree">Plant a tree</button>
+          <button type="button" data-grow="clean">Clean the river</button>
+          <button type="button" data-grow="tidy">Clean the land</button>
+        </div>
+        <div class="action-group stand" role="group" aria-label="Stand up for nature">
+          <span class="action-title">Stand up for nature</span>
+          <button type="button" data-grow="land">Stop the bulldozers</button>
+          <button type="button" data-grow="sand">Stop sand mining</button>
+          <button type="button" data-grow="poach" aria-pressed="false">Stop the poachers</button>
+          <button type="button" data-grow="guide" aria-pressed="false">Stop littering</button>
+        </div>
       </div>
       <p class="grow-done" hidden>Want to do this for real? <a href="#notify" data-grow="exit">Be there at the beginning →</a></p>
       <div class="learn" role="dialog" aria-modal="true" aria-labelledby="learn-title" hidden>
@@ -144,6 +152,15 @@
           <ul><li>Never buy wild animals, ivory, skins, feathers or anything made from wildlife.</li><li>Do not share or like posts that sell animals.</li><li>Keep a respectful distance from wildlife and never feed it.</li><li>Support rangers and conservation groups you trust.</li></ul>
           <h4>Who to approach</h4>
           <ul><li>The forest department and the wildlife warden of your area.</li><li>The police emergency number (112 in India) if you see it happening.</li><li>India's Wildlife Crime Control Bureau takes tip-offs: use the contact details on its official website.</li></ul>
+        </details>
+        <details class="learn-topic" id="learn-visit">
+          <summary>Visiting nature kindly</summary>
+          <h4>Why it matters</h4>
+          <p>When a place becomes beautiful and popular, more people come, and even kind visitors can harm it by accident. Litter, noise, feeding animals and wandering off the trail all add up. Nature is for everyone, so everyone has a part in keeping it that way.</p>
+          <h4>What you can do</h4>
+          <ul><li>Take all your litter home, including fruit peels and tissues.</li><li>Stay on the trail and keep to marked paths.</li><li>Never feed wild animals, and keep a respectful distance for photos and videos.</li><li>Keep noise low, and leave drones and speakers at home near wildlife.</li><li>Leave plants, rocks, shells and feathers where they are. Take only photos, leave only footprints.</li><li>If you film or post about a place, show people how to look after it too.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The staff of the park or forest, or the local forest department, if you see harm or someone in trouble.</li><li>Your local municipal body if a public place is full of litter.</li></ul>
         </details>
         </div>
       </div>

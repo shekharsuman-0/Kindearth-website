@@ -32,6 +32,9 @@
     '<g fill="#8a8078"><circle cx="-46" cy="-11" r="3.5"/><circle cx="-24" cy="-11" r="3.5"/><circle cx="34" cy="-11" r="3.5"/></g>' +
     '<g class="smoke" fill="#8d857c"><circle cx="34" cy="-62" r="5"/><circle cx="38" cy="-76" r="8"/></g></g>';
 
+  // a small cleaning boat
+  A.boat = '<g><path d="M-58 -8 H58 L42 12 H-42Z" fill="#8a5b3a"/><path d="M-58 -8 H58" stroke="#5e3f27" stroke-width="3.5"/><path d="M-46 2 H46" stroke="#26686C" stroke-width="3"/><path d="M24 -8 L34 -40" stroke="#4A3728" stroke-width="2.6"/></g>';
+
   // someone creeping about with a net and a sack
   A.poacher = '<g class="work">' +
     '<path d="M-5 -16 L-7 0 M4 -16 L7 0" stroke="#2f2b26" stroke-width="5" stroke-linecap="round"/>' +

@@ -529,7 +529,7 @@ html.game-covered body > :not(.grow-panel){ visibility:hidden; }
 .grow-panel .grow-status{ margin:0 auto; min-height:2.6em; max-width:52rem; text-align:center; font-size:clamp(.9rem,1.6vw,1.05rem); }
 .stage-scene{ flex:1 1 auto; min-height:0; position:relative; }
 .grow-panel .game{ position:absolute; inset:0; width:100%; height:100%; border-radius:1.3rem; }
-.grow-panel .grow-actions{ margin:0; gap:.45rem; }
+.grow-panel .grow-actions{ margin:0; gap:.5rem .9rem; align-items:stretch; }
 .grow-panel .grow-actions button{ padding:.55rem .9rem; font-size:.85rem; }
 .grow-actions button[aria-pressed="true"]{ background:var(--sage); color:#fff; border-color:var(--sage); }
 .grow-panel .grow-done{ margin:0; text-align:center; }
@@ -556,10 +556,26 @@ html.game-covered body > :not(.grow-panel){ visibility:hidden; }
 :root[data-theme="night"] .learn-topic{ border-color:#3a463f; }
 :root[data-theme="night"] .learn-topic h4{ color:#8fcbcd; }
 :root[data-theme="night"] :is(.stage-bar button,.learn-close):hover{ background:#303c35; }
-@media (max-width:640px){ .stage-bar{ flex-wrap:nowrap; } .stage-bar button{ white-space:nowrap; font-size:.75rem; padding:.4rem .65rem; } .stage-bar h2{ display:none; } .grow-panel .grow-actions button{ padding:.5rem .7rem; font-size:.78rem; } .stage-tools button{ padding:.45rem .7rem; } .grow-meters > div{ flex-basis:30%; font-size:.78rem; } }
+@media (max-width:640px){ .stage-bar{ flex-wrap:wrap; row-gap:.35rem; } .stage-tools{ flex-wrap:wrap; } .stage-bar button{ white-space:nowrap; font-size:.75rem; padding:.4rem .65rem; } .stage-bar h2{ display:none; } .grow-panel .grow-actions button{ padding:.5rem .7rem; font-size:.78rem; } .stage-tools button{ padding:.45rem .7rem; } .grow-meters > div{ flex-basis:30%; font-size:.78rem; } }
 @media (prefers-reduced-motion:reduce){ .grow-panel{ transition:none; } .game .cheer .held{ animation:none; } }
 
 /* crews: they stop when people stand up, walk away, and come back when the place is still unhealthy */
 .game .crew{ cursor:pointer; transition:transform 4s linear, opacity 1s ease 3s; }
 .game .crew.gone{ transform:translateX(var(--exit,560px)); opacity:0; pointer-events:none; }
 .game .halted .work{ animation-play-state:paused; }
+
+/* two sections of actions: caring for nature, and standing up for it */
+.action-group{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.4rem; padding:.45rem .7rem .6rem; border-radius:1.2rem; background:rgba(126,146,102,.14); }
+.action-group.stand{ background:rgba(181,98,63,.12); }
+.action-title{ flex:0 0 100%; text-align:center; font-size:.68rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--teal); }
+.action-group.stand .action-title{ color:var(--terracotta,#B5623F); }
+.action-group.stand button{ border-color:var(--terracotta,#B5623F); }
+.action-group.stand button[aria-pressed="true"]{ background:var(--terracotta,#B5623F); color:#fff; }
+.game .trash,.game .tourist{ cursor:pointer; }
+:root[data-theme="night"] .action-group{ background:rgba(126,146,102,.18); }
+:root[data-theme="night"] .action-group.stand{ background:rgba(181,98,63,.2); }
+:root[data-theme="night"] .action-title{ color:#8fcbcd; }
+@media (max-width:640px){ .action-group{ padding:.35rem .5rem .5rem; } .action-title{ font-size:.62rem; } }
+.grow-panel .grow-meters span{ display:flex; justify-content:space-between; gap:.4rem; }
+.grow-panel .grow-meters b{ float:none; }
+@media (max-width:640px){ .grow-panel .grow-meters span{ font-size:.72rem; white-space:nowrap; } .grow-meters > div{ flex-basis:30%; } }
