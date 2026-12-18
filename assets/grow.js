@@ -1206,7 +1206,6 @@
       if (!item || !built) return;
       item.el.classList.add('lifted-fade');
       setTimeout(function () { item.el.remove(); }, 700);
-      flash('fx', '<ellipse class="ripple" cx="' + x + '" cy="' + y + '" rx="28" ry="7"/>', '', 1300);
     };
     if (byBoat) lift(); else setTimeout(lift, 1400);
     var due = Math.ceil(LITTER * (1 - Math.min(1, waterH / RIVER_FULL)));
