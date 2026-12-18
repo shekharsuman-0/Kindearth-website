@@ -157,16 +157,19 @@
     if (!back) return;
     folk = []; strays = []; trees = []; crew = null; shooer = null; guideEls = {};
     var rf = $('road-f'); if (rf) rf.innerHTML = '';
-    var px = PIPE_X();
+    var px = PIPE_X(), pipes = [W * 0.13, W * 0.86];
     back.innerHTML = roadBack() + APARTMENTS.map(function (b, i) { return building(b, i, 0.566, 0.62); }).join('') + footpath() + BUILDINGS.map(function (b, i) { return building(b, i, B.bld, 0.8); }).join('') + footTrees() +
-      '<g class="t-pipe t-hit"><rect x="' + (px - 13 * k) + '" y="' + H * 0.752 + '" width="' + 26 * k + '" height="' + 15 * k + '" rx="2" fill="#7d7f80"/><rect x="' + (px - 16 * k) + '" y="' + H * 0.748 + '" width="' + 32 * k + '" height="' + 6 * k + '" rx="2" fill="#5d5f60"/><rect x="' + (px - 18 * k) + '" y="' + H * 0.735 + '" width="' + 36 * k + '" height="' + 42 * k + '" fill="transparent"/></g>';
-    mid.innerHTML = '<g id="sew" class="t-pipe t-hit"><ellipse class="plume" cx="' + (px + 14 * k) + '" cy="' + H * 0.845 + '" rx="' + 52 * k + '" ry="' + 11 * k + '" fill="#6e4f2c"/><ellipse class="plume far" cx="' + (px + 110 * k) + '" cy="' + H * 0.865 + '" rx="' + 90 * k + '" ry="' + 13 * k + '" fill="#7a5b35"/>' +
-      [0, 1, 2].map(function (n) { return '<circle class="drip" style="animation-delay:-' + n * 0.45 + 's" cx="' + px + '" cy="' + H * 0.775 + '" r="' + 3 * k + '"/>'; }).join('') + '</g>';
+      pipes.map(function (x) { return '<g class="t-pipe t-hit"><rect x="' + (x - 22 * k) + '" y="' + H * 0.77 + '" width="' + 44 * k + '" height="' + 38 * k + '" fill="transparent"/></g>'; }).join('');
+    mid.innerHTML = '<g id="sew" class="t-pipe t-hit">' + pipes.map(function (x, j) {
+      return '<ellipse class="plume" cx="' + (x + 10 * k) + '" cy="' + H * 0.85 + '" rx="' + 50 * k + '" ry="' + 10 * k + '" fill="#6e4f2c"/><ellipse class="plume far" cx="' + (x + (j ? -90 : 90) * k) + '" cy="' + H * 0.87 + '" rx="' + 80 * k + '" ry="' + 12 * k + '" fill="#7a5b35"/>' +
+        [0, 1, 2].map(function (n) { return '<circle class="drip" style="animation-delay:-' + (n * 0.45 + j * 0.2) + 's" cx="' + x + '" cy="' + H * 0.805 + '" r="' + 3 * k + '"/>'; }).join('');
+    }).join('') + '</g>';
     var lamps = LAMPS.map(function (f) { return [H * 0.74, '<g transform="translate(' + W * f + ' ' + H * 0.74 + ') scale(' + (dp(H * 0.74) * 1.6 * k).toFixed(3) + ')"><rect x="-2" y="-92" width="4" height="92" fill="#4a3728"/><path d="M0 -92 h14" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="14" cy="-88" r="5"/></g>']; });
     mid.insertAdjacentHTML('afterbegin', '<g id="t-litter"></g>');
     var rail = '', ry = H * 0.774;
     for (var rx = 6; rx < W; rx += 30 * k) rail += 'M' + rx.toFixed(0) + ' ' + (ry - 11 * k) + ' V' + ry;
-    front.innerHTML = '<path d="' + rail + ' M0 ' + (ry - 10 * k) + ' H' + W + ' M0 ' + (ry - 5 * k) + ' H' + W + '" stroke="#5b4a3a" stroke-width="2" fill="none"/>';
+    front.innerHTML = '<path d="' + rail + ' M0 ' + (ry - 10 * k) + ' H' + W + ' M0 ' + (ry - 5 * k) + ' H' + W + '" stroke="#5b4a3a" stroke-width="2" fill="none"/>' +
+      pipes.map(function (x) { return '<g transform="translate(' + x + ' ' + H * 0.792 + ')"><rect x="' + -20 * k + '" y="' + -12 * k + '" width="' + 40 * k + '" height="' + 8 * k + '" rx="2" fill="#8a8478"/><circle r="' + 9 * k + '" fill="#6b6d6e"/><circle r="' + 6.6 * k + '" fill="#23201d"/><path d="M' + -9 * k + ' 0 A' + 9 * k + ' ' + 9 * k + ' 0 0 1 ' + 9 * k + ' 0" stroke="#9a9c9c" stroke-width="' + 1.6 * k + '" fill="none"/></g>'; }).join('');
     var old = $('traffic'); if (old) [].slice.call(old.querySelectorAll('.ta')).forEach(function (e) { e.remove(); });
     lamps.forEach(function (l) { stand_(l[1], '', l[0]); });
     BINS.forEach(function (f, i) { stand_(at(W * f, H * 0.73, k * dp(H * 0.73) * 1.5, BIN(i === 1)), '', H * 0.73); });
@@ -566,7 +569,7 @@
   }
   var SPOTS = {
     litter: function () { return [[W * 0.1, H * 0.735], [W * 0.9, H * 0.75]]; },
-    dump: function () { var x = PIPE_X(); return [[x - 36 * k, H * 0.74], [x + 36 * k, H * 0.74]]; },
+    dump: function () { return [[W * 0.13 + 30 * k, H * 0.745], [W * 0.86 - 30 * k, H * 0.745]]; },
     cruel: function () { var s = strays[0] ? strays[0].x : W * 0.5; return [[Math.max(40, s - 34 * k), H * 0.735], [Math.min(W - 40, s + 38 * k), H * 0.75]]; },
     prune: function () { var t = trees[1] ? trees[1].x : W * 0.5; return [[t - 34 * k, H * 0.735], [t + 34 * k, H * 0.75]]; }
   };
