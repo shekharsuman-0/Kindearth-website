@@ -52,6 +52,44 @@
     }[tool];
     return '<g class="work"><path d="M-5 -16 L-7 0 M4 -16 L7 0" stroke="#3d4a5c" stroke-width="5" stroke-linecap="round"/><rect x="-9" y="-36" width="18" height="22" rx="7" fill="#26686C"/><path d="M-5 -34 V-17 M5 -34 V-17" stroke="#F2C14E" stroke-width="3"/><circle cy="-44" r="8" fill="#c68a5e"/><path d="M-9 -46 a9 8 0 0 1 18 0 h6 v2.5 h-24Z" fill="#5d7449"/><path d="M5 -30 L14 -22" stroke="#c68a5e" stroke-width="4" stroke-linecap="round"/>' + kit + '</g>';
   }
+  // volunteers standing up for nature: a peaceful march with signs
+  var SIGNS = [['SAVE OUR', 'FOREST'], ['CLEAN', 'RIVERS'], ['PLANT', 'MORE'], ['LET THEM', 'LIVE'], ['NO MORE', 'LITTER'], ['PROTECT', 'NATURE'], ['TREES', 'NOT TRASH'], ['NATURE', 'NEEDS US']];
+  function marcher(sign) {
+    var board = '<path d="M12 -26 V-56" stroke="#4A3728" stroke-width="2.6"/><rect x="-20" y="-86" width="64" height="31" rx="3" fill="#F5EFE6" stroke="#4A3728" stroke-width="2"/>' +
+      '<text x="12" y="-72" text-anchor="middle" font-size="9" font-weight="700" font-family="sans-serif" fill="#26686C">' + sign[0] + '</text>' +
+      '<text x="12" y="-60" text-anchor="middle" font-size="9" font-weight="700" font-family="sans-serif" fill="#B5623F">' + sign[1] + '</text>';
+    return person('x').replace('M5 -30 L14 -22', 'M5 -30 L12 -34') .replace('undefined', '') + '<g class="held">' + board + '</g>';
+  }
+  var marching = false;
+  function march(auto) {
+    if (marching || !built || panel.hidden) return;
+    marching = true;
+    var count = panel.clientWidth < 640 ? 3 : 4, gap = 74 * k, dir = Math.random() < 0.5 ? 1 : -1, y = H * rand(0.945, 0.975), cast = SIGNS.slice().sort(function () { return Math.random() - 0.5; });
+    var row = '';
+    for (var i = 0; i < count; i++) row += '<g class="step" style="animation-delay:-' + (i * 0.23).toFixed(2) + 's">' + at(i * gap * dir, 0, k, marcher(cast[i])) + '</g>';
+    var from = dir > 0 ? -gap * count - 40 : W + gap * count + 40, to = dir > 0 ? W + 60 : -60 - gap * count;
+    var secs = still ? 9 : (Math.abs(to - from) / 26);
+    var g = add('march', '<g class="crowd">' + row + '</g>');
+    var crowd = g.firstChild;
+    crowd.style.transform = 'translate(' + (still ? W * 0.3 : from) + 'px,' + y + 'px)';
+    if (!still) {
+      crowd.getBoundingClientRect();
+      crowd.style.transition = 'transform ' + secs.toFixed(1) + 's linear';
+      crowd.style.transform = 'translate(' + to + 'px,' + y + 'px)';
+    }
+    ['dozer', 'digger'].forEach(function (id) { $(id).classList.add('rattled'); });
+    status.textContent = pick(['Volunteers march together: "Save our forest!"', 'Voices rise for the trees and the river.', 'A peaceful march: nature has no voice, so we speak for it.']);
+    // standing up draws more people to help
+    landH = Math.min(FOREST_FULL, landH + 2); waterH = Math.min(RIVER_FULL, waterH + 2);
+    var news = arrivals(LAND, landH) || arrivals(WATER, waterH);
+    if (news) status.textContent = news;
+    paint();
+    setTimeout(function () {
+      g.remove(); marching = false;
+      ['dozer', 'digger'].forEach(function (id) { $(id).classList.remove('rattled'); });
+    }, (secs + 1) * 1000);
+  }
+
   function volunteer(x, y, tool) {
     var g = add('people', '<g class="arrive">' + at(x, y, k, person(tool)) + '</g>');
     setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, 4200);
@@ -171,7 +209,7 @@
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
       '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g>' +
       '<path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
-      '<g id="bank-green"></g><g id="animals"></g><g id="people"></g><g id="air"></g>' +
+      '<g id="bank-green"></g><g id="animals"></g><g id="people"></g><g id="march"></g><g id="air"></g>' +
       '<rect id="haze" width="' + W + '" height="' + H + '" fill="#8a7a62"/>' +
       '<g id="smog"></g><g id="wind" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></g><g id="fx"></g>';
 
@@ -410,14 +448,15 @@
     hearts(a.x, a.y - 50);
   }
 
-  var frame = 0, last = 0, sinceVisit = 0, sinceCare = 0;
+  var frame = 0, last = 0, sinceVisit = 0, sinceCare = 0, sinceMarch = 0;
   function tick(now) {
     if (panel.hidden) { frame = 0; return; }
     var dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    sinceVisit += dt; sinceCare += dt;
+    sinceVisit += dt; sinceCare += dt; sinceMarch += dt;
     if (sinceVisit > 2) { sinceVisit = 0; visit(); }
     erode(dt, now);
+    if (sinceMarch > 60 && !marching && landH + waterH > 4) { sinceMarch = 0; march(true); }
     if (sinceCare > 14) { sinceCare = 0; care(); }
     if (!still) {
       actors.slice().forEach(function (a) { move(a, dt); });
@@ -652,6 +691,7 @@
   // buttons do the same things for keyboard and screen-reader users
   panel.querySelector('[data-grow="tree"]').addEventListener('click', function () { plant(null, null); });
   panel.querySelector('[data-grow="clean"]').addEventListener('click', function () { clean(null); });
+  panel.querySelector('[data-grow="march"]').addEventListener('click', function () { sinceMarch = 0; march(false); });
   panel.querySelector('[data-grow="reset"]').addEventListener('click', reset);
 
   box.hidden = false;
