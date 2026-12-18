@@ -60,7 +60,7 @@
       '<text x="' + (gx + 88 * k) + '" y="' + (top - 59 * k) + '" text-anchor="middle" font-size="' + 7.6 * k + '" font-weight="800" font-family="sans-serif" fill="#c9552b">ENTRY IS</text><text x="' + (gx + 88 * k) + '" y="' + (top - 48 * k) + '" text-anchor="middle" font-size="' + 7.6 * k + '" font-weight="800" font-family="sans-serif" fill="#c9552b">PROHIBITED</text></g>');
     arm = svg.querySelector('.gate-arm');
     veh = []; gateEls = null;
-    var tl = $('traffic'); if (tl) tl.innerHTML = '';
+    var tl = $('traffic'); if (tl) [].slice.call(tl.querySelectorAll('.truck')).forEach(function (e) { e.remove(); });
   }
 
   /* ---------- vehicles ---------- */
@@ -77,19 +77,26 @@
   var animalsOnRoad = function () { return window.keTown && window.keTown.roadAnimals ? window.keTown.roadAnimals() : []; };
   var laneY = function (dir) { return H * (dir > 0 ? LANE_R : LANE_L); };
 
+  // one street, one depth order: whatever stands lower on the screen is nearer to you, so it is drawn later and hides what is behind it.
+  // A truck in the road therefore covers the people on the pavement across it, and a cow crossing in front of a truck covers the truck.
   function reorder() {
     var tl = $('traffic'); if (!tl) return;
-    veh.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (v) { tl.appendChild(v.el); });
+    var sorted = [].slice.call(tl.children).map(function (e, i) { return { e: e, i: i, y: e.__y || 0 }; })
+      .sort(function (a, b) { return a.y - b.y || a.i - b.i; }).map(function (o) { return o.e; });
+    var ref = null;
+    for (var i = sorted.length - 1; i >= 0; i--) { if (sorted[i].nextSibling !== ref) tl.insertBefore(sorted[i], ref); ref = sorted[i]; }
   }
+  var sortIn = 0;
   function spawnCar(dir) {
     var c = pickC();
-    var t = { kind: 'car', dir: dir, x: dir > 0 ? -150 * k : 2 * W + 150 * k, y: laneY(dir), leg: 3, v: 0, vmax: rand(70, 96) * k, len: 140 * k, wait: 0, side: 1.4 * k };
+    var t = { kind: 'car', dir: dir, x: dir > 0 ? -150 * k : 2 * W + 150 * k, y: laneY(dir), leg: 3, v: 0, vmax: rand(70, 96) * k, len: 124 * k, wait: 0, side: 1.24 * k };
     t.el = core.add('traffic', '<g class="sd">' + '<rect x="-52" y="-42" width="104" height="48" fill="transparent"/>' + CAR(c) + '</g><text class="honk" y="-60" text-anchor="middle" font-size="' + 13 * k + '" font-weight="800" fill="#c9552b" opacity="0">BEEP</text>', 'truck car');
     t.sd = t.el.querySelector('.sd'); t.honk = t.el.querySelector('.honk');
     veh.push(t); reorder(); drawVeh(t);
   }
   function pickC() { return CAR_COLOURS[Math.floor(Math.random() * CAR_COLOURS.length)]; }
   function drawVeh(t) {
+    t.el.__y = t.y;
     t.el.setAttribute('transform', 'translate(' + t.x.toFixed(1) + ' ' + t.y.toFixed(1) + ')');
     if (t.kind === 'car') t.sd.setAttribute('transform', 'scale(' + (t.dir * t.side).toFixed(3) + ' ' + t.side.toFixed(3) + ')');
   }
@@ -123,13 +130,14 @@
   var GX = function () { return W + gx; };   // the gate, in world coordinates
   function spawn(kind) {
     var d = KIND[kind], dir = Math.random() < d.left ? -1 : 1;
-    var t = { kind: kind, d: d, dir: dir, y: H * Y0, x: GX() + d.off * k, leg: 0, u: 0, wait: 0, s: 0.34 * k, speed: kind === 'log' ? 1 : 0.9, v: 0, vmax: 62 * k, len: 190 * k, side: 1.25 * k };
+    var t = { kind: kind, d: d, dir: dir, y: H * Y0, x: GX() + d.off * k, leg: 0, u: 0, wait: 0, s: 0.34 * k, speed: kind === 'log' ? 1 : 0.9, v: 0, vmax: 62 * k, len: 168 * k, side: 1.1 * k };
     t.el = core.add('traffic', '<g class="fr"><rect x="-44" y="-110" width="88" height="116" fill="transparent"/>' + FRONT[kind] + '</g><g class="sd" style="opacity:0"><rect x="-80" y="-86" width="150" height="92" fill="transparent"/>' + window.keArt[d.art] + '<path class="beam" d="M52 -30 L150 -50 L150 -6Z" fill="#fff3b0"/></g><text class="honk" y="-130" text-anchor="middle" font-size="' + 13 * k + '" font-weight="800" fill="#c9552b" opacity="0">BEEP</text>', 'truck');
     t.fr = t.el.querySelector('.fr'); t.sd = t.el.querySelector('.sd'); t.honk = t.el.querySelector('.honk');
     veh.push(t); place(t);
     say(kind === 'log' ? SAY.log : SAY.sand);
   }
   function place(t) {
+    t.el.__y = t.y;
     var u = t.u, front = t.leg < 2 ? 1 : Math.max(0, 1 - u * 1.5), side = t.leg < 2 ? 0 : Math.min(1, Math.max(0, (u - 0.25) * 1.5) + (t.leg >= 3 ? 1 : 0));
     t.el.setAttribute('transform', 'translate(' + t.x.toFixed(1) + ' ' + t.y.toFixed(1) + ')');
     t.fr.setAttribute('transform', 'scale(' + (t.s * (1 - 0.45 * u)).toFixed(3) + ' ' + t.s.toFixed(3) + ')');
@@ -182,6 +190,7 @@
   function frame(dt) {
     clock += dt;
     if (!$('traffic')) return;
+    sortIn -= dt; if (sortIn <= 0) { sortIn = 0.2; reorder(); }
     var near = false;
     veh.slice().forEach(function (t) {
       var r = t.kind === 'car' ? (roadSpeed(t, dt), (t.x > 2 * W + 220 * k || t.x < -220 * k) ? 'done' : 0) : (stepTruck(t, dt), (t.leg >= 3 && (t.x > 2 * W + 220 * k || t.x < -220 * k)) ? 'done' : 0);

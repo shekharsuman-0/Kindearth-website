@@ -812,3 +812,6 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 .game .t-stray.napping .stray-body{ animation:none; transform-box:fill-box; transform-origin:50% 100%; transform:scaleY(.82); }
 @keyframes ke-zzz{ 0%,100%{ opacity:.4; transform:translateY(0); } 50%{ opacity:1; transform:translateY(-4px); } }
 :root[data-theme="night"] .fact{ background:rgba(38,48,43,.7); }
+
+/* vehicles never catch taps meant for the people and animals behind them */
+.game #traffic .truck{ pointer-events:none; }
