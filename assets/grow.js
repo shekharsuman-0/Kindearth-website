@@ -47,15 +47,49 @@
     return '#' + (out + 0x1000000).toString(16).slice(1);
   }
 
-  // a volunteer in a green cap and vest
+  // volunteers come in all kinds of people; the crews that harm the place wear yellow hard hats and orange vests
+  var SKIN = ['#c68a5e', '#8d5a3b', '#e8b998', '#a56b46', '#f1cfae', '#6f4a33'];
+  var SHIRT = ['#26686C', '#B5623F', '#7E9266', '#6d5aa8', '#4f7fb0', '#c9728a'];
+  var PANTS = ['#3d4a5c', '#5a4a3a', '#2f3f33', '#6b5b7b', '#4a5a6a'];
+  var HAIR = ['#2b211b', '#4a3728', '#7a5230', '#b8b0a0', '#1f1a17'];
   function person(tool) {
     var kit = {
       spade: '<path d="M9 -30 L20 -6" stroke="#4A3728" stroke-width="2.8"/><path d="M16 -8 L27 -6 L22 4Z" fill="#6b6f73"/>',
       net: '<path d="M8 -28 L30 -6" stroke="#4A3728" stroke-width="2.6"/><ellipse cx="34" cy="-3" rx="10" ry="6" fill="none" stroke="#4A3728" stroke-width="2"/>',
       bowl: '<path d="M12 -20 h16 c0 6 -4 9 -8 9 s-8 -3 -8 -9Z" fill="#B5623F"/><ellipse cx="20" cy="-20" rx="8" ry="2" fill="#8fcbcd"/>'
-    }[tool];
-    return '<g class="work"><path d="M-5 -16 L-7 0 M4 -16 L7 0" stroke="#3d4a5c" stroke-width="5" stroke-linecap="round"/><rect x="-9" y="-36" width="18" height="22" rx="7" fill="#26686C"/><path d="M-5 -34 V-17 M5 -34 V-17" stroke="#F2C14E" stroke-width="3"/><circle cy="-44" r="8" fill="#c68a5e"/><path d="M-9 -46 a9 8 0 0 1 18 0 h6 v2.5 h-24Z" fill="#5d7449"/><path d="M5 -30 L14 -22" stroke="#c68a5e" stroke-width="4" stroke-linecap="round"/>' + kit + '</g>';
+    }[tool] || '';
+    var skin = pick(SKIN), shirt = pick(SHIRT), pants = pick(PANTS), hair = pick(HAIR), size = rand(0.9, 1.08).toFixed(2);
+    var style = pick(['cap', 'cap', 'sun', 'band', 'scarf', 'bun', 'curly', 'long', 'short', 'bald']);
+    var behind = style === 'long' ? '<path d="M-9 -46 a9 9 0 0 1 18 0 v14 h-5 v-8 h-8 v8 h-5Z" fill="' + hair + '"/>' : '';
+    var front = {
+      cap: '<path d="M-9 -46 a9 8 0 0 1 18 0 h6 v2.5 h-24Z" fill="' + pick(['#5d7449', '#B5623F', '#26686C', '#6d5aa8']) + '"/>',
+      sun: '<ellipse cy="-47" rx="15" ry="4" fill="#d9c39a"/><path d="M-8 -48 a8 7 0 0 1 16 0Z" fill="#d9c39a"/>',
+      band: '<path d="M-8 -47 a8 7 0 0 1 16 0Z" fill="' + hair + '"/><path d="M-8.5 -47 h17" stroke="' + shirt + '" stroke-width="3"/>',
+      scarf: '<path d="M-9 -44 a9 9 0 0 1 18 0 v6 q-9 4 -18 0Z" fill="' + shirt + '"/><circle cy="-43" r="6.2" fill="' + skin + '"/>',
+      bun: '<path d="M-8 -46 a8 7 0 0 1 16 0Z" fill="' + hair + '"/><circle cy="-55" r="4" fill="' + hair + '"/>',
+      curly: '<circle cx="-6" cy="-49" r="5" fill="' + hair + '"/><circle cx="0" cy="-52" r="5" fill="' + hair + '"/><circle cx="6" cy="-49" r="5" fill="' + hair + '"/>',
+      long: '<path d="M-8 -47 a8 7 0 0 1 16 0Z" fill="' + hair + '"/>',
+      short: '<path d="M-8 -46 a8 7 0 0 1 16 0Z" fill="' + hair + '"/>',
+      bald: ''
+    }[style];
+    return '<g transform="scale(' + size + ')"><g class="work"><path d="M-5 -16 L-7 0 M4 -16 L7 0" stroke="' + pants + '" stroke-width="5" stroke-linecap="round"/>' + behind +
+      '<rect x="-9" y="-36" width="18" height="22" rx="7" fill="' + shirt + '"/><path d="M-4 -29 q4 -6 8 0 q-4 6 -8 0Z" fill="#dcebc8"/>' +
+      '<circle cy="-44" r="8" fill="' + skin + '"/>' + front + '<path d="M5 -30 L14 -22" stroke="' + skin + '" stroke-width="4" stroke-linecap="round"/>' + kit + '</g></g>';
   }
+  // crew: hard hat, orange hi-vis, work boots
+  function worker(tool) {
+    var skin = pick(SKIN);
+    var kit = {
+      axe: '<path d="M8 -28 L26 -4" stroke="#4A3728" stroke-width="3"/><path d="M22 -10 L34 -14 L32 2Z" fill="#8a8078"/>',
+      saw: '<rect x="8" y="-26" width="22" height="9" rx="2" fill="#c0572f"/><path d="M28 -22 H46" stroke="#8a8078" stroke-width="3"/>',
+      shovel: '<path d="M9 -30 L20 -6" stroke="#4A3728" stroke-width="2.8"/><path d="M16 -8 L27 -6 L22 4Z" fill="#8a8078"/>',
+      crate: '<rect x="8" y="-30" width="18" height="14" fill="#b08a5e" stroke="#7a5c42" stroke-width="1.5"/>'
+    }[tool] || '';
+    return '<g class="work"><path d="M-5 -16 L-7 0 M4 -16 L7 0" stroke="#2f2b26" stroke-width="5.5" stroke-linecap="round"/><rect x="-9" y="-36" width="18" height="22" rx="5" fill="#e8742a"/>' +
+      '<path d="M-9 -30 H9 M-9 -23 H9" stroke="#e9e5d2" stroke-width="2.4"/><circle cy="-44" r="8" fill="' + skin + '"/>' +
+      '<path d="M-10 -46 a10 9 0 0 1 20 0 h5 v3 h-30 v-3Z" fill="#F2C14E"/><path d="M5 -30 L14 -22" stroke="' + skin + '" stroke-width="4" stroke-linecap="round"/>' + kit + '</g>';
+  }
+
   // volunteers standing up for nature: a peaceful march with signs
   var SIGNS = {
     land: [['SAVE OUR', 'FOREST'], ['PLANT', 'MORE'], ['TREES', 'NOT TRASH'], ['PROTECT', 'NATURE'], ['NATURE', 'NEEDS US'], ['STOP', 'FELLING']],
@@ -66,32 +100,43 @@
     var board = '<path d="M12 -26 V-56" stroke="#4A3728" stroke-width="2.6"/><rect x="-20" y="-86" width="64" height="31" rx="3" fill="#F5EFE6" stroke="#4A3728" stroke-width="2"/>' +
       '<text x="12" y="-72" text-anchor="middle" font-size="8.5" font-weight="700" font-family="sans-serif" fill="#26686C">' + sign[0] + '</text>' +
       '<text x="12" y="-60" text-anchor="middle" font-size="8.5" font-weight="700" font-family="sans-serif" fill="#B5623F">' + sign[1] + '</text>';
-    return person('x').replace('M5 -30 L14 -22', 'M5 -30 L12 -34') .replace('undefined', '') + '<g class="held">' + board + '</g>';
+    return person('sign').replace('M5 -30 L14 -22', 'M5 -30 L12 -34') + '<g class="held">' + board + '</g>';
   }
   // what harms the land and the river; volunteers can stand in the way, and when the place has recovered, it leaves
   var THREATS = {
-    dozer:     { at: [0.2, 0.69],   gauge: 'land',  leave: 45,  exit: -620, art: 'dozer' },
-    truck:     { at: [0.5, 0.672],  gauge: 'land',  leave: 70,  exit: 760,  art: 'logTruck' },
-    digger:    { at: [0.8, 0.645],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger' },
-    dredger:   { at: [0.6, 0.812],  gauge: 'water', leave: 40,  exit: -760, art: 'dredger' },
-    sandtruck: { at: [0.14, 0.94],  gauge: 'water', leave: 70,  exit: -620, art: 'sandTruck' }
+    dozer:     { at: [0.2, 0.69],   gauge: 'land',  leave: 45,  exit: -620, art: 'dozer', crew: [[-92, 'axe'], [-122, 'saw']] },
+    truck:     { at: [0.5, 0.672],  gauge: 'land',  leave: 70,  exit: 760,  art: 'logTruck', crew: [[-100, 'saw'], [72, 'axe']] },
+    digger:    { at: [0.8, 0.645],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger', crew: [[-128, 'shovel'], [64, 'axe']] },
+    dredger:   { at: [0.6, 0.812],  gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.9 },
+    sandtruck: { at: [0.14, 0.94],  gauge: 'water', leave: 70,  exit: -620, art: 'sandTruck', crew: [[-96, 'shovel'], [78, 'crate']] }
   };
   var block = {};
   var health = function (gauge) { return gauge === 'land' ? landH : waterH; };
   var idsOf = function (gauge) { return Object.keys(THREATS).filter(function (id) { return THREATS[id].gauge === gauge; }); };
   var blockedBy = function (gauge) { return idsOf(gauge).some(function (id) { return block[id] && !block[id].done; }); };
-  var pressure = function (gauge) { return idsOf(gauge).some(function (id) { return !$(id).classList.contains('gone') && !(block[id] && !block[id].done); }); };
+  var active = function (id) { return !!(block[id] && !block[id].done); };
+  // gone for good when the place has recovered, or away for as long as the protest keeps them out
+  var away = function (id) { return health(THREATS[id].gauge) >= THREATS[id].leave || !!(block[id] && !block[id].done && block[id].sent); };
+  var pressure = function (gauge) { return idsOf(gauge).some(function (id) { return health(gauge) < THREATS[id].leave && !active(id); }); };
+  var halt = function (id, on) { [$(id), $('crew-' + id)].forEach(function (n) { if (n) n.classList.toggle('halted', on); }); };
+  var PROTEST = 60, autoStood = { land: false, water: false }, lastWalk = 0;
   var KIND = { land: 'land', water: 'water' };
 
   function stand(id) {
     var t = THREATS[id];
-    if (block[id] || !built || $(id).classList.contains('gone')) return false;
+    if (block[id] || !built || health(t.gauge) >= t.leave) return false;
     var n = 2, gap = 84 * k, row = '';
     var cast = SIGNS[KIND[t.gauge]].slice().sort(function () { return Math.random() - 0.5; });
     var y = id === 'dredger' ? H * 0.9 : H * t.at[1] + 14 * k;
     for (var i = 0; i < n; i++) row += '<g class="held" style="animation-delay:-' + (i * 0.3).toFixed(2) + 's">' + at(W * t.at[0] + (i - (n - 1) / 2) * gap, y, k, marcher(cast[i])) + '</g>';
-    block[id] = { g: add('march', '<g class="arrive">' + row + '</g>'), done: false };
-    $(id).classList.add('halted');
+    var b = block[id] = { g: add('march', '<g class="arrive">' + row + '</g>'), done: false, sent: false, until: clock + PROTEST };
+    halt(id, true);
+    // the workers stop, put their tools down, and after a moment pack up and leave
+    setTimeout(function () {
+      if (block[id] !== b || b.done) return;
+      b.sent = true; paint();
+      if (Date.now() - lastWalk > 3000) { lastWalk = Date.now(); status.textContent = V.say('walkoff', state()); }
+    }, 3500);
     return true;
   }
   // gauge is 'land' or 'water'; returns true when someone new took a stand
@@ -106,7 +151,7 @@
       if (!b || b.done || health(t.gauge) < t.leave) return;
       b.done = true;
       b.g.firstChild.classList.add('cheer');
-      $(id).classList.remove('halted');
+      halt(id, false);
       status.textContent = V.say(t.gauge === 'land' ? 'cheer' : 'cheerSand', state());
       // the volunteers stay and celebrate for a good while after the machines have gone
       setTimeout(function () {
@@ -116,11 +161,22 @@
       }, 12000);
     });
   }
+  // when the protest ends, the crews come back to anywhere that is still not healthy
+  function endProtest(id) {
+    var b = block[id];
+    block[id] = null;
+    halt(id, false);
+    b.g.firstChild.setAttribute('class', 'leave');
+    setTimeout(function () { b.g.remove(); }, 1000);
+    paint();
+    if (health(THREATS[id].gauge) < THREATS[id].leave && Date.now() - lastWalk > 3000) { lastWalk = Date.now(); status.textContent = V.say('return', state()); }
+  }
   function state() { return { land: Math.min(1, landH / FOREST_FULL), water: Math.min(1, waterH / RIVER_FULL), night: isNight() }; }
 
   // poachers sneak in to take an animal unless the forest is being watched
   var poachers = [], patrolUntil = 0, clock = 0, sincePoach = 0, nextPoach = 30, patrolEls = [], patrolShown = 0;
   var poachBtn = panel.querySelector('[data-grow="poach"]');
+  var landBtn = panel.querySelector('[data-grow="land"]'), sandBtn = panel.querySelector('[data-grow="water"]') || panel.querySelector('[data-grow="sand"]');
   function spawnPoacher() {
     var prey = actors.filter(function (a) { return a.kind === 'walk' && a.state !== 'gone'; });
     if (!prey.length) return;
@@ -177,6 +233,19 @@
       });
     }
     status.textContent = V.say('patrol', state());
+  }
+  var shown = { land: -1, water: -1 };
+  function stepProtests() {
+    Object.keys(block).forEach(function (id) { var b = block[id]; if (b && !b.done && clock > b.until) endProtest(id); });
+    [['land', 'Stop the bulldozers'], ['water', 'Stop sand mining']].forEach(function (g) {
+      var left = 0;
+      idsOf(g[0]).forEach(function (id) { if (active(id)) left = Math.max(left, Math.ceil(block[id].until - clock)); });
+      if (left === shown[g[0]]) return;
+      shown[g[0]] = left;
+      var btn = g[0] === 'land' ? landBtn : sandBtn;
+      btn.setAttribute('aria-pressed', String(left > 0));
+      btn.textContent = left > 0 ? 'Protest on · ' + left + 's' : g[1];
+    });
   }
   function stepPatrol() {
     var left = Math.max(0, Math.ceil(patrolUntil - clock));
@@ -318,7 +387,11 @@
     });
     Object.keys(THREATS).forEach(function (id) {
       var t = THREATS[id];
-      $(t.gauge === 'land' ? 'machines' : 'machines2').insertAdjacentHTML('beforeend', '<g class="machine" id="' + id + '" style="--exit:' + t.exit + 'px">' + at(W * t.at[0], H * t.at[1], k, ART[t.art] || '') + '</g>');
+      var layer = $(t.gauge === 'land' ? 'machines' : 'machines2');
+      layer.insertAdjacentHTML('beforeend', '<g class="machine" id="' + id + '" style="--exit:' + t.exit + 'px">' + at(W * t.at[0], H * t.at[1], k, ART[t.art] || '') + '</g>');
+      layer.insertAdjacentHTML('beforeend', '<g class="crew" id="crew-' + id + '" style="--exit:' + (t.exit < 0 ? -560 : 560) + 'px">' + t.crew.map(function (c, i) {
+        return at(Math.max(22, W * t.at[0] + c[0] * k), H * (t.crewY || t.at[1]) + (6 + i * 5) * k, k, worker(c[1]));
+      }).join('') + '</g>');
     });
     [[0.18, 0.09], [0.45, 0.2], [0.68, 0.07], [0.9, 0.25]].forEach(function (p, i) {
       add('smog', at(W * p[0], H * p[1], k, '<g class="drifting" style="animation-delay:-' + i * 3 + 's">' + ART.smog + '</g>'));
@@ -569,7 +642,7 @@
     erode(dt, now);
     clock += dt; sincePoach += dt;
     if (!still && clock > patrolUntil && sincePoach > nextPoach && !poachers.length && landH + waterH > 8) { sincePoach = 0; nextPoach = rand(28, 50) * (isNight() ? 0.75 : 1); spawnPoacher(); }
-    stepPoachers(dt); stepPatrol();
+    stepPoachers(dt); stepPatrol(); stepProtests();
     if (sinceCare > 14) { sinceCare = 0; care(); }
     if (!still) {
       actors.slice().forEach(function (a) { move(a, dt); });
@@ -682,7 +755,7 @@
     $('smog').style.opacity = Math.max(0, 1 - air * 1.35) * 0.75;
     $('clouds').style.opacity = Math.max(0, air * 1.6 - 0.5) * (night ? 0.2 : 1);
     $('wind').style.opacity = Math.max(0, air * 2 - 1) * 0.75;
-    Object.keys(THREATS).forEach(function (id) { $(id).classList.toggle('gone', health(THREATS[id].gauge) >= THREATS[id].leave); });
+    Object.keys(THREATS).forEach(function (id) { var g = away(id); $(id).classList.toggle('gone', g); $('crew-' + id).classList.toggle('gone', g); });
     blockades();
 
     var fill = function (m, text, part) { m.querySelector('b').textContent = text; m.querySelector('i').style.width = part * 100 + '%'; };
@@ -734,7 +807,7 @@
 
   function plant(x, y) {
     planted++; landH = Math.min(FOREST_FULL, landH + 1);
-    if (!blockedBy('land')) setTimeout(function () { standGroup('land'); }, 1500);
+    if (!autoStood.land) { autoStood.land = true; setTimeout(function () { standGroup('land'); }, 1500); }
     var free = slots.filter(function (sl) { return !sl.tree; });
     if (free.length) {
       var slot = x == null ? pick(free) : free.reduce(function (best, sl) {
@@ -769,7 +842,7 @@
     while (litter.length < due) addLitter(-30 - rand(0, 90), Math.floor(rand(0, 4)) + litter.length * 4);
     flash('fx', '<ellipse class="ripple" cx="' + x + '" cy="' + y + '" rx="28" ry="7"/>', '', 1300);
     volunteer(x - 30, H * 0.885, 'net');
-    if (!blockedBy('water')) setTimeout(function () { standGroup('water'); }, 1500);
+    if (!autoStood.water) { autoStood.water = true; setTimeout(function () { standGroup('water'); }, 1500); }
     var news = arrivals(WATER, waterH);
     status.textContent = news || V.say('clean', state());
     paint();
@@ -777,7 +850,7 @@
 
   function reset() {
     build();
-    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0;
+    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; autoStood = { land: false, water: false }; shown = { land: -1, water: -1 };
     paint();
     status.textContent = 'Smoke in the air, machines on the land and in the river, litter in the water. Volunteers are here: plant, clean, and stand up to whoever is harming it.';
     volunteer(W * 0.44, H * 0.95, 'spade');
@@ -798,7 +871,8 @@
     }
     var bad = e.target.closest('.poacher');
     if (bad) return scare(poachers.filter(function (q) { return q.el === bad; })[0]);
-    var mach = e.target.closest('.machine');
+    var mach = e.target.closest('.machine, .crew');
+    if (mach) mach = { id: mach.id.replace('crew-', '') };
     if (mach && THREATS[mach.id]) { if (!standGroup(THREATS[mach.id].gauge)) status.textContent = 'The volunteers are holding the line. Keep planting and cleaning.'; return; }
     var junk = e.target.closest('.junk');
     if (junk) return clean(litter.filter(function (l) { return l.el === junk; })[0]);
@@ -813,7 +887,14 @@
   panel.querySelector('[data-grow="clean"]').addEventListener('click', function () { clean(null); });
   function stopGroup(gauge) {
     if (!built || standGroup(gauge)) return;
-    var left = idsOf(gauge).some(function (id) { return !$(id).classList.contains('gone'); });
+    var live = idsOf(gauge).filter(active);
+    if (live.length) {
+      // standing up again keeps the crews away for longer
+      live.forEach(function (id) { block[id].until = clock + PROTEST; });
+      status.textContent = V.say(gauge === 'land' ? 'stopLand' : 'stopSand', state());
+      return;
+    }
+    var left = idsOf(gauge).some(function (id) { return !away(id); });
     status.textContent = left ? 'The blockade is holding. Keep going.' : (gauge === 'land' ? 'The machines have left the land. Keep caring so they stay away.' : 'The sand miners have left the river. Keep watching it.');
   }
   panel.querySelector('[data-grow="land"]').addEventListener('click', function () { stopGroup('land'); });

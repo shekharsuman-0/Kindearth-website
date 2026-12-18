@@ -558,3 +558,8 @@ html.game-covered body > :not(.grow-panel){ visibility:hidden; }
 :root[data-theme="night"] :is(.stage-bar button,.learn-close):hover{ background:#303c35; }
 @media (max-width:640px){ .stage-bar{ flex-wrap:nowrap; } .stage-bar button{ white-space:nowrap; font-size:.75rem; padding:.4rem .65rem; } .stage-bar h2{ display:none; } .grow-panel .grow-actions button{ padding:.5rem .7rem; font-size:.78rem; } .stage-tools button{ padding:.45rem .7rem; } .grow-meters > div{ flex-basis:30%; font-size:.78rem; } }
 @media (prefers-reduced-motion:reduce){ .grow-panel{ transition:none; } .game .cheer .held{ animation:none; } }
+
+/* crews: they stop when people stand up, walk away, and come back when the place is still unhealthy */
+.game .crew{ cursor:pointer; transition:transform 4s linear, opacity 1s ease 3s; }
+.game .crew.gone{ transform:translateX(var(--exit,560px)); opacity:0; pointer-events:none; }
+.game .halted .work{ animation-play-state:paused; }

@@ -112,6 +112,16 @@
       ['A river needs constant care.', 'Clean once, and it needs cleaning again.', 'The river cannot clean itself alone.', 'Little by little, it is sliding back.', 'Keep going and it will clear.',
        'Everything upstream ends up downstream.'],
       ['Clean the river again.', 'Do not stop now.', 'Your care matters.', 'A river is never finished.']),
+    walkoff: pairs(
+      ['The workers put their tools down.', 'The crews switch off their machines and walk away.', 'The workers look at the signs, shrug, and pack up.', 'The crews leave, and the engines go quiet.',
+       'The workers lower their axes and head home.', 'The crew boss waves everyone off the site.', 'The workers turn around and leave.', 'The loggers and diggers pack up for now.'],
+      ['The peaceful protest worked, for now.', 'The land can rest.', 'The animals can breathe.', 'The river is quiet.', 'It only lasts as long as people keep standing.', 'The calm will not last unless we keep watch.'],
+      ['Keep the protest going to keep them away.', 'Press the button again to keep them out.', 'Stay peaceful, stay together.'].concat(TAIL)),
+    return: pairs(
+      ['The protest is over, and the crews are coming back.', 'With nobody standing in the way, the workers return.', 'The machines rumble back to life.', 'The crews are back on site.', 'The workers return the moment the volunteers go home.',
+       'The engines start up again.'],
+      ['The land and the river are still hurt, so they come back.', 'They only stay away while people stand up.', 'Standing up has to be constant.', 'A place that is not healthy is not safe.', 'Until the land and water recover, they will keep coming back.'],
+      ['Stand up again to send them away.', 'Plant, clean and protest, and they stay gone.', 'Healthy places are safe places.'].concat(TAIL)),
     lost: pairs(
       ['Some of the animals have moved on.', 'The forest is quieter than before.', 'A few of the neighbours have left.', 'Some of the wildlife have gone.', 'The fish are thinning out.',
        'The birds are not coming as often.', 'Some of the shy visitors are not coming back.'],
