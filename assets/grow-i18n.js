@@ -8,6 +8,14 @@
 
   var UI = {
     hi: {
+      'Forest ›': 'जंगल ›',
+      '‹ Town': '‹ शहर',
+      'Build a shelter': 'आश्रय बनाएँ',
+      'Volunteers have built an open shelter on the pavement. A safe, shady place to rest.': 'स्वयंसेवकों ने फुटपाथ पर एक खुला आश्रय बनाया है। आराम के लिए सुरक्षित, छायादार जगह।',
+      'The strays learn quickly where it is safe. They come to rest in the shelter, away from the traffic.': 'आवारा जानवर जल्दी सीख जाते हैं कि कहाँ सुरक्षित है। वे ट्रैफ़िक से दूर, आश्रय में आराम करने आते हैं।',
+      'There are shelters all along the street now.': 'अब पूरी सड़क पर आश्रय बने हैं।',
+      'A stray is resting in the shelter, out of the traffic. Everyone moves more smoothly now.': 'एक आवारा जानवर ट्रैफ़िक से दूर आश्रय में आराम कर रहा है। अब सबकी आवाजाही ज़्यादा सहज है।',
+      'A truck waits while a stray crosses. Everyone gets where they are going.': 'एक ट्रक रुका है, एक आवारा जानवर सड़क पार कर रहा है। सब अपनी मंज़िल तक पहुँचेंगे।',
       'A loaded log truck rolls out through the forbidden gate, across the bridge and away.': 'लकड़ी से लदा एक ट्रक वर्जित गेट से निकलकर पुल पार करता हुआ चला गया।',
       'A sand truck leaves the river for the road. Sand is being carried off, load by load.': 'रेत का एक ट्रक नदी से निकलकर सड़क पर जा रहा है। रेत ढोकर ले जाई जा रही है, एक-एक खेप में।',
       'The trucks are held at the gate. Nothing leaves while the volunteers stand there.': 'ट्रक गेट पर रुके हैं। जब तक स्वयंसेवक वहाँ खड़े हैं, कुछ बाहर नहीं जाता।',
@@ -84,6 +92,14 @@
       'Fresh air. Healthy forests and rivers do this for everyone, all the time.': 'ताज़ा हवा। स्वस्थ जंगल और नदियाँ यह सबके लिए, हमेशा करते हैं।'
     },
     pa: {
+      'Forest ›': 'ਜੰਗਲ ›',
+      '‹ Town': '‹ ਸ਼ਹਿਰ',
+      'Build a shelter': 'ਆਸਰਾ ਬਣਾਓ',
+      'Volunteers have built an open shelter on the pavement. A safe, shady place to rest.': 'ਵਲੰਟੀਅਰਾਂ ਨੇ ਫੁੱਟਪਾਥ ਉੱਤੇ ਇੱਕ ਖੁੱਲ੍ਹਾ ਆਸਰਾ ਬਣਾਇਆ ਹੈ। ਆਰਾਮ ਲਈ ਸੁਰੱਖਿਅਤ, ਛਾਂ ਵਾਲੀ ਥਾਂ।',
+      'The strays learn quickly where it is safe. They come to rest in the shelter, away from the traffic.': 'ਆਵਾਰਾ ਜਾਨਵਰ ਜਲਦੀ ਸਿੱਖ ਜਾਂਦੇ ਹਨ ਕਿ ਕਿੱਥੇ ਸੁਰੱਖਿਅਤ ਹੈ। ਉਹ ਟ੍ਰੈਫ਼ਿਕ ਤੋਂ ਦੂਰ, ਆਸਰੇ ਵਿੱਚ ਆਰਾਮ ਕਰਨ ਆਉਂਦੇ ਹਨ।',
+      'There are shelters all along the street now.': 'ਹੁਣ ਸਾਰੀ ਸੜਕ ਉੱਤੇ ਆਸਰੇ ਬਣੇ ਹੋਏ ਹਨ।',
+      'A stray is resting in the shelter, out of the traffic. Everyone moves more smoothly now.': 'ਇੱਕ ਆਵਾਰਾ ਜਾਨਵਰ ਟ੍ਰੈਫ਼ਿਕ ਤੋਂ ਦੂਰ ਆਸਰੇ ਵਿੱਚ ਆਰਾਮ ਕਰ ਰਿਹਾ ਹੈ। ਹੁਣ ਸਭ ਦੀ ਆਵਾਜਾਈ ਵੱਧ ਸੁਖਾਲੀ ਹੈ।',
+      'A truck waits while a stray crosses. Everyone gets where they are going.': 'ਇੱਕ ਟਰੱਕ ਰੁਕਿਆ ਹੈ, ਇੱਕ ਆਵਾਰਾ ਜਾਨਵਰ ਸੜਕ ਪਾਰ ਕਰ ਰਿਹਾ ਹੈ। ਸਭ ਆਪਣੀ ਮੰਜ਼ਿਲ ਤੱਕ ਪਹੁੰਚਣਗੇ।',
       'A loaded log truck rolls out through the forbidden gate, across the bridge and away.': 'ਲੱਕੜ ਨਾਲ ਲੱਦਿਆ ਇੱਕ ਟਰੱਕ ਵਰਜਿਤ ਗੇਟ ਵਿੱਚੋਂ ਨਿਕਲ ਕੇ ਪੁਲ ਪਾਰ ਕਰਦਾ ਚਲਾ ਗਿਆ।',
       'A sand truck leaves the river for the road. Sand is being carried off, load by load.': 'ਰੇਤ ਦਾ ਇੱਕ ਟਰੱਕ ਦਰਿਆ ਤੋਂ ਨਿਕਲ ਕੇ ਸੜਕ ਵੱਲ ਜਾ ਰਿਹਾ ਹੈ। ਰੇਤ ਢੋਈ ਜਾ ਰਹੀ ਹੈ, ਇੱਕ-ਇੱਕ ਖੇਪ ਕਰ ਕੇ।',
       'The trucks are held at the gate. Nothing leaves while the volunteers stand there.': 'ਟਰੱਕ ਗੇਟ ਉੱਤੇ ਰੁਕੇ ਹਨ। ਜਦੋਂ ਤੱਕ ਵਲੰਟੀਅਰ ਉੱਥੇ ਖੜ੍ਹੇ ਹਨ, ਕੁਝ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ।',

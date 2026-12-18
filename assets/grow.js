@@ -11,6 +11,10 @@
 
   var svg = panel.querySelector('.game');
   var status = panel.querySelector('.grow-status');
+  // forest news stays quiet while you are looking at the town; the town and the road speak through say()
+  var speak = false, rawText = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+  Object.defineProperty(status, 'textContent', { get: function () { return rawText.get.call(this); }, set: function (v) { if (speak || !(window.keTown && window.keTown.active())) rawText.set.call(this, v); } });
+  var say = function (t) { speak = true; status.textContent = t; speak = false; };
   var enter = box.querySelector('.grow-enter');
   var scene = panel.querySelector('.stage-scene');
   var learn = panel.querySelector('.learn');
@@ -24,7 +28,7 @@
   var FOREST_FULL = 200, RIVER_FULL = 120, LITTER = 24;
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isNight = function () { return document.documentElement.getAttribute('data-theme') === 'night'; };
-  var W, H, k, built = false, planted, cleaned, landH, waterH, litter, slots, arrived, actors, peaks;
+  var camX = 0, W, H, k, built = false, planted, cleaned, landH, waterH, litter, slots, arrived, actors, peaks;
   var $ = function (id) { return svg.querySelector('#' + id); };
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var pick = function (list) { return list[Math.floor(Math.random() * list.length)]; };
@@ -309,8 +313,8 @@
   function stepBoat(dt) {
     if (!boat) return;
     boat.life -= dt;
-    var seen = litter.filter(function (l) { return l.x > 10 && l.x < W - 10; });
-    var target = seen.length ? seen.reduce(function (a, b) { return Math.abs(a.x - boat.x) < Math.abs(b.x - boat.x) ? a : b; }) : null;
+    var seen = litter.filter(function (l) { return l.x - camX > 10 && l.x - camX < W - 10; });
+    var target = seen.length ? seen.reduce(function (a, b) { return Math.abs(a.x - camX - boat.x) < Math.abs(b.x - camX - boat.x) ? a : b; }) : null;
     if (boat.state === 'scoop') {
       boat.t -= dt;
       if (boat.t <= 0) {
@@ -326,9 +330,9 @@
       if (!still) boat.x += boat.dir * 42 * dt;
       if (boat.life <= 0 && (boat.x < -110 || boat.x > W + 110 || still)) { boat.el.remove(); boat = null; return; }
     } else {
-      boat.dir = target.x > boat.x ? 1 : -1;
-      if (!still) boat.x += boat.dir * 38 * dt; else boat.x = target.x;
-      if (Math.abs(target.x - boat.x) < 26) { boat.state = 'scoop'; boat.t = 1.2; boat.item = target; }
+      boat.dir = target.x - camX > boat.x ? 1 : -1;
+      if (!still) boat.x += boat.dir * 38 * dt; else boat.x = target.x - camX;
+      if (Math.abs(target.x - camX - boat.x) < 26) { boat.state = 'scoop'; boat.t = 1.2; boat.item = target; }
     }
     placeBoat();
   }
@@ -552,7 +556,7 @@
       '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g></g><g id="town-back" class="tw"></g>' +
       '<path id="river" d="' + river + '"/>' +
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
-      '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g><g id="town-mid" class="tw"></g><g id="river-boat"></g>' +
+      '<g id="lilies"></g><g id="water-life"></g><g id="litter" class="wd"></g><g id="town-mid" class="tw"></g><g id="river-boat"></g>' +
       '<g id="fgf" class="fg"><path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
       '<g id="bank-green"></g><g id="road-f"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g></g><g id="traffic" class="wd"></g><g id="town-front" class="tw"></g><g id="air"></g>' +
       '<rect id="haze" width="' + W + '" height="' + H + '" fill="#8a7a62"/>' +
@@ -598,7 +602,7 @@
     drawPeakTrees('ridge1', peaks[0]);
     drawPeakTrees('ridge2', peaks[1]);
     litter = [];
-    for (var i = 0; i < LITTER; i++) addLitter(W * (0.03 + 0.94 * (i + 0.5) / LITTER) + rand(-9, 9), i);
+    for (var i = 0; i < LITTER * 2; i++) addLitter(2 * W * (0.015 + 0.97 * (i + 0.5) / (LITTER * 2)) + rand(-9, 9), i);
     ground = []; boat = null;
     for (var g = 0; g < LANDLITTER; g++) { var sp = groundSpot(); addGround(sp[0], sp[1], false); }
     slots = makeSlots(narrow ? 46 : 56);
@@ -1016,7 +1020,7 @@
       actors.slice().forEach(function (a) { move(a, dt); });
       litter.forEach(function (l) {
         l.x += 5 * dt;
-        if (l.x > W + 20) l.x = -20;
+        if (l.x > 2 * W + 20) l.x = -20;
         l.el.setAttribute('transform', 'translate(' + l.x.toFixed(1) + ' ' + l.y + ')');
       });
     }
@@ -1081,7 +1085,7 @@
     lost = false;
     arrivals(LAND, landH); arrivals(WATER, waterH);
     wilt();
-    var due = Math.ceil(LITTER * (1 - Math.min(1, waterH / RIVER_FULL)));
+    var due = Math.ceil(LITTER * 2 * (1 - Math.min(1, waterH / RIVER_FULL)));
     while (litter.length < due) addLitter(-30 - rand(0, 90), Math.floor(rand(0, 4)) + litter.length * 4);
     refillGround();
     paint();
@@ -1200,9 +1204,9 @@
   /* ---------- cleaning ---------- */
   function clean(item, byBoat) {
     cleaned++; waterH = Math.min(RIVER_FULL, waterH + 1);
-    var seen = litter.filter(function (l) { return l.x > 0 && l.x < W; });
+    var seen = litter.filter(function (l) { return l.x - camX > 0 && l.x - camX < W; });
     item = item || (seen.length ? pick(seen) : litter[0]);
-    var x = item ? item.x : rand(30, W - 30), y = item ? item.y : H * rand(0.76, 0.85);
+    var x = item ? item.x - camX : rand(30, W - 30), y = item ? item.y : H * rand(0.76, 0.85);
     if (item) litter.splice(litter.indexOf(item), 1);
     var lift = function () {
       if (!item || !built) return;
@@ -1210,7 +1214,7 @@
       setTimeout(function () { item.el.remove(); }, 700);
     };
     if (byBoat) lift(); else setTimeout(lift, 1400);
-    var due = Math.ceil(LITTER * (1 - Math.min(1, waterH / RIVER_FULL)));
+    var due = Math.ceil(LITTER * 2 * (1 - Math.min(1, waterH / RIVER_FULL)));
     while (litter.length < due) addLitter(-30 - rand(0, 90), Math.floor(rand(0, 4)) + litter.length * 4);
     if (!byBoat) volunteer(x - 30, H * 0.885, 'net');
     var came = !byBoat && summonBoat();
@@ -1268,7 +1272,7 @@
     var junk = e.target.closest('.junk');
     if (junk) return ready('clean') && clean(litter.filter(function (l) { return l.el === junk; })[0]);
     if (p.y > H * 0.73 && p.y < H * 0.87) {
-      return ready('clean') && clean(litter.slice().sort(function (a, b) { return Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y); })[0]);
+      return ready('clean') && clean(litter.slice().sort(function (a, b) { return Math.hypot(a.x - camX - p.x, a.y - p.y) - Math.hypot(b.x - camX - p.x, b.y - p.y); })[0]);
     }
     if (ready('tree')) plant(p.x, p.y);
   });
@@ -1359,7 +1363,7 @@
       if (q % 2) grass(sl.x, sl.y + 2, 0.7);
     }
     arrivals(LAND, landH); arrivals(WATER, waterH);
-    var due = Math.ceil(LITTER * (1 - Math.min(1, waterH / RIVER_FULL)));
+    var due = Math.ceil(LITTER * 2 * (1 - Math.min(1, waterH / RIVER_FULL)));
     while (litter.length > due) litter.pop().el.remove();
     var gd = Math.ceil(LANDLITTER * (1 - Math.min(1, landH / FOREST_FULL)));
     while (ground.length > gd) ground.pop().el.remove();
@@ -1400,17 +1404,17 @@
 
   window.keGrowCore = {
     svg: svg, panel: panel, ART: ART, add: add, at: at, person: person, worker: worker, marcher: marcher, rand: rand, pick: pick, flash: flash, hearts: hearts, T: T, V: V,
-    say: function (t) { status.textContent = t; }, isNight: isNight, still: function () { return still; }, lite: function () { return lite; },
+    say: say, setCam: function (x) { camX = x; }, isNight: isNight, still: function () { return still; }, lite: function () { return lite; },
     dims: function () { return { W: W, H: H, k: k }; }, on: function (n, f) { (handlers[n] = handlers[n] || []).push(f); },
     // what the town does to the river: its water gets dirtier, and rubbish arrives
     hurtRiver: function (d) { waterH = Math.max(0, waterH - d); },
-    riverLitter: function () { if (litter.length < 40) addLitter(rand(W * 0.1, W * 0.9), Math.floor(rand(0, 12))); },
+    riverLitter: function () { if (litter.length < 80) addLitter(rand(W * 0.1, W * 0.9), Math.floor(rand(0, 12))); },
     away: away, blockedBy: blockedBy, standGroup: standGroup, marcher: marcher, cleanRiver: function () { return ready('clean') ? clean(null) : null; }, repaint: function () { paint(); }
   };
   window.keGrow = {
     on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },
     state: fullState, panel: panel, svg: svg, isOpen: function () { return isOpen; },
-    say: function (t) { status.textContent = t; },
+    say: say,
     refresh: function () { showChip(); }
   };
 

@@ -593,7 +593,7 @@ html.game-covered body > :not(.grow-panel){ visibility:hidden; }
 .lang-row select{ font:inherit; padding:.35rem .5rem; border-radius:10px; border:2px solid var(--sage); background:transparent; color:inherit; }
 .grow-goal{ margin:.1rem 0 .5rem; text-align:center; font-size:.85rem; color:var(--soil,#7A6858); min-height:1.2em; }
 .stage-scene{ position:relative; }
-.fact{ position:absolute; left:50%; transform:translateX(-50%); bottom:.8rem; z-index:4; width:min(32rem,92%); padding:.7rem 2rem .7rem .9rem; background:rgba(245,239,230,.95); color:#4A3728; border:2px solid var(--sage); border-radius:16px; font-size:.88rem; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+.fact{ position:absolute; left:50%; transform:translateX(-50%); top:.5rem; bottom:auto; z-index:4; width:min(30rem,88%); padding:.4rem 1.8rem .4rem .7rem; background:rgba(245,239,230,.62); color:#4A3728; border:1px solid rgba(126,146,102,.55); border-radius:12px; font-size:.78rem; line-height:1.35; box-shadow:0 2px 10px rgba(0,0,0,.1); backdrop-filter:blur(2px); pointer-events:auto; }
 .fact[hidden]{ display:none !important; }
 .fact strong{ display:block; color:#26686C; }
 .fact-close{ position:absolute; top:.25rem; right:.35rem; border:0; background:transparent; font-size:1.2rem; line-height:1; cursor:pointer; color:inherit; }
@@ -758,7 +758,7 @@ html.game-lite .game *{ animation:none !important; }
 .pan-tab:hover{ transform:translateX(-4px); }
 .pan-left:hover{ transform:translateX(4px); }
 .pan-tab span{ writing-mode:vertical-rl; letter-spacing:.06em; }
-.grow-panel:not(.view-town) .pan-left,.grow-panel.view-town .pan-right{ opacity:0; pointer-events:none; visibility:hidden; }
+.grow-panel.view-town .pan-left,.grow-panel:not(.view-town) .pan-right{ opacity:0; pointer-events:none; visibility:hidden; }
 @keyframes ke-peek{ 50%{ transform:translateX(-6px); } }
 .game .t-hit{ cursor:pointer; }
 .game .win{ fill:#8fa3ad; opacity:.85; }
@@ -801,3 +801,14 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 .game .truck .smoke{ animation:none; }
 .game .hl{ fill:#e8e0c0; }
 .game.night .hl{ fill:#fff3b0; filter:drop-shadow(0 0 5px #ffe9a0); }
+
+/* the camera also carries the river litter and the road traffic */
+.game .wd{ transition:transform 1.9s cubic-bezier(.65,0,.3,1); }
+.game.no-pan .wd{ transition:none !important; }
+@media (prefers-reduced-motion:reduce){ .game .wd{ transition:none; } }
+/* sleeping strays */
+.game .zzz{ display:none; }
+.game .t-stray.napping .zzz{ display:block; animation:ke-zzz 2.4s ease-in-out infinite; }
+.game .t-stray.napping .stray-body{ animation:none; transform-box:fill-box; transform-origin:50% 100%; transform:scaleY(.82); }
+@keyframes ke-zzz{ 0%,100%{ opacity:.4; transform:translateY(0); } 50%{ opacity:1; transform:translateY(-4px); } }
+:root[data-theme="night"] .fact{ background:rgba(38,48,43,.7); }
