@@ -7,13 +7,21 @@
 <meta name="description" content="KindEarth is a new app for everyone who loves the living world: trees, water, wildlife and every creature. Kindness across every species. Coming soon.">
 <meta property="og:title" content="KindEarth · We don't own nature. We belong to it.">
 <meta property="og:description" content="A revolutionary new app for nature lovers everywhere. Coming soon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.kindearth.app/">
+<meta property="og:image" content="https://www.kindearth.app/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The KindEarth logo, a tree growing from the letter K, on a warm cream background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.kindearth.app/assets/og-image.png">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
+<body class="home">
 <!-- include:header -->
 <script>try{if(localStorage.getItem('ke-theme')==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}</script>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -53,8 +61,12 @@
       <g class="stamp-ring"><text><textPath href="#ring" textLength="266" lengthAdjust="spacing">COMING SOON · FOR NATURE LOVERS ·</textPath></text></g>
       <path class="stamp-leaf" d="M46 76C44 58 56 45 76 45c0 20-12 32-28 31Zm0 0c8-10 14-14 22-22"/>
     </svg>
+    <div class="hero-grid">
+    <div class="hero-art">
     <img class="hero-logo logo-day" src="assets/logo-kindearth.png" alt="KindEarth" width="1618" height="617">
     <img class="hero-logo logo-night" src="assets/logo-kindearth-night.png" alt="KindEarth" width="1618" height="617">
+    </div>
+    <div class="hero-copy">
     <div class="eyebrow">A revolutionary app for nature lovers</div>
     <h1 data-decode>We don't own nature. We belong to it.</h1>
     <p class="hero-sub">Something new is growing for everyone who loves the living world: the trees, the water, the breeze and every creature that shares this planet with us. Coming soon.</p>
@@ -62,24 +74,116 @@
       <a class="btn btn-primary" data-magnetic href="#notify">Get notified <span aria-hidden="true">→</span></a>
       <a class="link-quiet" href="#mission">Our mission</a>
     </div>
-    <div class="grow-switch" hidden>
-      <span id="grow-label">Grow Mode</span>
-      <button type="button" class="toggle" role="switch" aria-checked="false" aria-labelledby="grow-label"><span class="knob" aria-hidden="true"></span></button>
     </div>
-    <div class="grow-panel" hidden>
+    </div>
+    <div class="grow-switch" hidden>
+      <button type="button" class="grow-enter btn btn-light" data-magnetic aria-haspopup="dialog"><span>Play Grow Mode</span> <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="grow-panel" role="dialog" aria-modal="true" aria-labelledby="stage-title" hidden>
+      <div class="stage-bar">
+        <button type="button" class="stage-back" data-grow="exit"><span aria-hidden="true">←</span> <span data-t>Back to KindEarth</span></button>
+        <h2 id="stage-title"><span data-t>Grow Mode</span> <span class="season-chip" data-season="spring"></span></h2>
+        <div class="stage-tools">
+          <button type="button" data-grow="learn" aria-haspopup="dialog">Learn &amp; act</button>
+          <button type="button" data-grow="more" aria-haspopup="true" aria-expanded="false">More</button>
+        </div>
+        <div class="stage-more" hidden>
+          <button type="button" data-grow="theme">Day / night</button>
+          <button type="button" data-grow="sound" aria-pressed="false">Sound</button>
+          <button type="button" data-grow="lite" aria-pressed="false">Lighter animation</button>
+          <button type="button" data-grow="share">Save a picture</button>
+          <label class="lang-row"><span>Season</span> <select data-grow="season"><option value="auto">Change automatically</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="monsoon">Monsoon</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+          <label class="lang-row"><span>Language</span> <select data-grow="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="pa">ਪੰਜਾਬੀ</option></select></label>
+          <button type="button" data-grow="reset">Start over</button>
+        </div>
+      </div>
       <div class="grow-meters">
-        <div data-meter="forest"><span>Forest <b></b></span><em><i></i></em></div>
-        <div data-meter="river"><span>River <b></b></span><em><i></i></em></div>
-        <div data-meter="air"><span>Air <b></b></span><em><i></i></em></div>
+        <div data-meter="forest"><span><span data-t>Forest</span> <b></b></span><em><i></i></em></div>
+        <div data-meter="river"><span><span data-t>River</span> <b></b></span><em><i></i></em></div>
+        <div data-meter="air"><span><span data-t>Air</span> <b></b></span><em><i></i></em></div>
       </div>
       <p class="grow-status" role="status"></p>
-      <svg class="game" role="img" aria-label="A damaged forest and river, under smoky air, that slowly recover as you plant trees and clean the water"></svg>
-      <div class="grow-actions">
-        <button type="button" data-grow="tree">Plant a tree</button>
-        <button type="button" data-grow="clean">Clean the river</button>
-        <button type="button" data-grow="reset">Start over</button>
+      <p class="grow-goal" aria-live="polite"></p>
+      <div class="stage-scene">
+        <div class="fact" role="status" hidden><button type="button" class="fact-close" aria-label="Close">×</button><strong class="fact-title"></strong> <span class="fact-text"></span></div>
+        <svg class="game" role="img" aria-label="A damaged forest and river under smoky air. Volunteers plant trees, clean the water and stand up to bulldozers, sand miners and poachers, and nature slowly recovers."></svg>
       </div>
-      <p class="grow-done" hidden>Want to do this for real? <a href="#notify">Be there at the beginning →</a></p>
+      <div class="grow-actions">
+        <div class="action-group care" role="group" aria-label="Care for nature">
+          <span class="action-title">Care for nature</span>
+          <button type="button" data-grow="tree">Plant a tree</button>
+          <button type="button" data-grow="clean">Clean the river</button>
+          <button type="button" data-grow="tidy">Clean the land</button>
+          <button type="button" data-grow="fire" class="urgent" hidden>Put out the fire</button>
+        </div>
+        <div class="action-group stand" role="group" aria-label="Stand up for nature">
+          <span class="action-title">Stand up for nature</span>
+          <button type="button" data-grow="land">Stop the bulldozers</button>
+          <button type="button" data-grow="sand">Stop sand mining</button>
+          <button type="button" data-grow="poach" aria-pressed="false">Stop the poachers</button>
+          <button type="button" data-grow="guide" aria-pressed="false">Stop littering</button>
+        </div>
+      </div>
+      <p class="grow-done" hidden>Want to do this for real? <a href="#notify" data-grow="exit">Be there at the beginning →</a></p>
+      <div class="learn" role="dialog" aria-modal="true" aria-labelledby="learn-title" hidden>
+        <div class="learn-card">
+          <div class="learn-head">
+            <h3 id="learn-title">Why it matters, and how to help for real</h3>
+            <button type="button" class="learn-close" data-grow="learn-close" aria-label="Close">Close</button>
+          </div>
+          <section class="learn-week"><h4>This week, do one real thing</h4><p class="week-text"></p><button type="button" data-grow="week">Show me another</button></section>
+          <p class="learn-intro">Everything you stopped in the game also happens in real life. Here is why it matters, what any of us can do, and who to tell. This is general guidance written with India in mind: laws, offices and phone numbers differ from place to place, so check the official website of your own local authority. KindEarth is not a government body. Never confront anyone, and never put yourself in danger. Note the place and time, take photos from a safe distance, and report.</p>
+
+        <details class="learn-topic" id="learn-forest">
+          <summary>Illegal logging and clearing forests</summary>
+          <h4>Why it matters</h4>
+          <p>Forests hold soil in place, shade and cool the land, store carbon, and shelter most of the animals that live on land. When hillsides are cleared, soil washes into rivers, springs can dry up and wildlife loses its home.</p>
+          <h4>What you can do</h4>
+          <ul><li>Plant native trees and look after the ones that already stand.</li><li>Buy recycled paper and wood from legal, certified sources. Ask where timber comes from.</li><li>Say something when you see trees felled where they should not be.</li><li>Join or support a local tree-planting and forest protection group.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The local forest department: the nearest forest office or range officer.</li><li>The police emergency number (112 in India) if illegal felling is happening right now.</li><li>The State Pollution Control Board or environment department, and, for larger cases, the National Green Tribunal in India.</li></ul>
+        </details>
+
+        <details class="learn-topic" id="learn-sand">
+          <summary>Illegal sand mining</summary>
+          <h4>Why it matters</h4>
+          <p>Sand holds a riverbed and its banks together, filters the water and gives fish, turtles and birds a place to breed. Taking it without a permit, or too much of it, deepens the channel, collapses banks and bridges, and lowers the water table.</p>
+          <h4>What you can do</h4>
+          <ul><li>Use less new river sand: ask builders about recycled material and manufactured sand.</li><li>Report trucks loaded with sand at odd hours or from places with no permit. Do not stop them yourself.</li><li>Support local groups that watch their river.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The district administration: the district collector and the district mining office.</li><li>The state mining or geology department.</li><li>The police emergency number (112 in India) when it is happening now, and the State Pollution Control Board or National Green Tribunal for damage to a river.</li></ul>
+        </details>
+
+        <details class="learn-topic" id="learn-litter">
+          <summary>Littering and a polluted river</summary>
+          <h4>Why it matters</h4>
+          <p>Plastic does not rot. It chokes fish, birds and turtles, blocks drains, breaks into tiny pieces that end up in our food and water, and rides rivers all the way to the sea.</p>
+          <h4>What you can do</h4>
+          <ul><li>Carry a bag and a bottle, say no to single-use plastic, and take your rubbish home.</li><li>Separate dry and wet waste.</li><li>Join a river or beach clean-up, or start one with neighbours.</li><li>Report dumping and drains that are choked.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>Your municipal corporation, panchayat or local body.</li><li>The Swachhata app run by India's government, for complaints about garbage.</li><li>The State Pollution Control Board when a factory or drain is putting waste into a river.</li></ul>
+        </details>
+
+        <details class="learn-topic" id="learn-poach">
+          <summary>Poaching and the wildlife trade</summary>
+          <h4>Why it matters</h4>
+          <p>When animals are taken from the wild, the forest loses the seed carriers, grazers and hunters that keep it healthy. The illegal trade in animals and their parts pushes species towards extinction.</p>
+          <h4>What you can do</h4>
+          <ul><li>Never buy wild animals, ivory, skins, feathers or anything made from wildlife.</li><li>Do not share or like posts that sell animals.</li><li>Keep a respectful distance from wildlife and never feed it.</li><li>Support rangers and conservation groups you trust.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The forest department and the wildlife warden of your area.</li><li>The police emergency number (112 in India) if you see it happening.</li><li>India's Wildlife Crime Control Bureau takes tip-offs: use the contact details on its official website.</li></ul>
+        </details>
+        <details class="learn-topic" id="learn-visit">
+          <summary>Visiting nature kindly</summary>
+          <h4>Why it matters</h4>
+          <p>When a place becomes beautiful and popular, more people come, and even kind visitors can harm it by accident. Litter, noise, feeding animals and wandering off the trail all add up. Nature is for everyone, so everyone has a part in keeping it that way.</p>
+          <h4>What you can do</h4>
+          <ul><li>Take all your litter home, including fruit peels and tissues.</li><li>Stay on the trail and keep to marked paths.</li><li>Never feed wild animals, and keep a respectful distance for photos and videos.</li><li>Keep noise low, and leave drones and speakers at home near wildlife.</li><li>Leave plants, rocks, shells and feathers where they are. Take only photos, leave only footprints.</li><li>If you film or post about a place, show people how to look after it too.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The staff of the park or forest, or the local forest department, if you see harm or someone in trouble.</li><li>Your local municipal body if a public place is full of litter.</li></ul>
+        </details>
+        </div>
+      </div>
     </div>
 
     <svg class="landscape" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
@@ -142,6 +246,20 @@
         </svg>
       </button>
       <p class="heart-note" role="status">Tap to send a little love to the planet.</p>
+    </div>
+  </section>
+
+  <section class="section why" id="why" aria-labelledby="why-title">
+    <div class="section-inner">
+      <div class="section-head" data-reveal>
+        <div class="eyebrow">Why KindEarth</div>
+        <h2 id="why-title">Everything alive is connected.</h2>
+      </div>
+      <div class="why-beats">
+        <article data-reveal><h3>A tree is never just a tree.</h3><p>It holds the soil, cools the air, feeds the birds and shelters the animals that shelter us.</p></article>
+        <article data-reveal><h3>A river remembers what we give it.</h3><p>Clean water brings back fish, frogs and otters, and gives people a place to sit beside it.</p></article>
+        <article data-reveal><h3>Kindness is not only for people.</h3><p>It is for the insect, the elephant, the river and the stranger who tries to help. We are building something for everyone who feels that way.</p></article>
+      </div>
     </div>
   </section>
 
@@ -213,7 +331,15 @@
 <script src="assets/notify.js" defer></script>
 <script src="assets/grow-art.js" defer></script>
 <script src="assets/grow-art2.js" defer></script>
+<script src="assets/grow-art3.js" defer></script>
+<script src="assets/grow-voice.js" defer></script>
+<script src="assets/grow-i18n.js" defer></script>
 <script src="assets/grow.js" defer></script>
+<script src="assets/grow-extras.js" defer></script>
+<script src="assets/grow-sound.js" defer></script>
+<script src="assets/scenery.js" defer></script>
+<script src="assets/touch.js" defer></script>
+<script src="assets/leaves.js" defer></script>
 <script src="assets/alive-logo.js" defer></script>
 </body>
 </html>
