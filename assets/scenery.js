@@ -67,13 +67,43 @@
   var footer = document.querySelector('.site-footer');
   if (footer) { footer.classList.add('world', 'world-footer'); waves(footer); sections.push(footer); }
 
+  // a quiet street: a skyline with lit windows, a dog, a cat on a wall, a cow and a bowl of water
+  function streetScene() {
+    var wins = '';
+    [[10, 38], [10, 52], [34, 30], [34, 46], [58, 40], [58, 55], [82, 34], [82, 50], [106, 42]].forEach(function (p, i) {
+      wins += '<rect class="win w' + (i % 3) + '" x="' + (p[0] + 6) + '" y="' + p[1] + '" width="7" height="8" rx="1"/>';
+    });
+    var city = '<svg class="city" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" focusable="false" aria-hidden="true">' +
+      '<g class="blocks"><rect x="10" y="32" width="24" height="68"/><rect x="34" y="24" width="24" height="76"/><rect x="58" y="36" width="24" height="64"/><rect x="82" y="28" width="24" height="72"/><rect x="106" y="38" width="24" height="62"/>' +
+      '<rect x="270" y="30" width="26" height="70"/><rect x="296" y="40" width="22" height="60"/><rect x="318" y="26" width="26" height="74"/><rect x="344" y="36" width="24" height="64"/></g>' +
+      '<g>' + wins + '</g><g class="lamp"><rect x="226" y="40" width="3" height="60"/><circle class="glow" cx="227.5" cy="38" r="7"/></g>' +
+      '<rect class="pave" x="0" y="92" width="400" height="8"/></svg>';
+    var dog = '<svg class="pet dog wander" style="width:58px;bottom:4px" viewBox="0 0 64 42" aria-hidden="true"><path class="wag" d="M14 17 q-9 -4 -7 -13" fill="none" stroke="#9a6a3c" stroke-width="3.4" stroke-linecap="round"/><g class="leg l1"><rect x="19" y="26" width="4" height="13" rx="2"/></g><g class="leg l2"><rect x="25" y="26" width="4" height="13" rx="2"/></g><g class="leg l1"><rect x="37" y="26" width="4" height="13" rx="2"/></g><g class="leg l2"><rect x="43" y="26" width="4" height="13" rx="2"/></g><ellipse cx="30" cy="23" rx="17" ry="8.5" fill="#b98550"/><circle cx="49" cy="15" r="8" fill="#b98550"/><ellipse cx="56" cy="18" rx="5" ry="3.6" fill="#e0c19a"/><circle cx="59" cy="17" r="1.6" fill="#3a2a20"/><path d="M44 8 q-5 6 -1 12 q5 -3 4 -10z" fill="#7a5230"/><circle cx="51" cy="13" r="1.4" fill="#3a2a20"/></svg>';
+    var cow = '<svg class="pet cow wander" style="width:96px;bottom:4px" viewBox="0 0 100 62" aria-hidden="true"><path class="tail" d="M10 22 q-7 6 -5 22" fill="none" stroke="#6b5646" stroke-width="2.4" stroke-linecap="round"/><g class="leg l1"><rect x="20" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l2"><rect x="30" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l2"><rect x="58" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l1"><rect x="68" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><rect x="12" y="18" width="66" height="26" rx="13" fill="#f4ede0"/><ellipse cx="32" cy="27" rx="9" ry="6" fill="#8a5a3a"/><ellipse cx="58" cy="35" rx="8" ry="5" fill="#8a5a3a"/><path d="M72 18 l12 -2 l7 18 q-3 8 -11 7 q-8 -2 -8 -23z" fill="#f4ede0"/><ellipse cx="86" cy="38" rx="8" ry="6" fill="#e8b8a0"/><path d="M76 15 q-3 -8 -8 -8 M84 14 q3 -8 8 -8" fill="none" stroke="#d6cdb8" stroke-width="2.6" stroke-linecap="round"/><circle cx="82" cy="27" r="1.6" fill="#3a2a20"/></svg>';
+    var cat = '<svg class="pet cat" style="width:30px;left:76%;bottom:50px" viewBox="0 0 34 40" aria-hidden="true"><path class="swish" d="M24 34 q10 -2 8 -14" fill="none" stroke="#d98b3a" stroke-width="4" stroke-linecap="round"/><ellipse cx="15" cy="29" rx="9" ry="10" fill="#d98b3a"/><circle cx="15" cy="13" r="8" fill="#d98b3a"/><path d="M8 8 l1 -8 l6 5z M22 8 l-1 -8 l-6 5z" fill="#d98b3a"/><ellipse class="blink" cx="11.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/><ellipse class="blink" cx="18.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/></svg><i class="wall"></i>';
+    var bowl = '<svg class="bowl" viewBox="0 0 40 24" style="width:38px;left:9%;bottom:6px" aria-hidden="true"><ellipse cx="20" cy="9" rx="16" ry="4" fill="#b9c6c9"/><path d="M4 9 q2 12 16 12 q14 0 16 -12z" fill="#8aa0a6"/><ellipse class="bowl-water" cx="20" cy="9" rx="13" ry="2.8" fill="#6fb7c4"/></svg>';
+    return city + dog + cow + cat + bowl;
+  }
+
   // cards get their own weather
   var cards = document.querySelectorAll('.care-card');
   [
     many(5, function (i) { return '<i class="leaf" style="left:' + (8 + i * 21) + '%;animation-delay:-' + i * 1.7 + 's"></i>'; }),
     '<svg viewBox="0 0 400 90" preserveAspectRatio="none" focusable="false">' + many(3, function (i) { return '<path class="tide t' + i + '" d="M-200 ' + (34 + i * 16) + many(8, function () { return ' q25 -16 50 0 t50 0'; }) + ' V90 H-200Z"/>'; }) + '</svg>',
-    pic('rabbit', '-22 -48 46 48', 'wander', 'width:46px;bottom:6px') + pic('deer', '-34 -92 90 92', 'wander', 'width:70px;bottom:6px;animation-delay:-9s')
+    pic('rabbit', '-22 -48 46 48', 'wander', 'width:46px;bottom:6px') + pic('deer', '-34 -92 90 92', 'wander', 'width:70px;bottom:6px;animation-delay:-9s'),
+    streetScene()
   ].forEach(function (html, i) { if (cards[i]) cards[i].appendChild(el('div', 'card-life card-life-' + i, html)); });
+
+  // tap or touch a street animal: it hops and a heart floats up
+  document.querySelectorAll('.card-life-3 .pet').forEach(function (p) {
+    p.style.pointerEvents = 'auto'; p.style.cursor = 'pointer';
+    p.addEventListener('click', function () {
+      p.classList.add('happy'); setTimeout(function () { p.classList.remove('happy'); }, 350);
+      var h = el('span', 'pet-heart', '\u2665'), r = p.getBoundingClientRect(), host = p.parentNode.getBoundingClientRect();
+      h.style.left = (r.left - host.left + r.width / 2) + 'px'; h.style.bottom = (host.bottom - r.top) + 'px';
+      p.parentNode.appendChild(h); setTimeout(function () { h.remove(); }, 1600);
+    });
+  });
 
   if (calm) return;
 

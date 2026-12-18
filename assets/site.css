@@ -316,7 +316,6 @@ h1 .cell{ display:inline-block; text-align:center; }
 .game .flutter{ animation:flutter 3.2s ease-in-out infinite alternate; }
 @keyframes flutter{ 33%{ transform:translate(24px,-18px); } 66%{ transform:translate(-12px,6px); } 100%{ transform:translate(18px,10px); } }
 .game .hop{ animation:hop 1.7s ease-in-out infinite; }
-@keyframes hop{ 0%,70%,100%{ transform:none; } 85%{ transform:translateY(-14px); } }
 .game .fan{ animation:fan 2.6s ease-in-out infinite alternate; transform-origin:50% 100%; }
 @keyframes fan{ to{ transform:scale(1.08,.94); } }
 .game .cruise{ animation:cruise 6s ease-in-out infinite alternate; }
@@ -629,3 +628,58 @@ html.game-lite .game *{ animation:none !important; }
 .grow-actions button.resting{ opacity:.55; cursor:progress; position:relative; overflow:hidden; }
 .grow-actions button.resting::after{ content:""; position:absolute; left:0; bottom:0; height:3px; width:100%; background:var(--sage); transform-origin:left; animation:ke-rest 5s linear forwards; }
 @keyframes ke-rest{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+
+/* ---- fourth care card: Streets & neighbours ---- */
+.i-bark{ background:var(--bark); }
+.care-grid{ grid-template-columns:repeat(4,1fr); }
+.home .care-card:nth-child(4){ transition-delay:.54s; }
+.card-life-3{ height:130px; }
+.card-life-3 .city{ position:absolute; inset:0; width:100%; height:100%; }
+.card-life-3 .blocks rect{ fill:#d8cdb8; }
+.card-life-3 .pave{ fill:#c9bda6; }
+.card-life-3 .win{ fill:#cdc2ab; }
+.card-life-3 .lamp rect{ fill:#8a7b6a; }
+.card-life-3 .glow{ fill:#f2c14e; opacity:.25; }
+:root[data-theme="night"] .card-life-3 .blocks rect{ fill:#1f2823; }
+:root[data-theme="night"] .card-life-3 .pave{ fill:#18201c; }
+:root[data-theme="night"] .card-life-3 .win{ fill:#f2c14e; animation:win-glow 4s ease-in-out infinite; }
+:root[data-theme="night"] .card-life-3 .w1{ animation-delay:-1.3s; }
+:root[data-theme="night"] .card-life-3 .w2{ animation-delay:-2.6s; }
+:root[data-theme="night"] .card-life-3 .glow{ opacity:.8; }
+@keyframes win-glow{ 50%{ opacity:.55; } }
+.card-life-3 .pet{ position:absolute; overflow:visible; }
+.card-life-3 .pet-heart{ position:absolute; color:#c9552b; font-size:1.1rem; animation:pet-up 1.5s ease-out forwards; pointer-events:none; }
+@keyframes pet-up{ from{ transform:translateY(0); opacity:1; } to{ transform:translateY(-46px); opacity:0; } }
+.card-life-3 .wander{ animation-duration:22s; }
+.card-life-3 .cow{ animation-duration:38s; animation-delay:-14s; }
+.card-life-3 .dog{ animation-duration:17s; }
+.card-life-3 .leg rect{ fill:#9a6a3c; }
+.card-life-3 .cow .leg rect{ fill:#6b5646; }
+.card-life-3 .leg{ transform-box:fill-box; transform-origin:50% 0; animation:trot .5s ease-in-out infinite alternate; }
+.card-life-3 .cow .leg{ animation-duration:1.4s; }
+.card-life-3 .leg.l2{ animation-direction:alternate-reverse; }
+@keyframes trot{ from{ transform:rotate(-22deg); } to{ transform:rotate(22deg); } }
+.card-life-3 .wag{ transform-box:fill-box; transform-origin:100% 100%; animation:wag .28s ease-in-out infinite alternate; }
+@keyframes wag{ from{ transform:rotate(-14deg); } to{ transform:rotate(18deg); } }
+.card-life-3 .tail{ transform-box:fill-box; transform-origin:50% 0; animation:wag 1.6s ease-in-out infinite alternate; }
+.card-life-3 .swish{ transform-box:fill-box; transform-origin:0 100%; animation:wag 2.2s ease-in-out infinite alternate; }
+.card-life-3 .blink{ transform-box:fill-box; transform-origin:50% 50%; animation:blink 5s infinite; }
+@keyframes blink{ 0%,92%,100%{ transform:scaleY(1); } 96%{ transform:scaleY(.1); } }
+.card-life-3 .wall{ position:absolute; left:72%; bottom:34px; width:54px; height:18px; background:#b8a98f; border-radius:4px 4px 0 0; }
+.card-life-3 .pet{ transition:scale .2s ease-out; transform-box:fill-box; transform-origin:50% 100%; }
+.card-life-3 .happy{ scale:1.3; }
+.bowl-water{ transform-box:fill-box; transform-origin:50% 100%; transform:scaleY(.2); }
+.care-card.in .bowl-water{ animation:bowl-fill 3s ease-out .8s forwards, bowl-ripple 3s ease-in-out 3.8s infinite; }
+@keyframes bowl-fill{ to{ transform:scaleY(1); } }
+@keyframes bowl-ripple{ 50%{ transform:scale(.94,1); } }
+@media (max-width:1180px){ .care-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:640px){ .care-grid{ grid-template-columns:1fr; } .card-life-3{ position:relative; margin-top:1.2rem; } }
+@media (prefers-reduced-motion:reduce){
+  .card-life-3 *{ animation:none !important; }
+  .card-life-3 .bowl-water{ transform:none; }
+  .card-life-3 .dog{ left:30%; } .card-life-3 .cow{ left:55%; }
+}
+.card-life-3 svg.pet,.card-life-3 svg.bowl{ height:auto; }
+.card-life-3 svg.pet{ bottom:6px !important; }
+.card-life-3 svg.cat{ bottom:52px !important; }
+.card-life-3 svg.bowl{ position:absolute; }
