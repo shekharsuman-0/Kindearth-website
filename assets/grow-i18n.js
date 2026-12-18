@@ -8,6 +8,17 @@
 
   var UI = {
     hi: {
+      'Town health': 'शहर का स्वास्थ्य',
+      'well': 'स्वस्थ',
+      'Sick': 'बीमार',
+      'Lives lost': 'खोए जीवन',
+      'simulated': 'सिमुलेशन',
+      'Many residents are ill: coughs from the smoky air, and stomach illness from dirty water. This is what pollution does to people.': 'कई निवासी बीमार हैं: धुएँ वाली हवा से खाँसी, और गंदे पानी से पेट की बीमारी। प्रदूषण लोगों के साथ यही करता है।',
+      'A resident has died of an illness made worse by the dirty air and water. Cleaner air and water save lives.': 'एक निवासी की मौत एक ऐसी बीमारी से हुई जो गंदी हवा और पानी से और बिगड़ गई थी। साफ़ हवा और पानी जान बचाते हैं।',
+      'A timber truck is being loaded with felled logs, one by one.': 'एक लकड़ी का ट्रक कटे हुए लट्ठों से, एक-एक करके, लादा जा रहा है।',
+      'A sand truck is being filled with sand dug from the river, load by load.': 'रेत का एक ट्रक नदी से खोदी गई रेत से, खेप-दर-खेप, भरा जा रहा है।',
+      'The trucks are held outside the yards. Nothing is loaded while the volunteers stand there.': 'ट्रक यार्डों के बाहर रुके हैं। जब तक स्वयंसेवक वहाँ खड़े हैं, कुछ नहीं लादा जाता।',
+      'Volunteers are standing at the yard gates. The trucks cannot be loaded.': 'स्वयंसेवक यार्ड के फाटकों पर खड़े हैं। ट्रक नहीं लादे जा सकते।',
       'Forest ›': 'जंगल ›',
       '‹ Town': '‹ शहर',
       'Build a shelter': 'आश्रय बनाएँ',
@@ -92,6 +103,17 @@
       'Fresh air. Healthy forests and rivers do this for everyone, all the time.': 'ताज़ा हवा। स्वस्थ जंगल और नदियाँ यह सबके लिए, हमेशा करते हैं।'
     },
     pa: {
+      'Town health': 'ਸ਼ਹਿਰ ਦੀ ਸਿਹਤ',
+      'well': 'ਤੰਦਰੁਸਤ',
+      'Sick': 'ਬਿਮਾਰ',
+      'Lives lost': 'ਗੁਆਚੀਆਂ ਜਾਨਾਂ',
+      'simulated': 'ਸਿਮੂਲੇਸ਼ਨ',
+      'Many residents are ill: coughs from the smoky air, and stomach illness from dirty water. This is what pollution does to people.': 'ਕਈ ਵਾਸੀ ਬਿਮਾਰ ਹਨ: ਧੂੰਏਂ ਵਾਲੀ ਹਵਾ ਨਾਲ ਖੰਘ, ਅਤੇ ਗੰਦੇ ਪਾਣੀ ਨਾਲ ਪੇਟ ਦੀ ਬਿਮਾਰੀ। ਪ੍ਰਦੂਸ਼ਣ ਲੋਕਾਂ ਨਾਲ ਇਹੀ ਕਰਦਾ ਹੈ।',
+      'A resident has died of an illness made worse by the dirty air and water. Cleaner air and water save lives.': 'ਇੱਕ ਵਾਸੀ ਦੀ ਮੌਤ ਇੱਕ ਅਜਿਹੀ ਬਿਮਾਰੀ ਨਾਲ ਹੋਈ ਜੋ ਗੰਦੀ ਹਵਾ ਅਤੇ ਪਾਣੀ ਨਾਲ ਹੋਰ ਵਿਗੜ ਗਈ ਸੀ। ਸਾਫ਼ ਹਵਾ ਅਤੇ ਪਾਣੀ ਜਾਨਾਂ ਬਚਾਉਂਦੇ ਹਨ।',
+      'A timber truck is being loaded with felled logs, one by one.': 'ਲੱਕੜ ਦਾ ਇੱਕ ਟਰੱਕ ਕੱਟੇ ਹੋਏ ਲੱਠਿਆਂ ਨਾਲ, ਇੱਕ-ਇੱਕ ਕਰਕੇ, ਲੱਦਿਆ ਜਾ ਰਿਹਾ ਹੈ।',
+      'A sand truck is being filled with sand dug from the river, load by load.': 'ਰੇਤ ਦਾ ਇੱਕ ਟਰੱਕ ਦਰਿਆ ਵਿੱਚੋਂ ਪੁੱਟੀ ਰੇਤ ਨਾਲ, ਖੇਪ-ਦਰ-ਖੇਪ, ਭਰਿਆ ਜਾ ਰਿਹਾ ਹੈ।',
+      'The trucks are held outside the yards. Nothing is loaded while the volunteers stand there.': 'ਟਰੱਕ ਯਾਰਡਾਂ ਦੇ ਬਾਹਰ ਰੁਕੇ ਹਨ। ਜਦੋਂ ਤੱਕ ਵਲੰਟੀਅਰ ਉੱਥੇ ਖੜ੍ਹੇ ਹਨ, ਕੁਝ ਨਹੀਂ ਲੱਦਿਆ ਜਾਂਦਾ।',
+      'Volunteers are standing at the yard gates. The trucks cannot be loaded.': 'ਵਲੰਟੀਅਰ ਯਾਰਡ ਦੇ ਗੇਟਾਂ ਉੱਤੇ ਖੜ੍ਹੇ ਹਨ। ਟਰੱਕ ਨਹੀਂ ਲੱਦੇ ਜਾ ਸਕਦੇ।',
       'Forest ›': 'ਜੰਗਲ ›',
       '‹ Town': '‹ ਸ਼ਹਿਰ',
       'Build a shelter': 'ਆਸਰਾ ਬਣਾਓ',

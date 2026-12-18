@@ -815,3 +815,10 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 
 /* vehicles never catch taps meant for the people and animals behind them */
 .game #traffic .truck{ pointer-events:none; }
+@keyframes ke-belt{ to{ stroke-dashoffset:-14; } }
+.game .beltdash{ stroke-dasharray:7 7; }
+.game .truck .hl{ fill:#e8e0c0; }
+@media (prefers-reduced-motion:reduce){ .game .beltdash{ animation:none !important; } }
+
+.grow-meters [data-meter="health"] i{ background:#c9552b; }
+.grow-meters .health-note{ display:block; margin-top:.3rem; font-size:.76rem; line-height:1.3; color:var(--soil); }

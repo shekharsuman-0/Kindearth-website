@@ -110,11 +110,11 @@
   }
   // what harms the land and the river; volunteers can stand in the way, and when the place has recovered, it leaves
   var THREATS = {
-    dozer:     { at: [0.2, 0.69],   gauge: 'land',  leave: 45,  exit: -620, art: 'dozer', crew: [[-92, 'axe'], [-122, 'saw']] },
-    truck:     { at: [0.5, 0.672],  gauge: 'land',  leave: 70,  exit: 760,  art: 'logTruck', crew: [[-100, 'saw'], [72, 'axe']] },
-    digger:    { at: [0.8, 0.645],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger', crew: [[-128, 'shovel'], [64, 'axe']] },
+    dozer:     { at: [0.76, 0.6],   gauge: 'land',  leave: 45,  exit: -620, art: 'dozer', crew: [[-92, 'axe'], [-122, 'saw']] },
+    truck:     { at: [0.56, 0.69],  gauge: 'land',  leave: 70,  exit: 760,  art: 'none', crew: [] },
+    digger:    { at: [0.9, 0.585],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger', crew: [[-128, 'shovel'], [64, 'axe']] },
     dredger:   { at: [0.4, 0.812],  gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.9 },
-    sandtruck: { at: [0.12, 0.7],  gauge: 'water', leave: 70,  exit: -620, art: 'sandTruck', crew: [[-96, 'shovel'], [78, 'crate']] }
+    sandtruck: { at: [0.18, 0.69],  gauge: 'water', leave: 70,  exit: -620, art: 'none', crew: [] }
   };
   var block = {};
   var health = function (gauge) { return gauge === 'land' ? landH : waterH; };
@@ -135,7 +135,9 @@
     var cast = SIGNS[KIND[t.gauge]].slice().sort(function () { return Math.random() - 0.5; });
     var y = id === 'dredger' ? H * 0.9 : H * t.at[1] + 14 * k;
     for (var i = 0; i < n; i++) row += '<g class="held" style="animation-delay:-' + (i * 0.3).toFixed(2) + 's">' + at(W * t.at[0] + (i - (n - 1) / 2) * gap, y, k, marcher(cast[i])) + '</g>';
-    var b = block[id] = { g: add('march', '<g class="arrive">' + row + '</g>'), done: false, sent: false, until: clock + PROTEST };
+    var yardId = id === 'truck' || id === 'sandtruck';
+    var b = block[id] = { g: add(yardId ? 'farstreet' : 'march', '<g class="arrive">' + row + '</g>'), done: false, sent: false, until: clock + PROTEST };
+    if (yardId) b.g.__y = y;
     halt(id, true);
     // the workers stop, put their tools down, and after a moment pack up and leave
     setTimeout(function () {
@@ -265,7 +267,7 @@
 
   /* ---------- litter on the land, the clean-up boat, and visitors ---------- */
   var LANDLITTER = 16, ground = [], boat = null, tidied = 0;
-  var groundSpot = function () { return Math.random() < 0.6 ? [rand(24, W - 24), H * rand(0.896, 0.924)] : [rand(24, W - 24), H * rand(0.58, 0.7)]; };
+  var groundSpot = function () { return Math.random() < 0.6 ? [rand(24, W - 24), H * rand(0.896, 0.924)] : [rand(24, W - 24), H * rand(0.58, 0.645)]; };
   function addGround(x, y, extra) {
     var kind = pick(['bottle', 'bag', 'can', 'bottle', 'bag']);
     var g = add('ground', at(x, y, k * 0.8, '<g class="sprout"><circle r="20" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kind] + '</g></g>'), 'trash');
@@ -454,8 +456,10 @@
   // every tree gets its own place, in staggered rows, so they never pile up
   function makeSlots(gap) {
     var list = [];
-    [0.525, 0.562, 0.6, 0.638, 0.676, 0.712].forEach(function (row, r) {
+    // the forest sits above the far-bank road; the two yards (timber and sand) are cleared ground
+    [0.5, 0.526, 0.552, 0.578, 0.604, 0.63].forEach(function (row, r) {
       for (var x = 22 + (r % 2) * gap / 2; x < W - 18; x += gap) {
+        if (row >= 0.552 && ((x > W * 0.42 && x < W * 0.7) || (x > W * 0.07 && x < W * 0.3))) continue;
         list.push({ x: x + rand(-gap * 0.13, gap * 0.13), y: H * (row + rand(-0.006, 0.006)), tree: null });
       }
     });
@@ -553,7 +557,7 @@
       '<g id="ridge1" fill="#4f6e47"></g>' +
       '<g id="fgb" class="fg"><path id="land1" d="' + hill(H * 0.5, 10, -26, 4) + '"/>' +
       '<path id="land2" d="' + hill(H * 0.6, -6, 18, -4) + '"/>' +
-      '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g></g><g id="town-back" class="tw"></g>' +
+      '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g><g id="road-far"></g><g id="farstreet"></g></g><g id="town-back" class="tw"></g>' +
       '<path id="river" d="' + river + '"/>' +
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
       '<g id="lilies"></g><g id="water-life"></g><g id="litter" class="wd"></g><g id="town-mid" class="tw"></g><g id="river-boat"></g>' +
@@ -563,7 +567,7 @@
       '<g id="smog"></g><g id="wind" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></g>' +
       '<rect id="tint" width="' + W + '" height="' + H + '" opacity="0" style="pointer-events:none"/><g id="weather" style="pointer-events:none"></g><g id="fx"></g>';
 
-    [[0.06, 0.66], [0.17, 0.59], [0.29, 0.68], [0.39, 0.62], [0.5, 0.57], [0.57, 0.68], [0.69, 0.6], [0.93, 0.62]].forEach(function (p) {
+    [[0.06, 0.64], [0.17, 0.56], [0.33, 0.6], [0.39, 0.59], [0.5, 0.54], [0.74, 0.58], [0.69, 0.57], [0.93, 0.6]].forEach(function (p) {
       add('stumps', at(W * p[0], H * p[1], k, ART.stump));
     });
     Object.keys(THREATS).forEach(function (id) {
@@ -969,7 +973,7 @@
       if (seasonT >= SEASON_LEN) setSeason((seasonIdx + 1) % SEASONS.length);
     }
     bloomT += dt; growT += dt;
-    if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.896, 0.924)); }
+    if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.874, 0.893)); }
     if (growT > 6) { growT = 0; if (seasonId() === 'monsoon' && landH / FOREST_FULL >= 0.35) ripen(2); }
     fireCheck += dt;
     if (fireCheck > 8) { fireCheck = 0; maybeFire(); }
@@ -1194,8 +1198,8 @@
     ripen(3);
     // green spreads across the land and along the near bank with every planting
     grass(rand(0, W), H * rand(0.55, 0.715), 0.6);
-    if (planted % 2) grass(x != null && y > H * 0.87 ? x : rand(0, W), H * rand(0.896, 0.924), 0.8);
-    if (planted % 3 === 0) greenery(rand(10, W - 10), H * rand(0.896, 0.924));
+    if (planted % 2) grass(x != null && y > H * 0.87 ? x : rand(0, W), H * rand(0.874, 0.893), 0.8);
+    if (planted % 3 === 0) greenery(rand(10, W - 10), H * rand(0.874, 0.893));
     var news = arrivals(LAND, landH);
     status.textContent = news || V.say('plant', state());
     paint();

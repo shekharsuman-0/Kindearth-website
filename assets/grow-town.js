@@ -11,7 +11,9 @@
   // everything that changes over time lives here, so it survives the scene being redrawn after a turn of the phone
   var S = { kind: 0, litter: [], crown: [1, 1, 1], trees: [.08, .52, .9], planted: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
   var tent = null, lastThirst = 0, lastPlastic = 0, lastSmog = -1, folk = [], strays = [], trees = [], crew = null, shooer = null, guideEls = {}, nextDrop = 6, nextShoo = 35, nextPrune = 50, rests = {}, greeted = false;
-  var meter = panel.querySelector('[data-meter="town"]');
+  var meter = panel.querySelector('[data-meter="town"]'), hmeter = panel.querySelector('[data-meter="health"]');
+  // a model town of 1,000 people: how the air, the water and the land affect how many are ill, and how many lives are lost. Simulated, not real data.
+  var POP = 1000, H_ = { sick: 0.05, lost: 0, acc: 0, said: -99, saidLost: -99 };
 
   var SAY = {
     arrive: 'The town beside the river. People live here, and what they do reaches the water. Help them be kind.',
@@ -39,6 +41,8 @@
     shelter: ['Volunteers have built an open shelter on the pavement. A safe, shady place to rest.', 'The strays learn quickly where it is safe. They come to rest in the shelter, away from the traffic.'],
     shelterFull: 'There are shelters all along the street now.',
     sheltered: 'A stray is resting in the shelter, out of the traffic. Everyone moves more smoothly now.',
+    illness: 'Many residents are ill: coughs from the smoky air, and stomach illness from dirty water. This is what pollution does to people.',
+    lost: 'A resident has died of an illness made worse by the dirty air and water. Cleaner air and water save lives.',
     waterPoint: 'The strays now have a water point of their own, and they use it.'
   };
   var PLACARDS = {
@@ -122,7 +126,10 @@
     if (!back) return;
     folk = []; strays = []; trees = []; crew = null; shooer = null; guideEls = {};
     var rf = $('road-f');
-    if (rf) rf.innerHTML = '<rect y="' + H * 0.93 + '" width="' + W + '" height="' + (H * 0.07 + 2) + '" fill="#6b6760"/><path d="M0 ' + H * 0.968 + ' H' + W + '" stroke="#d9d2c3" stroke-width="3" stroke-dasharray="26 22"/><rect y="' + H * 0.928 + '" width="' + W + '" height="3" fill="#8f8270"/>';
+    // the same road runs under the forest, with a pavement and a kerb beside it, and a grass strip between the pavement and the river bank
+    var slabsF = '';
+    for (var sx = 0; sx < W; sx += 36 * k) slabsF += 'M' + sx.toFixed(0) + ' ' + H * 0.895 + ' V' + H * 0.93;
+    if (rf) rf.innerHTML = '<rect y="' + H * 0.895 + '" width="' + W + '" height="' + H * 0.036 + '" fill="#b9ab97"/><path d="' + slabsF + '" stroke="#a89d8b" stroke-width="1.3" fill="none"/><rect y="' + H * 0.893 + '" width="' + W + '" height="3" fill="#9a8e7b"/><rect y="' + H * 0.93 + '" width="' + W + '" height="' + (H * 0.07 + 2) + '" fill="#6b6760"/><path d="M0 ' + H * 0.968 + ' H' + W + '" stroke="#d9d2c3" stroke-width="3" stroke-dasharray="26 22"/><rect y="' + H * 0.928 + '" width="' + W + '" height="3" fill="#8f8270"/>';
     var px = PIPE_X();
     back.innerHTML = footpath() + BUILDINGS.map(building).join('') + footTrees() +
       '<g class="t-pipe t-hit"><rect x="' + (px - 6 * k) + '" y="' + H * 0.662 + '" width="' + 12 * k + '" height="' + H * 0.06 + '" fill="#7d7f80"/><rect x="' + (px - 9 * k) + '" y="' + H * 0.708 + '" width="' + 18 * k + '" height="' + 7 * k + '" rx="2" fill="#5d5f60"/><rect x="' + (px - 16 * k) + '" y="' + H * 0.62 + '" width="' + 32 * k + '" height="' + 50 * k + '" fill="transparent"/></g>';
@@ -535,8 +542,31 @@
     });
   }
 
+  // the town's health follows the air, the river and the land, and gets better only as they do
+  function stepHealth(dt) {
+    var st = window.keGrow ? window.keGrow.state() : { air: 0, water: 0, land: 0 };
+    var smog = Math.min(1, (window.keTownSmog || 0) / 0.22);
+    var airBad = 1 - Math.min(1, 0.5 * st.air + 0.5 * (1 - smog));
+    var waterBad = (1 - st.water) * (1 - S.plant / 100 * 0.7);
+    var landBad = 1 - st.land;
+    var P = 0.45 * airBad + 0.35 * waterBad + 0.2 * landBad;
+    var target = 0.03 + 0.45 * P;
+    H_.sick += (target - H_.sick) * Math.min(1, dt * 0.05);
+    // lives are lost only while pollution is high, and the count never goes back down
+    H_.acc += Math.max(0, P - 0.45) * 0.02 * dt;
+    while (H_.acc >= 1) { H_.acc -= 1; H_.lost++; if (clock - H_.saidLost > 60) { H_.saidLost = clock; say(SAY.lost); } }
+    if (H_.sick > 0.3 && clock - H_.said > 150) { H_.said = clock; say(SAY.illness); }
+  }
+  function showHealth() {
+    if (!hmeter) return;
+    var sick = Math.round(POP * H_.sick);
+    hmeter.querySelector('b').textContent = Math.round(100 - H_.sick * 100) + '% ' + T('well');
+    hmeter.querySelector('i').style.width = (100 - H_.sick * 100) + '%';
+    hmeter.querySelector('.health-note').textContent = T('Sick') + ': ' + sick + ' / 1,000 · ' + T('Lives lost') + ': ' + H_.lost + ' (' + T('simulated') + ')';
+  }
   function showMeter() {
     if (!meter) return;
+    showHealth();
     meter.querySelector('b').textContent = Math.round(S.kind) + '% ' + T('kind');
     meter.querySelector('i').style.width = S.kind + '%';
   }
@@ -629,13 +659,13 @@
   window.keTown = { roadAnimals: function () { return strays.filter(function (s) { return s.y > H * ROAD_EDGE && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
 
   core.on('built', buildTown);
-  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.trees = [.08, .52, .9]; S.planted = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
+  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.trees = [.08, .52, .9]; S.planted = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
   core.on('frame', function (dt) {
     if (!$('town-front')) return;
     clock += dt;
     S.kind = Math.max(0, S.kind - 0.004 * dt);
     if (!core.still()) { stepFolk(dt); stepStrays(dt); }
-    stepTrees(dt); stepSewage(dt); stepGuides();
+    stepTrees(dt); stepSewage(dt); stepGuides(); stepHealth(dt);
     if (Math.floor(clock) !== Math.floor(clock - dt)) showMeter();
   });
 })();
