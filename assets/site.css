@@ -743,3 +743,43 @@ html.game-lite .game *{ animation:none !important; }
   .notify-done:not([hidden]) .th-fish,.notify-done:not([hidden]) .th-nod,.notify-done:not([hidden]) .th-bird,.notify-done:not([hidden]) .th-rabbit,.notify-done:not([hidden]) .th-wave,.notify-done:not([hidden]) .th-heart{ animation:none; }
   .th-heart{ display:none; }
 }
+
+/* Grow Mode: the town beside the river, and the camera that pans to it */
+.game .fg,.game .tw{ transition:transform 1.9s cubic-bezier(.65,0,.3,1), opacity 1.2s ease; }
+.game.no-pan .fg,.game.no-pan .tw{ transition:none; }
+.game:not(.view-town) .tw{ opacity:.4; pointer-events:none; }
+.game.view-town .fg{ pointer-events:none; }
+.grow-panel:not(.view-town) .action-group[data-view="town"],.grow-panel.view-town .action-group[data-view="forest"]{ display:none; }
+.grow-meters [data-meter="town"] i{ background:#c9728a; }
+.pan-tab{ position:absolute; top:46%; z-index:4; border:0; cursor:pointer; font:700 .8rem var(--sans); color:#fff; background:rgba(38,104,108,.92); padding:.8rem .55rem; box-shadow:0 4px 14px rgba(0,0,0,.25); transition:transform .25s ease, opacity .4s ease; }
+.pan-right{ right:0; border-radius:1rem 0 0 1rem; animation:ke-peek 2.6s ease-in-out infinite; }
+.pan-left{ left:0; border-radius:0 1rem 1rem 0; }
+.pan-tab:hover{ transform:translateX(-4px); }
+.pan-left:hover{ transform:translateX(4px); }
+.pan-tab span{ writing-mode:vertical-rl; letter-spacing:.06em; }
+.grow-panel:not(.view-town) .pan-left,.grow-panel.view-town .pan-right{ opacity:0; pointer-events:none; visibility:hidden; }
+@keyframes ke-peek{ 50%{ transform:translateX(-6px); } }
+.game .t-hit{ cursor:pointer; }
+.game .win{ fill:#8fa3ad; opacity:.85; }
+.game .win.on{ fill:#cfdde2; }
+.game.night .win{ fill:#3d4650; }
+.game.night .win.on{ fill:#ffe39a; opacity:1; }
+.game.night .tw{ filter:brightness(.62); }
+.game .lamp{ fill:#efe2b8; }
+.game.night .lamp{ fill:#fff3a8; filter:drop-shadow(0 0 8px #ffe9a0); }
+.game .puff{ fill:#9a9288; opacity:0; animation:ke-puff 7s ease-out infinite; }
+@keyframes ke-puff{ 0%{ transform:translate(0,0) scale(.5); opacity:.7; } 100%{ transform:translate(26px,-90px) scale(1.7); opacity:0; } }
+.game .plume{ opacity:.55; animation:ke-plume 4.5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:0 50%; }
+.game .plume.far{ opacity:.3; animation-duration:6s; }
+@keyframes ke-plume{ to{ transform:scaleX(1.18); opacity:.35; } }
+.game .drip{ fill:#6e4f2c; animation:ke-drip .9s ease-in infinite; }
+@keyframes ke-drip{ 0%{ transform:translateY(0); opacity:1; } 100%{ transform:translateY(26px); opacity:0; } }
+.game .toss{ animation:ke-toss .95s cubic-bezier(.3,0,.6,1) forwards; }
+@keyframes ke-toss{ 0%{ transform:translate(0,0); } 45%{ transform:translate(calc(var(--dx) * .5),-46px); } 100%{ transform:translate(var(--dx),var(--dy)); } }
+.game .stray-body{ animation:gait .8s ease-in-out infinite alternate; transform-origin:50% 100%; }
+.game .tail-wag{ transform-box:fill-box; transform-origin:100% 100%; animation:ke-wag .5s ease-in-out infinite alternate; }
+@keyframes ke-wag{ to{ transform:rotate(-24deg); } }
+.game .scared .stray-body{ animation-duration:.25s; }
+.game .scared{ filter:saturate(.6); }
+@media (prefers-reduced-motion:reduce){ .game .fg,.game .tw{ transition:none; } .game .puff,.game .plume,.game .drip,.game .tail-wag,.game .stray-body,.pan-right{ animation:none; } }
+html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }

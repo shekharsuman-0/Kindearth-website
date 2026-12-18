@@ -547,14 +547,14 @@
       '<g id="ridge2" fill="#5f7d55"></g>' +
       '<path id="peak1"/><path id="shade1" fill="#000" opacity=".07"/>' +
       '<g id="ridge1" fill="#4f6e47"></g>' +
-      '<path id="land1" d="' + hill(H * 0.5, 10, -26, 4) + '"/>' +
+      '<g id="fgb" class="fg"><path id="land1" d="' + hill(H * 0.5, 10, -26, 4) + '"/>' +
       '<path id="land2" d="' + hill(H * 0.6, -6, 18, -4) + '"/>' +
-      '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g>' +
+      '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g></g><g id="town-back" class="tw"></g>' +
       '<path id="river" d="' + river + '"/>' +
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
-      '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g>' +
-      '<path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
-      '<g id="bank-green"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g><g id="air"></g>' +
+      '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g><g id="town-mid" class="tw"></g>' +
+      '<g id="fgf" class="fg"><path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
+      '<g id="bank-green"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g></g><g id="town-front" class="tw"></g><g id="air"></g>' +
       '<rect id="haze" width="' + W + '" height="' + H + '" fill="#8a7a62"/>' +
       '<g id="smog"></g><g id="wind" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></g>' +
       '<rect id="tint" width="' + W + '" height="' + H + '" opacity="0" style="pointer-events:none"/><g id="weather" style="pointer-events:none"></g><g id="fx"></g>';
@@ -603,6 +603,7 @@
     for (var g = 0; g < LANDLITTER; g++) { var sp = groundSpot(); addGround(sp[0], sp[1], false); }
     slots = makeSlots(narrow ? 46 : 56);
     built = true;
+    emit('built');
   }
 
   function addLitter(x, i) {
@@ -1003,6 +1004,7 @@
     if (panel.hidden) { frame = 0; return; }
     var dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
+    emit('frame', dt);
     sinceVisit += dt; sinceCare += dt;
     if (sinceVisit > 2) { sinceVisit = 0; visit(); }
     erode(dt, now);
@@ -1239,6 +1241,7 @@
     return true;
   }
   svg.addEventListener('click', function (e) {
+    if (window.keTown && window.keTown.active()) return window.keTown.click(e);
     var p = svg.createSVGPoint();
     p.x = e.clientX; p.y = e.clientY;
     p = p.matrixTransform(svg.getScreenCTM().inverse());
@@ -1288,7 +1291,7 @@
   poachBtn.addEventListener('click', startPatrol);
   guideBtn.addEventListener('click', startGuide);
   panel.querySelector('[data-grow="tidy"]').addEventListener('click', function () { if (ready('tidy')) tidy(null); });
-  panel.querySelector('[data-grow="reset"]').addEventListener('click', reset);
+  panel.querySelector('[data-grow="reset"]').addEventListener('click', function () { emit('restart'); reset(); });
   var seasonSel = panel.querySelector('[data-grow="season"]');
   seasonSel.addEventListener('change', function () {
     if (seasonSel.value === 'auto') { seasonPin = false; seasonT = 0; warned = 0; status.textContent = 'The seasons will change by themselves again, about every ten minutes.'; showChip(); return; }
@@ -1393,6 +1396,15 @@
   liteBtn.setAttribute('aria-pressed', String(lite));
   document.documentElement.classList.toggle('game-lite', lite);
 
+  window.keGrowCore = {
+    svg: svg, panel: panel, ART: ART, add: add, at: at, person: person, worker: worker, marcher: marcher, rand: rand, pick: pick, flash: flash, hearts: hearts, T: T, V: V,
+    say: function (t) { status.textContent = t; }, isNight: isNight, still: function () { return still; }, lite: function () { return lite; },
+    dims: function () { return { W: W, H: H, k: k }; }, on: function (n, f) { (handlers[n] = handlers[n] || []).push(f); },
+    // what the town does to the river: its water gets dirtier, and rubbish arrives
+    hurtRiver: function (d) { waterH = Math.max(0, waterH - d); },
+    riverLitter: function () { if (litter.length < 40) addLitter(rand(W * 0.1, W * 0.9), Math.floor(rand(0, 12))); },
+    cleanRiver: function () { if (ready('clean')) clean(null); }, repaint: function () { paint(); }
+  };
   window.keGrow = {
     on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },
     state: fullState, panel: panel, svg: svg, isOpen: function () { return isOpen; },
