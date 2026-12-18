@@ -1228,7 +1228,7 @@
   }
 
   // each of the three caring actions needs two seconds to finish before it can be used again
-  var RESTS = { tree: 0, clean: 0, tidy: 0 }, REST_MS = 2000;
+  var RESTS = { tree: 0, clean: 0, tidy: 0 }, REST_MS = 5000;
   function ready(name) {
     var now = Date.now();
     if (now < RESTS[name]) return false;

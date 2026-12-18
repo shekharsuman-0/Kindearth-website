@@ -627,5 +627,5 @@ html.game-lite .game *{ animation:none !important; }
 @media (prefers-reduced-motion:reduce){ .game .rain,.game .leaf,.game .drifting,.flame .flick,.grow-actions .urgent{ animation:none; } }
 @media (max-width:640px){ .stage-bar h2{ display:block; font-size:1rem; } .fact{ font-size:.8rem; } }
 .grow-actions button.resting{ opacity:.55; cursor:progress; position:relative; overflow:hidden; }
-.grow-actions button.resting::after{ content:""; position:absolute; left:0; bottom:0; height:3px; width:100%; background:var(--sage); transform-origin:left; animation:ke-rest 2s linear forwards; }
+.grow-actions button.resting::after{ content:""; position:absolute; left:0; bottom:0; height:3px; width:100%; background:var(--sage); transform-origin:left; animation:ke-rest 5s linear forwards; }
 @keyframes ke-rest{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
