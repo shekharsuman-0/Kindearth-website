@@ -1213,6 +1213,17 @@
     volunteer(W * 0.62, H * 0.885, 'net');
   }
 
+  // each of the three caring actions needs two seconds to finish before it can be used again
+  var RESTS = { tree: 0, clean: 0, tidy: 0 }, REST_MS = 2000;
+  function ready(name) {
+    var now = Date.now();
+    if (now < RESTS[name]) return false;
+    RESTS[name] = now + REST_MS;
+    var b = panel.querySelector('[data-grow="' + name + '"]');
+    b.setAttribute('aria-disabled', 'true'); b.classList.add('resting');
+    setTimeout(function () { b.removeAttribute('aria-disabled'); b.classList.remove('resting'); }, REST_MS);
+    return true;
+  }
   svg.addEventListener('click', function (e) {
     var p = svg.createSVGPoint();
     p.x = e.clientX; p.y = e.clientY;
@@ -1234,18 +1245,18 @@
     var vis = e.target.closest('.tourist');
     if (vis) { var tm = tourists.filter(function (q) { return q.el === vis; })[0]; if (tm && (tm.stage === 'pose' || tm.stage === 'wait' || tm.stage === 'walk')) { if (tm.stage === 'walk') status.textContent = 'A visitor is on the way. Guide them kindly.'; else respect(tm); } else status.textContent = 'Visitors are welcome, as long as they leave nature as they found it.'; return; }
     var trash = e.target.closest('.trash');
-    if (trash) return tidy(ground.filter(function (g) { return g.el === trash; })[0]);
+    if (trash) return ready('tidy') && tidy(ground.filter(function (g) { return g.el === trash; })[0]);
     var junk = e.target.closest('.junk');
-    if (junk) return clean(litter.filter(function (l) { return l.el === junk; })[0]);
+    if (junk) return ready('clean') && clean(litter.filter(function (l) { return l.el === junk; })[0]);
     if (p.y > H * 0.73 && p.y < H * 0.87) {
-      return clean(litter.slice().sort(function (a, b) { return Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y); })[0]);
+      return ready('clean') && clean(litter.slice().sort(function (a, b) { return Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y); })[0]);
     }
-    plant(p.x, p.y);
+    if (ready('tree')) plant(p.x, p.y);
   });
 
   // buttons do the same things for keyboard and screen-reader users
-  panel.querySelector('[data-grow="tree"]').addEventListener('click', function () { plant(null, null); });
-  panel.querySelector('[data-grow="clean"]').addEventListener('click', function () { clean(null); });
+  panel.querySelector('[data-grow="tree"]').addEventListener('click', function () { if (ready('tree')) plant(null, null); });
+  panel.querySelector('[data-grow="clean"]').addEventListener('click', function () { if (ready('clean')) clean(null); });
   function stopGroup(gauge) {
     if (!built || standGroup(gauge)) return;
     var live = idsOf(gauge).filter(active);
@@ -1262,7 +1273,7 @@
   panel.querySelector('[data-grow="sand"]').addEventListener('click', function () { stopGroup('water'); });
   poachBtn.addEventListener('click', startPatrol);
   guideBtn.addEventListener('click', startGuide);
-  panel.querySelector('[data-grow="tidy"]').addEventListener('click', function () { tidy(null); });
+  panel.querySelector('[data-grow="tidy"]').addEventListener('click', function () { if (ready('tidy')) tidy(null); });
   panel.querySelector('[data-grow="reset"]').addEventListener('click', reset);
   var themeBtn = panel.querySelector('[data-grow="theme"]');
   var modeLabel = { auto: 'Light: follows my clock', day: 'Light: always day', night: 'Light: always night' };
