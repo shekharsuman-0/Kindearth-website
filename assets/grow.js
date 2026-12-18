@@ -60,35 +60,29 @@
       '<text x="12" y="-60" text-anchor="middle" font-size="9" font-weight="700" font-family="sans-serif" fill="#B5623F">' + sign[1] + '</text>';
     return person('x').replace('M5 -30 L14 -22', 'M5 -30 L12 -34') .replace('undefined', '') + '<g class="held">' + board + '</g>';
   }
-  var marching = false;
-  function march(auto) {
-    if (marching || !built || panel.hidden) return;
-    marching = true;
-    var count = panel.clientWidth < 640 ? 3 : 4, gap = 74 * k, dir = Math.random() < 0.5 ? 1 : -1, y = H * rand(0.945, 0.975), cast = SIGNS.slice().sort(function () { return Math.random() - 0.5; });
-    var row = '';
-    for (var i = 0; i < count; i++) row += '<g class="step" style="animation-delay:-' + (i * 0.23).toFixed(2) + 's">' + at(i * gap * dir, 0, k, marcher(cast[i])) + '</g>';
-    var from = dir > 0 ? -gap * count - 40 : W + gap * count + 40, to = dir > 0 ? W + 60 : -60 - gap * count;
-    var secs = still ? 9 : (Math.abs(to - from) / 26);
-    var g = add('march', '<g class="crowd">' + row + '</g>');
-    var crowd = g.firstChild;
-    crowd.style.transform = 'translate(' + (still ? W * 0.3 : from) + 'px,' + y + 'px)';
-    if (!still) {
-      crowd.getBoundingClientRect();
-      crowd.style.transition = 'transform ' + secs.toFixed(1) + 's linear';
-      crowd.style.transform = 'translate(' + to + 'px,' + y + 'px)';
-    }
-    ['dozer', 'digger'].forEach(function (id) { $(id).classList.add('rattled'); });
-    status.textContent = pick(['Volunteers march together: "Save our forest!"', 'Voices rise for the trees and the river.', 'A peaceful march: nature has no voice, so we speak for it.']);
-    // standing up draws more people to help
-    landH = Math.min(FOREST_FULL, landH + 2); waterH = Math.min(RIVER_FULL, waterH + 2);
-    var news = arrivals(LAND, landH) || arrivals(WATER, waterH);
-    if (news) status.textContent = news;
-    paint();
-    setTimeout(function () {
-      g.remove(); marching = false;
-      ['dozer', 'digger'].forEach(function (id) { $(id).classList.remove('rattled'); });
-    }, (secs + 1) * 1000);
+  // a human blockade: volunteers stand in front of the machines with their signs and keep them from working
+  var block = { dozer: null, digger: null };
+  var MACHINE = { dozer: [0.2, 0.69, 45], digger: [0.8, 0.645, 100] };
+  function stand(id) {
+    if (block[id] || !built || $(id).classList.contains('gone')) return;
+    var m = MACHINE[id], n = panel.clientWidth < 640 ? 2 : 3, gap = 72 * k, row = '';
+    var cast = SIGNS.slice().sort(function () { return Math.random() - 0.5; });
+    for (var i = 0; i < n; i++) row += '<g class="held" style="animation-delay:-' + (i * 0.3).toFixed(2) + 's">' + at(W * m[0] + (i - (n - 1) / 2) * gap, H * m[1] + 14 * k, k, marcher(cast[i])) + '</g>';
+    block[id] = add('march', '<g class="arrive">' + row + '</g>');
+    $(id).classList.add('halted');
+    status.textContent = pick(['Volunteers stand in front of the bulldozers. The machines can\'t move.', 'A peaceful blockade: "Not one more tree!"', 'The machines have stopped. Now the planting can go on.']);
   }
+  function blockades() {
+    Object.keys(MACHINE).forEach(function (id) {
+      if (block[id] && landH >= MACHINE[id][2]) {
+        var g = block[id]; block[id] = null;
+        g.firstChild.setAttribute('class', 'leave');
+        setTimeout(function () { g.remove(); }, 1000);
+        $(id).classList.remove('halted');
+      }
+    });
+  }
+  var blocked = function () { return !!(block.dozer || block.digger); };
 
   function volunteer(x, y, tool) {
     var g = add('people', '<g class="arrive">' + at(x, y, k, person(tool)) + '</g>');
@@ -448,15 +442,14 @@
     hearts(a.x, a.y - 50);
   }
 
-  var frame = 0, last = 0, sinceVisit = 0, sinceCare = 0, sinceMarch = 0;
+  var frame = 0, last = 0, sinceVisit = 0, sinceCare = 0;
   function tick(now) {
     if (panel.hidden) { frame = 0; return; }
     var dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    sinceVisit += dt; sinceCare += dt; sinceMarch += dt;
+    sinceVisit += dt; sinceCare += dt;
     if (sinceVisit > 2) { sinceVisit = 0; visit(); }
     erode(dt, now);
-    if (sinceMarch > 60 && !marching && landH + waterH > 4) { sinceMarch = 0; march(true); }
     if (sinceCare > 14) { sinceCare = 0; care(); }
     if (!still) {
       actors.slice().forEach(function (a) { move(a, dt); });
@@ -518,7 +511,8 @@
   function erode(dt, now) {
     if (!built) return;
     var wasLand = landH, wasWater = waterH;
-    landH = Math.max(0, landH - (0.03 + 0.0015 * landH) * dt);
+    var calmer = blocked() ? 0.6 : 1;
+    landH = Math.max(0, landH - (0.03 + 0.0015 * landH) * dt * calmer);
     waterH = Math.max(0, waterH - (0.03 + 0.0015 * waterH) * dt);
     if (Math.floor(wasLand) === Math.floor(landH) && Math.floor(wasWater) === Math.floor(waterH)) return;
     lost = false;
@@ -569,6 +563,7 @@
     $('wind').style.opacity = Math.max(0, air * 2 - 1) * 0.75;
     $('dozer').classList.toggle('gone', landH >= 45);
     $('digger').classList.toggle('gone', landH >= 100);
+    blockades();
 
     var fill = function (m, text, part) { m.querySelector('b').textContent = text; m.querySelector('i').style.width = part * 100 + '%'; };
     fill(meters.forest, Math.round(land * 100) + '% healthy', land);
@@ -619,6 +614,7 @@
 
   function plant(x, y) {
     planted++; landH = Math.min(FOREST_FULL, landH + 1);
+    if (!block.dozer || !block.digger) setTimeout(function () { stand('dozer'); stand('digger'); }, 1500);
     var free = slots.filter(function (sl) { return !sl.tree; });
     if (free.length) {
       var slot = x == null ? pick(free) : free.reduce(function (best, sl) {
@@ -661,7 +657,7 @@
 
   function reset() {
     build();
-    planted = 0; cleaned = 0; landH = 0; waterH = 0; arrived = {}; actors = [];
+    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = { dozer: null, digger: null }; arrived = {}; actors = [];
     paint();
     status.textContent = 'Smoke in the air, machines on the land, litter in the river. Volunteers are here: tap the land to plant and the water to clean.';
     volunteer(W * 0.44, H * 0.95, 'spade');
@@ -691,7 +687,12 @@
   // buttons do the same things for keyboard and screen-reader users
   panel.querySelector('[data-grow="tree"]').addEventListener('click', function () { plant(null, null); });
   panel.querySelector('[data-grow="clean"]').addEventListener('click', function () { clean(null); });
-  panel.querySelector('[data-grow="march"]').addEventListener('click', function () { sinceMarch = 0; march(false); });
+  panel.querySelector('[data-grow="march"]').addEventListener('click', function () {
+    if (!built) return;
+    if (landH >= 100) status.textContent = 'The machines have left. The land stands strong.';
+    else if (blocked() && ((block.dozer || landH >= 45) && (block.digger || landH >= 100))) status.textContent = 'The blockade is holding. Keep planting.';
+    else { stand('dozer'); stand('digger'); }
+  });
   panel.querySelector('[data-grow="reset"]').addEventListener('click', reset);
 
   box.hidden = false;
