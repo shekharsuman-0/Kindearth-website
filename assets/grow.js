@@ -56,6 +56,7 @@
     var kit = {
       spade: '<path d="M9 -30 L20 -6" stroke="#4A3728" stroke-width="2.8"/><path d="M16 -8 L27 -6 L22 4Z" fill="#6b6f73"/>',
       net: '<path d="M8 -28 L30 -6" stroke="#4A3728" stroke-width="2.6"/><ellipse cx="34" cy="-3" rx="10" ry="6" fill="none" stroke="#4A3728" stroke-width="2"/>',
+      bucket: '<path d="M8 -28 L18 -14" stroke="#4A3728" stroke-width="2.6"/><path d="M13 -16 h15 l-2 13 h-11Z" fill="#4f7fb0" stroke="#33506f" stroke-width="1.2"/><path d="M30 -14 q6 2 4 8" stroke="#8fcbcd" stroke-width="2" fill="none"/>',
       bag: '<path d="M8 -28 L18 -12" stroke="#4A3728" stroke-width="2.6"/><path d="M14 -12 q8 -4 14 0 l-2 12 h-10Z" fill="#7E9266" stroke="#4A3728" stroke-width="1.2"/>',
       bowl: '<path d="M12 -20 h16 c0 6 -4 9 -8 9 s-8 -3 -8 -9Z" fill="#B5623F"/><ellipse cx="20" cy="-20" rx="8" ry="2" fill="#8fcbcd"/>'
     }[tool] || '';
@@ -192,6 +193,7 @@
   function flee(p) { if (p.stage === 'flee') return; p.stage = 'flee'; p.dir = p.x < W / 2 ? -1 : 1; }
   function scare(p) {
     if (!p || p.stage === 'flee') return;
+    emit('poacher:scared');
     flee(p);
     volunteer(Math.max(20, p.x - 60 * p.dir), p.y, 'net');
     status.textContent = V.say('scare', state());
@@ -245,7 +247,7 @@
       shown[g[0]] = left;
       var btn = g[0] === 'land' ? landBtn : sandBtn;
       btn.setAttribute('aria-pressed', String(left > 0));
-      btn.textContent = left > 0 ? 'Protest on · ' + left + 's' : g[1];
+      btn.textContent = left > 0 ? T('Protest on') + ' · ' + left + 's' : T(g[1]);
     });
   }
   function stepPatrol() {
@@ -253,7 +255,7 @@
     if (left === patrolShown) return;
     patrolShown = left;
     poachBtn.setAttribute('aria-pressed', String(left > 0));
-    poachBtn.textContent = left > 0 ? 'Patrol on · ' + left + 's' : 'Stop the poachers';
+    poachBtn.textContent = left > 0 ? T('Patrol on') + ' · ' + left + 's' : T('Stop the poachers');
     if (!left) { patrolEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }); patrolEls = []; }
   }
 
@@ -367,6 +369,7 @@
   // volunteers step up with placards; the visitor says sorry, picks up and learns
   function respect(m) {
     if (m.stage === 'sorry' || m.stage === 'leave') return;
+    emit('tourist:guided');
     m.stage = 'sorry'; m.t = 3.2;
     guideAt(m.x, m.y);
     if (m.item && take(m.item)) landH = Math.min(FOREST_FULL, landH + 0.6);
@@ -425,7 +428,7 @@
     if (left === guideShown) return;
     guideShown = left;
     guideBtn.setAttribute('aria-pressed', String(left > 0));
-    guideBtn.textContent = left > 0 ? 'Guides on · ' + left + 's' : 'Stop littering';
+    guideBtn.textContent = left > 0 ? T('Guides on') + ' · ' + left + 's' : T('Stop littering');
     if (!left) { guideEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }); guideEls = []; }
   }
 
@@ -546,14 +549,15 @@
       '<g id="ridge1" fill="#4f6e47"></g>' +
       '<path id="land1" d="' + hill(H * 0.5, 10, -26, 4) + '"/>' +
       '<path id="land2" d="' + hill(H * 0.6, -6, 18, -4) + '"/>' +
-      '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="machines"></g><g id="perch"></g>' +
+      '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g>' +
       '<path id="river" d="' + river + '"/>' +
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
       '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g>' +
       '<path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
       '<g id="bank-green"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g><g id="air"></g>' +
       '<rect id="haze" width="' + W + '" height="' + H + '" fill="#8a7a62"/>' +
-      '<g id="smog"></g><g id="wind" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></g><g id="fx"></g>';
+      '<g id="smog"></g><g id="wind" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></g>' +
+      '<rect id="tint" width="' + W + '" height="' + H + '" opacity="0" style="pointer-events:none"/><g id="weather" style="pointer-events:none"></g><g id="fx"></g>';
 
     [[0.06, 0.66], [0.17, 0.59], [0.29, 0.68], [0.39, 0.62], [0.5, 0.57], [0.57, 0.68], [0.69, 0.6], [0.93, 0.62]].forEach(function (p) {
       add('stumps', at(W * p[0], H * p[1], k, ART.stump));
@@ -774,7 +778,7 @@
       var want = Math.min(LIMIT[kind], kind === 'swim' ? mine.length * 2 : mine.length);
       // animals react to how healthy the forest and the river are
       var gauge = kind === 'swim' ? Math.min(1, waterH / RIVER_FULL) : Math.min(1, landH / FOREST_FULL);
-      want = Math.min(want, Math.ceil(LIMIT[kind] * (0.25 + gauge)));
+      want = Math.min(want, Math.ceil(LIMIT[kind] * (lite ? 0.5 : 1) * (0.25 + gauge)));
       var present = actors.filter(function (a) { return a.kind === kind && a.state !== 'gone'; });
       if (present.length > want + 1) {
         var gone = pick(present);
@@ -807,6 +811,156 @@
     hearts(a.x, a.y - 50);
   }
 
+  /* ---------- seasons, weather, floods and fire ---------- */
+  var SEASONS = [
+    { id: 'spring', name: 'Spring', tint: '#c8e6a0', op: 0.07, say: 'Spring: new growth, blossoms and petals on the wind.' },
+    { id: 'summer', name: 'Summer', tint: '#f2c14e', op: 0.13, say: 'Summer: the land is thirsty and wildfire is a danger. Keep the forest healthy and the river clean.' },
+    { id: 'monsoon', name: 'Monsoon', tint: '#6c8aa0', op: 0.2, say: 'Monsoon: heavy rain is falling. Healthy forests hold the soil in place.' },
+    { id: 'autumn', name: 'Autumn', tint: '#d98b3a', op: 0.12, say: 'Autumn: leaves fall and feed the soil.' },
+    { id: 'winter', name: 'Winter', tint: '#cfe0f0', op: 0.16, say: 'Winter: growth slows and mist rolls in over the river.' }
+  ];
+  var SEASON_LEN = 75, seasonIdx = -1, fire = null, fireCheck = 0, secs = 0, bloomT = 0, growT = 0, leftFor = {}, lite = false;
+  var seasonChip = panel.querySelector('.season-chip'), fireBtn = panel.querySelector('[data-grow="fire"]');
+  var T = function (t) { return window.keI18n ? window.keI18n.t(t) : t; };
+  var seasonId = function () { return seasonIdx < 0 ? 'spring' : SEASONS[seasonIdx].id; };
+  var handlers = {};
+  function emit(name, data) { (handlers[name] || []).forEach(function (f) { try { f(data); } catch (e) { /* a listener must never break the game */ } }); }
+  try { lite = localStorage.getItem('ke-lite') === '1' || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2); } catch (e) { /* storage may be off */ }
+  function setLite(on) {
+    lite = !!on;
+    document.documentElement.classList.toggle('game-lite', lite);
+    try { localStorage.setItem('ke-lite', lite ? '1' : '0'); } catch (e) { /* ignore */ }
+    if (built && seasonIdx >= 0) setSeason(seasonIdx, true);
+  }
+
+  function setSeason(i, quiet) {
+    seasonIdx = i;
+    var s = SEASONS[i], n = lite ? 0.5 : 1, out = '', q;
+    $('tint').style.fill = s.tint; $('tint').style.opacity = s.op;
+    if (s.id === 'monsoon') {
+      for (q = 0; q < 70 * n; q++) { var rx = rand(0, W).toFixed(0); out += '<line class="rain" x1="' + rx + '" y1="-20" x2="' + (rx - 4) + '" y2="-6" style="animation-delay:-' + rand(0, 1).toFixed(2) + 's"/>'; }
+    } else if (s.id === 'autumn' || s.id === 'spring') {
+      for (q = 0; q < 16 * n; q++) {
+        out += '<g transform="translate(' + rand(0, W).toFixed(0) + ' 0)"><path class="leaf" d="M0 0 q5 -9 10 0 q-5 6 -10 0Z" fill="' + (s.id === 'autumn' ? pick(['#d98b3a', '#b5623f', '#c9a03a']) : pick(['#f0a3b4', '#f5efe6'])) + '" style="animation-duration:' + rand(8, 14).toFixed(1) + 's;animation-delay:-' + rand(0, 12).toFixed(1) + 's"/></g>';
+      }
+    } else if (s.id === 'winter') {
+      [[0.2, 0.62], [0.55, 0.7], [0.82, 0.6]].forEach(function (p, j) { out += '<ellipse class="drifting" style="animation-delay:-' + j * 4 + 's" cx="' + W * p[0] + '" cy="' + H * p[1] + '" rx="' + W * 0.2 + '" ry="22" fill="#fff" opacity=".2"/>'; });
+    }
+    $('weather').innerHTML = out;
+    seasonChip.textContent = T(s.name);
+    seasonChip.setAttribute('data-season', s.id);
+    if (quiet) return;
+    status.textContent = s.say;
+    emit('season', { id: s.id, name: s.name });
+    if (s.id === 'monsoon') monsoon();
+  }
+  // heavy rain on bare hills washes soil into the river; where roots hold, the river stays clear
+  function monsoon() {
+    if (fire) putOut(true);
+    if (landH / FOREST_FULL < 0.35) {
+      waterH = Math.max(0, waterH - 4);
+      svg.classList.add('muddy');
+      setTimeout(function () { svg.classList.remove('muddy'); }, 25000);
+      for (var i = 0; i < 3; i++) addLitter(-30 - rand(0, 90), i);
+      status.textContent = 'Heavy rain on bare hills! Soil washes into the river and turns it brown. Trees are what hold the soil in place.';
+      emit('flood');
+      paint();
+    } else if (landH > 0) {
+      waterH = Math.min(RIVER_FULL, waterH + 2);
+      status.textContent = 'Monsoon rain falls on a healthy forest. The roots hold the soil, and the river stays clear.';
+      paint();
+    }
+  }
+
+  // wildfire: it can start in a dry summer, burns tree after tree, and needs people to stop it
+  function maybeFire() {
+    if (fire || seasonId() !== 'summer' || landH < 8) return;
+    var trees = slots.filter(function (sl) { return sl.tree; });
+    if (trees.length < 10 || Math.random() > 0.3 * (1 - 0.5 * Math.min(1, waterH / RIVER_FULL))) return;
+    fire = { burning: [], burnt: 0, next: 5 };
+    ignite(pick(trees));
+    fireBtn.hidden = false;
+    status.textContent = 'A fire has started in the dry forest! Tap the flames, or press Put out the fire.';
+    emit('fire:start');
+  }
+  function ignite(sl) {
+    sl.flame = add('fire', at(sl.x, sl.y, k * 1.1, ART.flame), 'flame');
+    fire.burning.push(sl);
+  }
+  function stepFire(dt) {
+    if (!fire) return;
+    fire.next -= dt;
+    if (fire.next > 0) return;
+    fire.next = 2.8;
+    var sl = fire.burning.shift();
+    if (sl) {
+      if (sl.flame) sl.flame.remove();
+      if (sl.g) fade(sl.g);
+      sl.tree = null; sl.g = null; sl.flame = null;
+      landH = Math.max(0, landH - 1.5); fire.burnt++;
+      var near = slots.filter(function (o) { return o.tree && !o.flame && Math.hypot(o.x - sl.x, (o.y - sl.y) * 2) < 130 * k; });
+      if (near.length && fire.burnt < 9) { ignite(pick(near)); if (Math.random() < 0.5 && near.length > 1) ignite(pick(near.filter(function (o) { return !o.flame; }))); }
+      arrivals(LAND, landH); arrivals(WATER, waterH);
+      paint();
+    }
+    if (!fire.burning.length) {
+      fire = null; fireBtn.hidden = true;
+      status.textContent = 'The fire burned itself out. The forest will take a long time to recover. Next summer, be ready.';
+    }
+  }
+  function putOut(byRain) {
+    if (!fire) return;
+    fire.burning.forEach(function (sl, i) {
+      if (sl.flame) sl.flame.remove();
+      sl.flame = null;
+      if (!byRain && i < 3) volunteer(Math.max(20, sl.x - 30), sl.y + 6, 'bucket');
+    });
+    fire = null; fireBtn.hidden = true;
+    if (!byRain) landH = Math.min(FOREST_FULL, landH + 1);
+    status.textContent = byRain ? 'Monsoon rain puts the fire out.' : 'A bucket chain of volunteers puts the fire out. Quick work saved the forest.';
+    emit('fire:out', { rain: !!byRain });
+    paint();
+  }
+  fireBtn.addEventListener('click', function () { putOut(false); });
+
+  function stepSeason(dt) {
+    var si = Math.floor(clock / SEASON_LEN) % SEASONS.length;
+    if (si !== seasonIdx) setSeason(si);
+    bloomT += dt; growT += dt;
+    if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.9, 0.995)); }
+    if (growT > 6) { growT = 0; if (seasonId() === 'monsoon' && landH / FOREST_FULL >= 0.35) ripen(2); }
+    fireCheck += dt;
+    if (fireCheck > 8) { fireCheck = 0; maybeFire(); }
+    stepFire(dt);
+    secs += dt;
+    if (secs >= 1) { secs = 0; emit('tick', fullState()); }
+  }
+  function fullState() {
+    var land = Math.min(1, landH / FOREST_FULL), water = Math.min(1, waterH / RIVER_FULL), names = built ? alive() : [];
+    return {
+      land: land, water: water, air: (land + water) / 2, planted: planted, cleaned: cleaned, tidied: tidied, season: seasonId(), fire: !!fire, night: isNight(), clock: clock, names: names,
+      fish: names.filter(function (n, i) { return ['fish', 'silver', 'bluefish', 'goldfish', 'rohu'].indexOf(n) >= 0 && names.indexOf(n) === i; }).length,
+      trees: slots ? slots.filter(function (sl) { return sl.tree; }).length : 0
+    };
+  }
+
+  // tapping a meter explains what is going on
+  var EXPLAIN = {
+    forest: ['The forest is badly hurt. Felled trees mean bare soil, no shade and nowhere for animals to live. Plant trees, keep machines away and pick up litter.', 'The forest is recovering. Trees hold the soil, give shade and shelter animals. It needs care every day, especially in a dry summer.', 'A healthy forest. Keep guarding it from fire, felling, poachers and litter.'],
+    river: ['The river is dirty from litter, mud washed off bare hills, and sand mining. Clean it, plant trees on the slopes and stop the dredgers.', 'The river is clearing. Fish and frogs return as the water gets cleaner. Keep the litter out and the banks calm.', 'A clean river. It stays clean only while people look after it.'],
+    air: ['The air is smoky and dusty. It gets cleaner as trees grow and the land and river are cared for.', 'The air is getting fresher. Trees catch dust and cool the air, and clean water means less smoke and dust.', 'Fresh air. Healthy forests and rivers do this for everyone, all the time.']
+  };
+  Object.keys(meters).forEach(function (kind) {
+    var m = meters[kind];
+    m.setAttribute('role', 'button'); m.tabIndex = 0;
+    var show = function () {
+      var t = kind === 'forest' ? landH / FOREST_FULL : kind === 'river' ? waterH / RIVER_FULL : (landH / FOREST_FULL + waterH / RIVER_FULL) / 2;
+      status.textContent = T(EXPLAIN[kind][t < 0.25 ? 0 : t < 0.6 ? 1 : 2]);
+    };
+    m.addEventListener('click', show);
+    m.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
+  });
+
   var frame = 0, last = 0, sinceVisit = 0, sinceCare = 0, stepCount = 0;
   function tick(now) {
     if (panel.hidden) { frame = 0; return; }
@@ -817,7 +971,7 @@
     erode(dt, now);
     clock += dt; sincePoach += dt;
     if (!still && clock > patrolUntil && sincePoach > nextPoach && !poachers.length && landH + waterH > 8) { sincePoach = 0; nextPoach = rand(28, 50) * (isNight() ? 0.75 : 1); spawnPoacher(); }
-    stepPoachers(dt); stepPatrol(); stepProtests(); stepBoat(dt); stepTourists(dt); stepGuide();
+    stepPoachers(dt); stepPatrol(); stepProtests(); stepBoat(dt); stepTourists(dt); stepGuide(); stepSeason(dt);
     if (sinceCare > 14) { sinceCare = 0; care(); }
     if (!still) {
       actors.slice().forEach(function (a) { move(a, dt); });
@@ -851,6 +1005,7 @@
       if (count < stage[0] || arrived[key]) return;
       arrived[key] = true;
       news = (isNight() && NIGHT_SAY[stage[2]]) || stage[1];
+      emit('species', stage.slice(2).filter(function (n) { return n === 'lotus' || (SPECIES[n] && awake(n)); }));
       stage.slice(2).forEach(function (name) {
         if (name === 'lotus') {
           [[0.1, 0.775], [0.56, 0.845], [0.93, 0.79]].forEach(function (p) { add('lilies', at(W * p[0], H * p[1], k, '<g class="rise-in">' + ART.lotus + '</g>')); });
@@ -881,7 +1036,7 @@
     var wasLand = landH, wasWater = waterH;
     // machines left running make things worse; a blockade slows the damage
     var fl = blockedBy('land') ? 0.6 : pressure('land') ? 1.4 : 1, fw = blockedBy('water') ? 0.6 : pressure('water') ? 1.5 : 1;
-    landH = Math.max(0, landH - (0.03 + 0.0015 * landH) * dt * fl);
+    landH = Math.max(0, landH - (0.03 + 0.0015 * landH) * dt * fl * ({ summer: 1.25, winter: 0.7 }[seasonId()] || 1));
     waterH = Math.max(0, waterH - (0.03 + 0.0015 * waterH) * dt * fw);
     if (Math.floor(wasLand) === Math.floor(landH) && Math.floor(wasWater) === Math.floor(waterH)) return;
     lost = false;
@@ -931,13 +1086,13 @@
     $('smog').style.opacity = Math.max(0, 1 - air * 1.35) * 0.75;
     $('clouds').style.opacity = Math.max(0, air * 1.6 - 0.5) * (night ? 0.2 : 1);
     $('wind').style.opacity = Math.max(0, air * 2 - 1) * 0.75;
-    Object.keys(THREATS).forEach(function (id) { var g = away(id); $(id).classList.toggle('gone', g); $('crew-' + id).classList.toggle('gone', g); });
+    Object.keys(THREATS).forEach(function (id) { var g = away(id); $(id).classList.toggle('gone', g); $('crew-' + id).classList.toggle('gone', g); if (health(THREATS[id].gauge) >= THREATS[id].leave && !leftFor[id]) { leftFor[id] = true; emit('machine', id); } });
     blockades();
 
     var fill = function (m, text, part) { m.querySelector('b').textContent = text; m.querySelector('i').style.width = part * 100 + '%'; };
-    fill(meters.forest, Math.round(land * 100) + '% healthy', land);
-    fill(meters.river, Math.round(water * 100) + '% clean', water);
-    fill(meters.air, Math.round(air * 100) + '% fresh', air);
+    fill(meters.forest, Math.round(land * 100) + '% ' + T('healthy'), land);
+    fill(meters.river, Math.round(water * 100) + '% ' + T('clean'), water);
+    fill(meters.air, Math.round(air * 100) + '% ' + T('fresh'), air);
     done.hidden = !(land >= 1 && water >= 1);
   }
 
@@ -1027,7 +1182,7 @@
 
   function reset() {
     build();
-    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
+    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; seasonIdx = -1; fire = null; fireBtn.hidden = true; leftFor = {}; svg.classList.remove('muddy'); autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
     paint();
     status.textContent = 'Smoke in the air, machines on the land and in the river, litter in the water. Volunteers are here: plant, clean, and stand up to whoever is harming it.';
     volunteer(W * 0.44, H * 0.95, 'spade');
@@ -1051,6 +1206,7 @@
     var mach = e.target.closest('.machine, .crew');
     if (mach) mach = { id: mach.id.replace('crew-', '') };
     if (mach && THREATS[mach.id]) { if (!standGroup(THREATS[mach.id].gauge)) status.textContent = 'The volunteers are holding the line. Keep planting and cleaning.'; return; }
+    if (e.target.closest('.flame')) return putOut(false);
     var vis = e.target.closest('.tourist');
     if (vis) { var tm = tourists.filter(function (q) { return q.el === vis; })[0]; if (tm && (tm.stage === 'pose' || tm.stage === 'wait' || tm.stage === 'walk')) { if (tm.stage === 'walk') status.textContent = 'A visitor is on the way. Guide them kindly.'; else respect(tm); } else status.textContent = 'Visitors are welcome, as long as they leave nature as they found it.'; return; }
     var trash = e.target.closest('.trash');
@@ -1157,8 +1313,26 @@
   panel.querySelectorAll('[data-grow="exit"]').forEach(function (b) { b.addEventListener('click', closeStage); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !isOpen) return;
+    if (!more.hidden) { toggleMore(false); return; }
     if (!learn.hidden) learn.hidden = true; else closeStage();
   });
+
+  // the extra tools live in a small menu
+  var more = panel.querySelector('.stage-more'), moreBtn = panel.querySelector('[data-grow="more"]'), liteBtn = panel.querySelector('[data-grow="lite"]');
+  function toggleMore(on) { more.hidden = !on; moreBtn.setAttribute('aria-expanded', String(on)); }
+  moreBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMore(more.hidden); });
+  panel.addEventListener('click', function (e) { if (!more.hidden && !e.target.closest('.stage-more')) toggleMore(false); });
+  more.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); toggleMore(false); moreBtn.focus(); } });
+  liteBtn.addEventListener('click', function () { setLite(!lite); liteBtn.setAttribute('aria-pressed', String(lite)); });
+  liteBtn.setAttribute('aria-pressed', String(lite));
+  document.documentElement.classList.toggle('game-lite', lite);
+
+  window.keGrow = {
+    on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },
+    state: fullState, panel: panel, svg: svg, isOpen: function () { return isOpen; },
+    say: function (t) { status.textContent = t; },
+    refresh: function () { if (seasonIdx >= 0) seasonChip.textContent = T(SEASONS[seasonIdx].name); }
+  };
 
   box.hidden = false;
   enter.addEventListener('click', openStage);

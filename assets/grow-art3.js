@@ -32,6 +32,8 @@
     '<g fill="#8a8078"><circle cx="-46" cy="-11" r="3.5"/><circle cx="-24" cy="-11" r="3.5"/><circle cx="34" cy="-11" r="3.5"/></g>' +
     '<g class="smoke" fill="#8d857c"><circle cx="34" cy="-62" r="5"/><circle cx="38" cy="-76" r="8"/></g></g>';
 
+  A.flame = '<g class="flick"><path d="M0 0 C-15 -4 -15 -24 -4 -38 C-4 -26 2 -24 5 -33 C16 -22 18 -6 0 0Z" fill="#f2813a"/><path d="M0 0 C-8 -3 -8 -15 -1 -22 C0 -14 4 -13 6 -18 C10 -10 8 -2 0 0Z" fill="#f7c04f"/></g><g class="smoke" fill="#6f6a64"><circle cx="2" cy="-46" r="6"/><circle cx="6" cy="-60" r="9"/></g>';
+
   // a small cleaning boat
   A.boat = '<g><path d="M-58 -8 H58 L42 12 H-42Z" fill="#8a5b3a"/><path d="M-58 -8 H58" stroke="#5e3f27" stroke-width="3.5"/><path d="M-46 2 H46" stroke="#26686C" stroke-width="3"/><path d="M24 -8 L34 -40" stroke="#4A3728" stroke-width="2.6"/></g>';
 

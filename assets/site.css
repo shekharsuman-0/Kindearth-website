@@ -579,3 +579,50 @@ html.game-covered body > :not(.grow-panel){ visibility:hidden; }
 .grow-panel .grow-meters span{ display:flex; justify-content:space-between; gap:.4rem; }
 .grow-panel .grow-meters b{ float:none; }
 @media (max-width:640px){ .grow-panel .grow-meters span{ font-size:.72rem; white-space:nowrap; } .grow-meters > div{ flex-basis:30%; } }
+
+/* ---- Grow Mode extras: seasons, fire, facts, goals, more-menu, lighter mode ---- */
+.stage-bar{ position:relative; }
+.season-chip{ display:inline-block; vertical-align:middle; margin-left:.4rem; font:600 .7rem var(--sans); padding:.2rem .6rem; border-radius:999px; background:var(--linen); color:var(--moss,#5d7048); }
+.season-chip[data-season="summer"]{ background:#f6e2b0; color:#7a5a12; }
+.season-chip[data-season="monsoon"]{ background:#cfe0ea; color:#2c5568; }
+.season-chip[data-season="autumn"]{ background:#f0d5b4; color:#8a4f1a; }
+.season-chip[data-season="winter"]{ background:#dfe9f2; color:#3b5670; }
+.stage-more{ position:absolute; right:0; top:100%; z-index:5; display:flex; flex-direction:column; gap:.35rem; padding:.7rem; margin-top:.3rem; min-width:13rem; background:var(--cream,#F5EFE6); border:2px solid var(--sage); border-radius:18px; box-shadow:0 12px 30px rgba(74,55,40,.18); }
+.stage-more[hidden]{ display:none !important; }
+.stage-more button[aria-pressed="true"]{ background:var(--sage); color:#fff; }
+.lang-row{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; font:600 .85rem var(--sans); color:var(--bark); }
+.lang-row select{ font:inherit; padding:.35rem .5rem; border-radius:10px; border:2px solid var(--sage); background:transparent; color:inherit; }
+.grow-goal{ margin:.1rem 0 .5rem; text-align:center; font-size:.85rem; color:var(--soil,#7A6858); min-height:1.2em; }
+.stage-scene{ position:relative; }
+.fact{ position:absolute; left:50%; transform:translateX(-50%); bottom:.8rem; z-index:4; width:min(32rem,92%); padding:.7rem 2rem .7rem .9rem; background:rgba(245,239,230,.95); color:#4A3728; border:2px solid var(--sage); border-radius:16px; font-size:.88rem; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+.fact[hidden]{ display:none !important; }
+.fact strong{ display:block; color:#26686C; }
+.fact-close{ position:absolute; top:.25rem; right:.35rem; border:0; background:transparent; font-size:1.2rem; line-height:1; cursor:pointer; color:inherit; }
+.grow-actions .urgent{ background:#c9552b; color:#fff; border-color:#c9552b; animation:ke-urgent 1s ease-in-out infinite; }
+@keyframes ke-urgent{ 50%{ transform:scale(1.06); } }
+.flame{ cursor:pointer; }
+.flame .flick{ transform-origin:50% 100%; animation:ke-flick .35s ease-in-out infinite alternate; }
+.flame .smoke{ opacity:.35; }
+@keyframes ke-flick{ from{ transform:scale(1,1); } to{ transform:scale(.88,1.12); } }
+.game .rain{ stroke:#bcd3e0; stroke-width:1.2; opacity:.6; animation:ke-rain .9s linear infinite; }
+@keyframes ke-rain{ to{ transform:translateY(620px); } }
+.game .leaf{ animation:ke-leaf 11s linear infinite; }
+@keyframes ke-leaf{ from{ transform:translate(0,-20px) rotate(0); } to{ transform:translate(60px,600px) rotate(360deg); } }
+.game .drifting{ animation:ke-mist 16s ease-in-out infinite alternate; }
+@keyframes ke-mist{ to{ transform:translateX(40px); } }
+.game.muddy #river,.game.muddy .river{ fill:#7a5a3a !important; }
+.learn-week{ padding:.8rem 1rem; margin-bottom:1rem; background:var(--linen); border-radius:14px; }
+.learn-week h4{ margin:0 0 .3rem; }
+.learn-week button{ margin-top:.4rem; font:600 .8rem var(--sans); padding:.35rem .8rem; border-radius:999px; border:2px solid var(--sage); background:transparent; color:inherit; cursor:pointer; }
+.grow-meters > div[role="button"]{ cursor:pointer; }
+.why-beats{ display:grid; gap:1.2rem; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); max-width:70rem; margin:0 auto; }
+.why-beats article{ padding:1.4rem; background:var(--linen); border-radius:20px; }
+.why-beats h3{ margin:0 0 .5rem; }
+.wind-leaves{ position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden; }
+.wind-leaf{ position:absolute; left:-40px; border:0; background:transparent; padding:6px; cursor:pointer; pointer-events:auto; animation:ke-wind linear infinite; }
+@keyframes ke-wind{ 0%{ transform:translate(0,0) rotate(0); } 50%{ transform:translate(50vw,24px) rotate(180deg); } 100%{ transform:translate(110vw,-10px) rotate(360deg); } }
+html.game-lite .game *{ animation:none !important; }
+:root[data-theme="night"] :is(.stage-more,.fact){ background:#26302b; color:#F5EFE6; border-color:#5b6b60; }
+:root[data-theme="night"] :is(.lang-row,.grow-goal,.fact strong){ color:#cfe3d6; }
+@media (prefers-reduced-motion:reduce){ .game .rain,.game .leaf,.game .drifting,.flame .flick,.grow-actions .urgent{ animation:none; } }
+@media (max-width:640px){ .stage-bar h2{ display:block; font-size:1rem; } .fact{ font-size:.8rem; } }
