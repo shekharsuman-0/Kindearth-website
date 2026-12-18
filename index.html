@@ -69,24 +69,84 @@
     </div>
     </div>
     <div class="grow-switch" hidden>
-      <span id="grow-label">Grow Mode</span>
-      <button type="button" class="toggle" role="switch" aria-checked="false" aria-labelledby="grow-label"><span class="knob" aria-hidden="true"></span></button>
+      <button type="button" class="grow-enter btn btn-light" data-magnetic aria-haspopup="dialog"><span>Play Grow Mode</span> <span aria-hidden="true">→</span></button>
     </div>
-    <div class="grow-panel" hidden>
+    <div class="grow-panel" role="dialog" aria-modal="true" aria-labelledby="stage-title" hidden>
+      <div class="stage-bar">
+        <button type="button" class="stage-back" data-grow="exit"><span aria-hidden="true">←</span> Back to KindEarth</button>
+        <h2 id="stage-title">Grow Mode</h2>
+        <div class="stage-tools">
+          <button type="button" data-grow="theme">Day / night</button>
+          <button type="button" data-grow="learn" aria-haspopup="dialog">Learn &amp; act</button>
+        </div>
+      </div>
       <div class="grow-meters">
         <div data-meter="forest"><span>Forest <b></b></span><em><i></i></em></div>
         <div data-meter="river"><span>River <b></b></span><em><i></i></em></div>
         <div data-meter="air"><span>Air <b></b></span><em><i></i></em></div>
       </div>
       <p class="grow-status" role="status"></p>
-      <svg class="game" role="img" aria-label="A damaged forest and river, under smoky air, that slowly recover as you plant trees and clean the water"></svg>
+      <div class="stage-scene">
+        <svg class="game" role="img" aria-label="A damaged forest and river under smoky air. Volunteers plant trees, clean the water and stand up to bulldozers, sand miners and poachers, and nature slowly recovers."></svg>
+      </div>
       <div class="grow-actions">
         <button type="button" data-grow="tree">Plant a tree</button>
         <button type="button" data-grow="clean">Clean the river</button>
-        <button type="button" data-grow="march">Stop the bulldozers</button>
+        <button type="button" data-grow="land">Stop the bulldozers</button>
+        <button type="button" data-grow="sand">Stop sand mining</button>
+        <button type="button" data-grow="poach" aria-pressed="false">Stop the poachers</button>
         <button type="button" data-grow="reset">Start over</button>
       </div>
-      <p class="grow-done" hidden>Want to do this for real? <a href="#notify">Be there at the beginning →</a></p>
+      <p class="grow-done" hidden>Want to do this for real? <a href="#notify" data-grow="exit">Be there at the beginning →</a></p>
+      <div class="learn" role="dialog" aria-modal="true" aria-labelledby="learn-title" hidden>
+        <div class="learn-card">
+          <div class="learn-head">
+            <h3 id="learn-title">Why it matters, and how to help for real</h3>
+            <button type="button" class="learn-close" data-grow="learn-close" aria-label="Close">Close</button>
+          </div>
+          <p class="learn-intro">Everything you stopped in the game also happens in real life. Here is why it matters, what any of us can do, and who to tell. This is general guidance written with India in mind: laws, offices and phone numbers differ from place to place, so check the official website of your own local authority. KindEarth is not a government body. Never confront anyone, and never put yourself in danger. Note the place and time, take photos from a safe distance, and report.</p>
+
+        <details class="learn-topic" id="learn-forest">
+          <summary>Illegal logging and clearing forests</summary>
+          <h4>Why it matters</h4>
+          <p>Forests hold soil in place, shade and cool the land, store carbon, and shelter most of the animals that live on land. When hillsides are cleared, soil washes into rivers, springs can dry up and wildlife loses its home.</p>
+          <h4>What you can do</h4>
+          <ul><li>Plant native trees and look after the ones that already stand.</li><li>Buy recycled paper and wood from legal, certified sources. Ask where timber comes from.</li><li>Say something when you see trees felled where they should not be.</li><li>Join or support a local tree-planting and forest protection group.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The local forest department: the nearest forest office or range officer.</li><li>The police emergency number (112 in India) if illegal felling is happening right now.</li><li>The State Pollution Control Board or environment department, and, for larger cases, the National Green Tribunal in India.</li></ul>
+        </details>
+
+        <details class="learn-topic" id="learn-sand">
+          <summary>Illegal sand mining</summary>
+          <h4>Why it matters</h4>
+          <p>Sand holds a riverbed and its banks together, filters the water and gives fish, turtles and birds a place to breed. Taking it without a permit, or too much of it, deepens the channel, collapses banks and bridges, and lowers the water table.</p>
+          <h4>What you can do</h4>
+          <ul><li>Use less new river sand: ask builders about recycled material and manufactured sand.</li><li>Report trucks loaded with sand at odd hours or from places with no permit. Do not stop them yourself.</li><li>Support local groups that watch their river.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The district administration: the district collector and the district mining office.</li><li>The state mining or geology department.</li><li>The police emergency number (112 in India) when it is happening now, and the State Pollution Control Board or National Green Tribunal for damage to a river.</li></ul>
+        </details>
+
+        <details class="learn-topic" id="learn-litter">
+          <summary>Littering and a polluted river</summary>
+          <h4>Why it matters</h4>
+          <p>Plastic does not rot. It chokes fish, birds and turtles, blocks drains, breaks into tiny pieces that end up in our food and water, and rides rivers all the way to the sea.</p>
+          <h4>What you can do</h4>
+          <ul><li>Carry a bag and a bottle, say no to single-use plastic, and take your rubbish home.</li><li>Separate dry and wet waste.</li><li>Join a river or beach clean-up, or start one with neighbours.</li><li>Report dumping and drains that are choked.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>Your municipal corporation, panchayat or local body.</li><li>The Swachhata app run by India's government, for complaints about garbage.</li><li>The State Pollution Control Board when a factory or drain is putting waste into a river.</li></ul>
+        </details>
+
+        <details class="learn-topic" id="learn-poach">
+          <summary>Poaching and the wildlife trade</summary>
+          <h4>Why it matters</h4>
+          <p>When animals are taken from the wild, the forest loses the seed carriers, grazers and hunters that keep it healthy. The illegal trade in animals and their parts pushes species towards extinction.</p>
+          <h4>What you can do</h4>
+          <ul><li>Never buy wild animals, ivory, skins, feathers or anything made from wildlife.</li><li>Do not share or like posts that sell animals.</li><li>Keep a respectful distance from wildlife and never feed it.</li><li>Support rangers and conservation groups you trust.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>The forest department and the wildlife warden of your area.</li><li>The police emergency number (112 in India) if you see it happening.</li><li>India's Wildlife Crime Control Bureau takes tip-offs: use the contact details on its official website.</li></ul>
+        </details>
+        </div>
+      </div>
     </div>
 
     <svg class="landscape" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
@@ -220,6 +280,8 @@
 <script src="assets/notify.js" defer></script>
 <script src="assets/grow-art.js" defer></script>
 <script src="assets/grow-art2.js" defer></script>
+<script src="assets/grow-art3.js" defer></script>
+<script src="assets/grow-voice.js" defer></script>
 <script src="assets/grow.js" defer></script>
 <script src="assets/scenery.js" defer></script>
 <script src="assets/touch.js" defer></script>

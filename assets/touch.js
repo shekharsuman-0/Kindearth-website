@@ -3,7 +3,7 @@
 (function () {
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PETALS = ['#F0A3B4', '#F2C14E', '#E8907A', '#9DB27F', '#c9a3e0'];
-  var TARGETS = '.btn, .care-card, .heart-button, .grow-actions button, .grow-switch, .theme-switch, .nav-links a, .link-quiet, .menu-button, .phone-menu a, .footer-links a';
+  var TARGETS = '.btn, .care-card, .heart-button, .grow-actions button, .grow-enter, .stage-bar button, .learn-close, .theme-switch, .nav-links a, .link-quiet, .menu-button, .phone-menu a, .footer-links a';
 
   function burst(host, x, y) {
     var ring = document.createElement('span');
