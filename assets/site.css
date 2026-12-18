@@ -799,3 +799,5 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 .game .beam{ opacity:0; }
 .game.night .beam{ opacity:.5; }
 .game .truck .smoke{ animation:none; }
+.game .hl{ fill:#e8e0c0; }
+.game.night .hl{ fill:#fff3b0; filter:drop-shadow(0 0 5px #ffe9a0); }

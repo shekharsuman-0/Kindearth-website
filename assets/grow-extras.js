@@ -64,6 +64,11 @@
   }
   function close() { toast.hidden = true; showing = false; clearTimeout(hideTimer); setTimeout(pump, 500); }
   toast.querySelector('.fact-close').addEventListener('click', close);
+  // other scripts can add their own cards
+  window.keFacts = {
+    push: function (title, text) { queue.push({ title: I.t('Did you know?') + ' · ' + title, text: text, ms: 16000 }); pump(); },
+    busy: function () { return showing || queue.length > 0; }
+  };
   function factFor(name) {
     var f = FACTS[name];
     if (!f) return null;
