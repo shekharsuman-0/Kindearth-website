@@ -819,9 +819,16 @@
     { id: 'autumn', name: 'Autumn', tint: '#d98b3a', op: 0.12, say: 'Autumn: leaves fall and feed the soil.' },
     { id: 'winter', name: 'Winter', tint: '#cfe0f0', op: 0.16, say: 'Winter: growth slows and mist rolls in over the river.' }
   ];
-  var SEASON_LEN = 180, seasonIdx = -1, fire = null, fireCheck = 0, secs = 0, bloomT = 0, growT = 0, leftFor = {}, lite = false;
+  var SEASON_LEN = 600, seasonT = 0, seasonPin = false, warned = 0, seasonIdx = -1, fire = null, fireCheck = 0, secs = 0, bloomT = 0, growT = 0, leftFor = {}, lite = false;
   var seasonChip = panel.querySelector('.season-chip'), fireBtn = panel.querySelector('[data-grow="fire"]');
   var T = function (t) { return window.keI18n ? window.keI18n.t(t) : t; };
+  // the chip names the season and, while the seasons change by themselves, shows the time left
+  function showChip() {
+    if (seasonIdx < 0) return;
+    var left = Math.max(0, Math.ceil(SEASON_LEN - seasonT)), m = Math.floor(left / 60), sec = left % 60;
+    seasonChip.textContent = T(SEASONS[seasonIdx].name) + (seasonPin ? ' · ' + T('held') : ' · ' + m + ':' + (sec < 10 ? '0' : '') + sec);
+    seasonChip.title = seasonPin ? T('This season is held until you choose Change automatically.') : T('Time left in this season. The next one is') + ' ' + T(SEASONS[(seasonIdx + 1) % SEASONS.length].name);
+  }
   var seasonId = function () { return seasonIdx < 0 ? 'spring' : SEASONS[seasonIdx].id; };
   var handlers = {}, wxT;
   // the colour of the light drifts from one season into the next during the last quarter of each season
@@ -832,7 +839,7 @@
   }
   function blendTint() {
     if (seasonIdx < 0 || !built) return;
-    var s = SEASONS[seasonIdx], n = SEASONS[(seasonIdx + 1) % SEASONS.length], f = (clock % SEASON_LEN) / SEASON_LEN, t = f > 0.75 ? (f - 0.75) / 0.25 : 0, el = $('tint');
+    var s = SEASONS[seasonIdx], n = SEASONS[(seasonIdx + 1) % SEASONS.length], f = seasonPin ? 0 : seasonT / SEASON_LEN, t = f > 0.75 ? (f - 0.75) / 0.25 : 0, el = $('tint');
     el.style.transition = 'fill 4s linear, opacity 4s linear';
     el.style.fill = mix(s.tint, n.tint, t); el.style.opacity = (s.op + (n.op - s.op) * t).toFixed(3);
   }
@@ -862,7 +869,8 @@
     wx.style.transition = 'opacity 2s ease'; wx.style.opacity = '0';
     clearTimeout(wxT);
     wxT = setTimeout(function () { wx.innerHTML = out; wx.style.opacity = '1'; }, quiet ? 0 : 2000);
-    seasonChip.textContent = T(s.name);
+    seasonT = 0; warned = 0;
+    showChip();
     seasonChip.setAttribute('data-season', s.id);
     if (quiet) return;
     status.textContent = s.say;
@@ -946,8 +954,15 @@
     if (isNight() !== want) { var sw = document.querySelector('.theme-switch'); if (sw) sw.click(); }
   }
   function stepSeason(dt) {
-    var si = Math.floor(clock / SEASON_LEN) % SEASONS.length;
-    if (si !== seasonIdx) setSeason(si);
+    if (seasonIdx < 0) setSeason(0);
+    else if (!seasonPin) {
+      seasonT += dt;
+      var left = SEASON_LEN - seasonT, nx = SEASONS[(seasonIdx + 1) % SEASONS.length];
+      // a gentle heads-up as the season nears its end
+      if (warned < 1 && left <= 180) { warned = 1; status.textContent = SEASONS[seasonIdx].name + ' ends in about 3 minutes. ' + nx.name + ' comes next.'; }
+      else if (warned < 2 && left <= 60) { warned = 2; status.textContent = SEASONS[seasonIdx].name + ' ends in about a minute. ' + nx.name + ' is coming.'; }
+      if (seasonT >= SEASON_LEN) setSeason((seasonIdx + 1) % SEASONS.length);
+    }
     bloomT += dt; growT += dt;
     if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.9, 0.995)); }
     if (growT > 6) { growT = 0; if (seasonId() === 'monsoon' && landH / FOREST_FULL >= 0.35) ripen(2); }
@@ -955,7 +970,7 @@
     if (fireCheck > 8) { fireCheck = 0; maybeFire(); }
     stepFire(dt);
     secs += dt;
-    if (secs >= 1) { secs = 0; blendTint(); autoClock(); emit('tick', fullState()); }
+    if (secs >= 1) { secs = 0; blendTint(); showChip(); autoClock(); emit('tick', fullState()); }
   }
   function fullState() {
     var land = Math.min(1, landH / FOREST_FULL), water = Math.min(1, waterH / RIVER_FULL), names = built ? alive() : [];
@@ -1206,7 +1221,7 @@
 
   function reset() {
     build();
-    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; seasonIdx = -1; fire = null; fireBtn.hidden = true; leftFor = {}; svg.classList.remove('muddy'); autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
+    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; seasonIdx = -1; seasonT = 0; seasonPin = false; seasonSel.value = 'auto'; fire = null; fireBtn.hidden = true; leftFor = {}; svg.classList.remove('muddy'); autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
     paint();
     status.textContent = 'Smoke in the air, machines on the land and in the river, litter in the water. Volunteers are here: plant, clean, and stand up to whoever is harming it.';
     volunteer(W * 0.44, H * 0.95, 'spade');
@@ -1275,6 +1290,12 @@
   guideBtn.addEventListener('click', startGuide);
   panel.querySelector('[data-grow="tidy"]').addEventListener('click', function () { if (ready('tidy')) tidy(null); });
   panel.querySelector('[data-grow="reset"]').addEventListener('click', reset);
+  var seasonSel = panel.querySelector('[data-grow="season"]');
+  seasonSel.addEventListener('change', function () {
+    if (seasonSel.value === 'auto') { seasonPin = false; seasonT = 0; warned = 0; status.textContent = 'The seasons will change by themselves again, about every ten minutes.'; showChip(); return; }
+    seasonPin = true;
+    setSeason(SEASONS.map(function (x) { return x.id; }).indexOf(seasonSel.value));
+  });
   var themeBtn = panel.querySelector('[data-grow="theme"]');
   var modeLabel = { auto: 'Light: follows my clock', day: 'Light: always day', night: 'Light: always night' };
   function paintMode() { themeBtn.textContent = T(modeLabel[clockMode]); themeBtn.setAttribute('data-en', modeLabel[clockMode]); }
@@ -1377,7 +1398,7 @@
     on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },
     state: fullState, panel: panel, svg: svg, isOpen: function () { return isOpen; },
     say: function (t) { status.textContent = t; },
-    refresh: function () { if (seasonIdx >= 0) seasonChip.textContent = T(SEASONS[seasonIdx].name); }
+    refresh: function () { showChip(); }
   };
 
   box.hidden = false;
