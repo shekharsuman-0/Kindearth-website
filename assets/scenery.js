@@ -82,7 +82,18 @@
     var cow = '<svg class="pet cow wander" style="width:96px;bottom:4px" viewBox="0 0 100 62" aria-hidden="true"><path class="tail" d="M10 22 q-7 6 -5 22" fill="none" stroke="#6b5646" stroke-width="2.4" stroke-linecap="round"/><g class="leg l1"><rect x="20" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l2"><rect x="30" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l2"><rect x="58" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l1"><rect x="68" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><rect x="12" y="18" width="66" height="26" rx="13" fill="#f4ede0"/><ellipse cx="32" cy="27" rx="9" ry="6" fill="#8a5a3a"/><ellipse cx="58" cy="35" rx="8" ry="5" fill="#8a5a3a"/><path d="M72 18 l12 -2 l7 18 q-3 8 -11 7 q-8 -2 -8 -23z" fill="#f4ede0"/><ellipse cx="86" cy="38" rx="8" ry="6" fill="#e8b8a0"/><path d="M76 15 q-3 -8 -8 -8 M84 14 q3 -8 8 -8" fill="none" stroke="#d6cdb8" stroke-width="2.6" stroke-linecap="round"/><circle cx="82" cy="27" r="1.6" fill="#3a2a20"/></svg>';
     var cat = '<svg class="pet cat" style="width:30px;left:76%;bottom:50px" viewBox="0 0 34 40" aria-hidden="true"><path class="swish" d="M24 34 q10 -2 8 -14" fill="none" stroke="#d98b3a" stroke-width="4" stroke-linecap="round"/><ellipse cx="15" cy="29" rx="9" ry="10" fill="#d98b3a"/><circle cx="15" cy="13" r="8" fill="#d98b3a"/><path d="M8 8 l1 -8 l6 5z M22 8 l-1 -8 l-6 5z" fill="#d98b3a"/><ellipse class="blink" cx="11.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/><ellipse class="blink" cx="18.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/></svg><i class="wall"></i>';
     var bowl = '<svg class="bowl" viewBox="0 0 40 24" style="width:38px;left:9%;bottom:6px" aria-hidden="true"><ellipse cx="20" cy="9" rx="16" ry="4" fill="#b9c6c9"/><path d="M4 9 q2 12 16 12 q14 0 16 -12z" fill="#8aa0a6"/><ellipse class="bowl-water" cx="20" cy="9" rx="13" ry="2.8" fill="#6fb7c4"/></svg>';
-    return city + dog + cow + cat + bowl;
+    // someone drops litter, and a volunteer comes along, picks it up and carries it off
+    function person(shirt, hair, cls, extra, flip) {
+      return '<svg class="person ' + cls + '" viewBox="0 0 26 46" aria-hidden="true"><g class="body"' + (flip ? ' transform="translate(26 0) scale(-1 1)"' : '') + '>' +
+        '<g class="leg l1"><rect x="8" y="28" width="4" height="15" rx="2"/></g><g class="leg l2"><rect x="14" y="28" width="4" height="15" rx="2"/></g>' +
+        '<rect x="6" y="13" width="14" height="19" rx="6" fill="' + shirt + '"/><circle cx="13" cy="8" r="6" fill="#e8b98f"/><path d="M7 7 q1 -7 7 -7 q5 0 5 6 q-4 -3 -12 1z" fill="' + hair + '"/>' + extra + '</g></svg>';
+    }
+    function cycle(lx, delay, item) {
+      return '<div class="cycle" style="--lx:' + lx + ';animation-delay:' + delay + '"><span class="walker thrower" style="animation-delay:' + delay + '">' + person('#e0457b', '#3a2a20', 'a', '<rect x="17" y="17" width="3" height="3" rx="1" fill="#e8b98f"/>', false) + '</span>' +
+        '<i class="litter ' + item + '" style="animation-delay:' + delay + '"></i>' +
+        '<span class="walker helper" style="animation-delay:' + delay + '">' + person('#5f8a4a', '#7a5230', 'b', '<path d="M3 14 q-3 8 0 12 l6 0 l0 -12z" fill="#b9a27a"/><path d="M12 -1 h10 v3 h-10z" fill="#5f8a4a"/><path d="M13 22 q4 3 8 0" stroke="#fff" stroke-width="1.5" fill="none"/>', true) + '</span></div>';
+    }
+    return city + dog + cow + cat + bowl + cycle('46%', '0s', 'bottle') + cycle('24%', '-9s', 'paper');
   }
 
   // cards get their own weather
