@@ -704,16 +704,21 @@ html.game-lite .game *{ animation:none !important; }
 
 /* Thank-you scene after signing up: the animals and fish say thanks */
 .notify-done .tick{ display:none; }
-.thanks{ position:relative; margin:-.4rem -.4rem 1rem; padding-top:30px; }
+.thanks{ position:relative; margin:-.4rem -.4rem 1rem; }
 .thanks svg{ display:block; width:100%; height:auto; border-radius:1.1rem; background:linear-gradient(#fbf4e6,#f2e6d0 70%); overflow:hidden; }
-.tb{ position:absolute; background:#fff; color:#4a3728; font:600 .78rem/1 inherit; padding:.42rem .65rem; border-radius:.9rem; box-shadow:0 3px 10px rgba(74,55,40,.18); white-space:nowrap; opacity:0; transform:scale(.4); transform-origin:50% 100%; z-index:2; }
-.tb::after{ content:""; position:absolute; left:50%; bottom:-5px; width:9px; height:9px; background:#fff; transform:translateX(-50%) rotate(45deg); }
-.notify-done:not([hidden]) .tb{ animation:th-pop .6s cubic-bezier(.3,1.5,.5,1) forwards, th-float 3.4s ease-in-out 1s infinite; }
-.tb-deer{ left:1%; top:34px; animation-delay:.5s,1.2s !important; }
-.tb-bird{ right:0; top:0; animation-delay:1.1s,1.8s !important; }
-.tb-f1{ left:27%; top:50px; animation-delay:1.7s,2.3s !important; }
-.tb-f2{ left:50%; top:30px; animation-delay:2.3s,2.9s !important; }
-.tb-rabbit{ right:19%; top:112px; animation-delay:2.9s,3.4s !important; }
+.sb{ opacity:0; transform:scale(.4); transform-box:fill-box; transform-origin:50% 100%; }
+.notify-done:not([hidden]) .sb{ animation:th-pop .6s cubic-bezier(.3,1.5,.5,1) forwards; }
+.sb.b1{ animation-delay:.5s !important; } .sb.b2{ animation-delay:1s !important; } .sb.b3{ animation-delay:1.5s !important; } .sb.b4{ animation-delay:2s !important; } .sb.b5{ animation-delay:2.5s !important; } .sb.b6{ animation-delay:3s !important; }
+.th-fb{ opacity:0; }
+.notify-done:not([hidden]) .th-fb{ animation:th-fb 3.4s ease-in-out infinite; }
+.notify-done:not([hidden]) .th-fb.f2{ animation-delay:1.1s; }
+@keyframes th-fb{ 0%,64%,100%{ opacity:0; transform:translate(0,0); } 70%{ opacity:1; transform:translate(8px,-34px); } 82%{ opacity:1; transform:translate(16px,-40px); } 92%{ opacity:1; transform:translate(24px,-12px); } 96%{ opacity:0; transform:translate(26px,-6px); } }
+.th-cnod,.th-dog,.th-cat{ transform-box:fill-box; }
+.notify-done:not([hidden]) .th-cnod{ transform-origin:0 50%; animation:th-nod 2.6s ease-in-out infinite; }
+.notify-done:not([hidden]) .th-tail,.notify-done:not([hidden]) .th-ctail{ transform-box:fill-box; transform-origin:100% 100%; animation:th-wag .5s ease-in-out infinite alternate; }
+.notify-done:not([hidden]) .th-ctail{ animation-duration:1.6s; }
+.notify-done:not([hidden]) .th-person{ transform-box:fill-box; transform-origin:50% 100%; animation:th-hop 2.4s ease-in-out infinite; }
+@keyframes th-wag{ to{ transform:rotate(-22deg); } }
 @keyframes th-pop{ to{ opacity:1; transform:scale(1); } }
 @keyframes th-float{ 50%{ translate:0 -4px; } }
 .th-fish, .th-bird, .th-rabbit, .th-wave{ transform-box:fill-box; transform-origin:center; }
@@ -732,9 +737,9 @@ html.game-lite .game *{ animation:none !important; }
 .notify-done:not([hidden]) .th-heart{ animation:th-rise 4s ease-out infinite; }
 .th-heart.h2{ animation-delay:.7s !important; } .th-heart.h3{ animation-delay:1.4s !important; } .th-heart.h4{ animation-delay:2.1s !important; } .th-heart.h5{ animation-delay:2.8s !important; }
 @keyframes th-rise{ 0%{ opacity:0; transform:translateY(0) scale(.6); } 15%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-110px) scale(1.1); } }
-@media (max-width:420px){ .tb{ font-size:.7rem; padding:.36rem .5rem; } }
 @media (prefers-reduced-motion:reduce){
-  .notify-done:not([hidden]) .tb{ animation:none; opacity:1; transform:none; }
+  .notify-done:not([hidden]) .sb{ animation:none; opacity:1; transform:none; }
+  .notify-done:not([hidden]) .th-fb,.notify-done:not([hidden]) .th-cnod,.notify-done:not([hidden]) .th-tail,.notify-done:not([hidden]) .th-ctail,.notify-done:not([hidden]) .th-person{ animation:none; }
   .notify-done:not([hidden]) .th-fish,.notify-done:not([hidden]) .th-nod,.notify-done:not([hidden]) .th-bird,.notify-done:not([hidden]) .th-rabbit,.notify-done:not([hidden]) .th-wave,.notify-done:not([hidden]) .th-heart{ animation:none; }
   .th-heart{ display:none; }
 }
