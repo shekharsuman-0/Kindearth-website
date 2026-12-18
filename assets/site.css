@@ -747,7 +747,8 @@ html.game-lite .game *{ animation:none !important; }
 /* Grow Mode: the town beside the river, and the camera that pans to it */
 .game .fg,.game .tw{ transition:transform 1.9s cubic-bezier(.65,0,.3,1), opacity 1.2s ease; }
 .game.no-pan .fg,.game.no-pan .tw{ transition:none; }
-.game:not(.view-town) .tw{ opacity:.4; pointer-events:none; }
+.game:not(.view-town) .tw{ opacity:0; pointer-events:none; transition:transform 1.9s cubic-bezier(.65,0,.3,1), opacity .2s 1.8s; }
+.game.view-town .tw{ opacity:1; transition:transform 1.9s cubic-bezier(.65,0,.3,1); }
 .game.view-town .fg{ pointer-events:none; }
 .grow-panel:not(.view-town) .action-group[data-view="town"],.grow-panel.view-town .action-group[data-view="forest"]{ display:none; }
 .grow-meters [data-meter="town"] i{ background:#c9728a; }
@@ -789,3 +790,4 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 .game .thirsty .thirst-drop{ opacity:1; animation:bob 1.2s ease-in-out infinite alternate; }
 .game .collared .collar{ opacity:1; }
 .game .treated .plume,.game .treated .drip{ fill:#8fcbcd; }
+.game.no-pan .fg,.game.no-pan .tw{ transition:none !important; }

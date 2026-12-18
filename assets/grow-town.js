@@ -465,7 +465,12 @@
   }
   var ACTIONS = {
     street: function (b) { if (rest(b, 'street')) tidyStreet(null); },
-    river: function () { core.cleanRiver(); },
+    river: function () {
+      var x = core.cleanRiver();
+      if (x == null) return;
+      // a volunteer with a net at the railing, reaching for the litter, and the boat comes out too
+      crewMember(Math.max(24, Math.min(W - 24, x)), H * 0.9, 'net');
+    },
     care: function (b) { if (rest(b, 'care')) careForStrays(false); },
     litter: function () { stand('litter', 'Stop littering', SPOTS.litter, 'litterStop'); },
     dump: function () { stand('dump', 'Stop dumping', SPOTS.dump, 'dumpStop'); },

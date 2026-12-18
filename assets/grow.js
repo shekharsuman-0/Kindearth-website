@@ -300,7 +300,7 @@
   function summonBoat() {
     if (boat || !built) return false;
     var fromLeft = Math.random() < 0.5;
-    var el = add('machines2', '<g class="bob">' + ART.boat + at(-24, -8, 0.8, person('net')) + at(20, -8, 0.8, person('bag')) + '<g class="pile"></g></g>', 'boat');
+    var el = add('river-boat', '<g class="bob">' + ART.boat + at(-24, -8, 0.8, person('net')) + at(20, -8, 0.8, person('bag')) + '<g class="pile"></g></g>', 'boat');
     boat = { el: el, x: fromLeft ? -90 : W + 90, y: H * 0.808, dir: fromLeft ? 1 : -1, state: 'sail', t: 0, life: 55, item: null, pile: el.querySelector('.pile') };
     placeBoat();
     return true;
@@ -552,7 +552,7 @@
       '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g></g><g id="town-back" class="tw"></g>' +
       '<path id="river" d="' + river + '"/>' +
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
-      '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g><g id="town-mid" class="tw"></g>' +
+      '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g><g id="town-mid" class="tw"></g><g id="river-boat"></g>' +
       '<g id="fgf" class="fg"><path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
       '<g id="bank-green"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g></g><g id="town-front" class="tw"></g><g id="air"></g>' +
       '<rect id="haze" width="' + W + '" height="' + H + '" fill="#8a7a62"/>' +
@@ -1218,6 +1218,7 @@
     var news = arrivals(WATER, waterH);
     status.textContent = news || V.say(came ? 'boat' : 'clean', state());
     paint();
+    return x;
   }
 
   function reset() {
@@ -1403,7 +1404,7 @@
     // what the town does to the river: its water gets dirtier, and rubbish arrives
     hurtRiver: function (d) { waterH = Math.max(0, waterH - d); },
     riverLitter: function () { if (litter.length < 40) addLitter(rand(W * 0.1, W * 0.9), Math.floor(rand(0, 12))); },
-    cleanRiver: function () { if (ready('clean')) clean(null); }, repaint: function () { paint(); }
+    cleanRiver: function () { return ready('clean') ? clean(null) : null; }, repaint: function () { paint(); }
   };
   window.keGrow = {
     on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },
