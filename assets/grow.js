@@ -819,11 +819,23 @@
     { id: 'autumn', name: 'Autumn', tint: '#d98b3a', op: 0.12, say: 'Autumn: leaves fall and feed the soil.' },
     { id: 'winter', name: 'Winter', tint: '#cfe0f0', op: 0.16, say: 'Winter: growth slows and mist rolls in over the river.' }
   ];
-  var SEASON_LEN = 75, seasonIdx = -1, fire = null, fireCheck = 0, secs = 0, bloomT = 0, growT = 0, leftFor = {}, lite = false;
+  var SEASON_LEN = 180, seasonIdx = -1, fire = null, fireCheck = 0, secs = 0, bloomT = 0, growT = 0, leftFor = {}, lite = false;
   var seasonChip = panel.querySelector('.season-chip'), fireBtn = panel.querySelector('[data-grow="fire"]');
   var T = function (t) { return window.keI18n ? window.keI18n.t(t) : t; };
   var seasonId = function () { return seasonIdx < 0 ? 'spring' : SEASONS[seasonIdx].id; };
-  var handlers = {};
+  var handlers = {}, wxT;
+  // the colour of the light drifts from one season into the next during the last quarter of each season
+  function mix(a, b, t) {
+    var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), o = 0, sh;
+    for (sh = 16; sh >= 0; sh -= 8) o = o * 256 + Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t);
+    return '#' + (o + 0x1000000).toString(16).slice(1);
+  }
+  function blendTint() {
+    if (seasonIdx < 0 || !built) return;
+    var s = SEASONS[seasonIdx], n = SEASONS[(seasonIdx + 1) % SEASONS.length], f = (clock % SEASON_LEN) / SEASON_LEN, t = f > 0.75 ? (f - 0.75) / 0.25 : 0, el = $('tint');
+    el.style.transition = 'fill 4s linear, opacity 4s linear';
+    el.style.fill = mix(s.tint, n.tint, t); el.style.opacity = (s.op + (n.op - s.op) * t).toFixed(3);
+  }
   function emit(name, data) { (handlers[name] || []).forEach(function (f) { try { f(data); } catch (e) { /* a listener must never break the game */ } }); }
   try { lite = localStorage.getItem('ke-lite') === '1' || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2); } catch (e) { /* storage may be off */ }
   function setLite(on) {
@@ -836,7 +848,7 @@
   function setSeason(i, quiet) {
     seasonIdx = i;
     var s = SEASONS[i], n = lite ? 0.5 : 1, out = '', q;
-    $('tint').style.fill = s.tint; $('tint').style.opacity = s.op;
+    blendTint();
     if (s.id === 'monsoon') {
       for (q = 0; q < 70 * n; q++) { var rx = rand(0, W).toFixed(0); out += '<line class="rain" x1="' + rx + '" y1="-20" x2="' + (rx - 4) + '" y2="-6" style="animation-delay:-' + rand(0, 1).toFixed(2) + 's"/>'; }
     } else if (s.id === 'autumn' || s.id === 'spring') {
@@ -846,7 +858,10 @@
     } else if (s.id === 'winter') {
       [[0.2, 0.62], [0.55, 0.7], [0.82, 0.6]].forEach(function (p, j) { out += '<ellipse class="drifting" style="animation-delay:-' + j * 4 + 's" cx="' + W * p[0] + '" cy="' + H * p[1] + '" rx="' + W * 0.2 + '" ry="22" fill="#fff" opacity=".2"/>'; });
     }
-    $('weather').innerHTML = out;
+    var wx = $('weather');
+    wx.style.transition = 'opacity 2s ease'; wx.style.opacity = '0';
+    clearTimeout(wxT);
+    wxT = setTimeout(function () { wx.innerHTML = out; wx.style.opacity = '1'; }, quiet ? 0 : 2000);
     seasonChip.textContent = T(s.name);
     seasonChip.setAttribute('data-season', s.id);
     if (quiet) return;
@@ -923,6 +938,13 @@
   }
   fireBtn.addEventListener('click', function () { putOut(false); });
 
+  var clockMode = 'auto', lastHourNight = null;
+  function clockNight() { var h = new Date().getHours(); return h >= 19 || h < 6; }
+  function autoClock() {
+    if (clockMode !== 'auto') return;
+    var want = clockNight();
+    if (isNight() !== want) { var sw = document.querySelector('.theme-switch'); if (sw) sw.click(); }
+  }
   function stepSeason(dt) {
     var si = Math.floor(clock / SEASON_LEN) % SEASONS.length;
     if (si !== seasonIdx) setSeason(si);
@@ -933,7 +955,7 @@
     if (fireCheck > 8) { fireCheck = 0; maybeFire(); }
     stepFire(dt);
     secs += dt;
-    if (secs >= 1) { secs = 0; emit('tick', fullState()); }
+    if (secs >= 1) { secs = 0; blendTint(); autoClock(); emit('tick', fullState()); }
   }
   function fullState() {
     var land = Math.min(1, landH / FOREST_FULL), water = Math.min(1, waterH / RIVER_FULL), names = built ? alive() : [];
@@ -1164,14 +1186,16 @@
     var seen = litter.filter(function (l) { return l.x > 0 && l.x < W; });
     item = item || (seen.length ? pick(seen) : litter[0]);
     var x = item ? item.x : rand(30, W - 30), y = item ? item.y : H * rand(0.76, 0.85);
-    if (item) {
-      litter.splice(litter.indexOf(item), 1);
+    if (item) litter.splice(litter.indexOf(item), 1);
+    var lift = function () {
+      if (!item || !built) return;
       item.el.classList.add('lifted-fade');
       setTimeout(function () { item.el.remove(); }, 700);
-    }
+      flash('fx', '<ellipse class="ripple" cx="' + x + '" cy="' + y + '" rx="28" ry="7"/>', '', 1300);
+    };
+    if (byBoat) lift(); else setTimeout(lift, 1400);
     var due = Math.ceil(LITTER * (1 - Math.min(1, waterH / RIVER_FULL)));
     while (litter.length < due) addLitter(-30 - rand(0, 90), Math.floor(rand(0, 4)) + litter.length * 4);
-    flash('fx', '<ellipse class="ripple" cx="' + x + '" cy="' + y + '" rx="28" ry="7"/>', '', 1300);
     if (!byBoat) volunteer(x - 30, H * 0.885, 'net');
     var came = !byBoat && summonBoat();
     if (!autoStood.water) { autoStood.water = true; setTimeout(function () { standGroup('water'); }, 1500); }
@@ -1240,7 +1264,18 @@
   guideBtn.addEventListener('click', startGuide);
   panel.querySelector('[data-grow="tidy"]').addEventListener('click', function () { tidy(null); });
   panel.querySelector('[data-grow="reset"]').addEventListener('click', reset);
-  panel.querySelector('[data-grow="theme"]').addEventListener('click', function () { var t = document.querySelector('.theme-switch'); if (t) t.click(); });
+  var themeBtn = panel.querySelector('[data-grow="theme"]');
+  var modeLabel = { auto: 'Light: follows my clock', day: 'Light: always day', night: 'Light: always night' };
+  function paintMode() { themeBtn.textContent = T(modeLabel[clockMode]); themeBtn.setAttribute('data-en', modeLabel[clockMode]); }
+  themeBtn.addEventListener('click', function () {
+    clockMode = clockMode === 'auto' ? 'day' : clockMode === 'day' ? 'night' : 'auto';
+    var sw = document.querySelector('.theme-switch');
+    var want = clockMode === 'night' || (clockMode === 'auto' && clockNight());
+    if (sw && isNight() !== want) sw.click();
+    paintMode();
+  });
+  paintMode();
+  window.addEventListener('ke-open', autoClock);
 
   /* ---------- the stage: Grow Mode is a screen of its own ---------- */
   var isOpen = false, opener = null;
@@ -1251,7 +1286,7 @@
     var r = enter.getBoundingClientRect();
     panel.style.setProperty('--ox', (r.left + r.width / 2) + 'px');
     panel.style.setProperty('--oy', (r.top + r.height / 2) + 'px');
-    panel.hidden = false;
+    panel.hidden = false; window.dispatchEvent(new Event("ke-open"));
     document.documentElement.classList.add('game-open');
     panel.getBoundingClientRect();
     if (!built) reset(); else if (Math.abs(scene.clientWidth / Math.max(200, scene.clientHeight) - builtAspect) / builtAspect > 0.35) rebuildKeep();
