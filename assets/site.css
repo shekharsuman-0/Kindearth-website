@@ -846,3 +846,6 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 .zoom-cap span{ font-weight:600; color:var(--terra, #B5623F); }
 .panel.is-zoomed .game, .is-zoomed .game{ cursor:grab; }
 :root[data-theme="night"] .zoom-ctl button, :root[data-theme="night"] .zoom-cap{ background:rgba(36,32,28,.9); color:#F5EFE6; border-color:rgba(245,239,230,.3); }
+/* a yard comes down only when the place has healed: its gear and decor fade away together */
+.game .yardgear, .game .yarddecor{ transition:opacity 3s ease; }
+.game .yardgear.gone, .game .yarddecor.gone{ opacity:0; pointer-events:none; }

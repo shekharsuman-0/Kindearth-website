@@ -147,6 +147,9 @@
   var active = function (id) { return !!(block[id] && !block[id].done); };
   // gone for good when the place has recovered, or away for as long as the protest keeps them out
   var away = function (id) { return health(THREATS[id].gauge) >= THREATS[id].leave || !!(block[id] && !block[id].done && block[id].sent); };
+  var recovered = function (id) { return health(THREATS[id].gauge) >= THREATS[id].leave; };
+  var walked = function (id) { return !!(block[id] && !block[id].done && block[id].sent); };
+  var vigilAt = { land: 0, water: 0 };
   var pressure = function (gauge) { return idsOf(gauge).some(function (id) { return health(gauge) < THREATS[id].leave && !active(id); }); };
   var halt = function (id, on) { [$(id), $('crew-' + id)].forEach(function (n) { if (n) n.classList.toggle('halted', on); }); };
   var PROTEST = 60, autoStood = { land: false, water: false, guide: false }, lastWalk = 0;
@@ -196,6 +199,7 @@
   // when the protest ends, the crews come back to anywhere that is still not healthy
   function endProtest(id) {
     var b = block[id];
+    vigilAt[THREATS[id].gauge] = clock;
     block[id] = null;
     halt(id, false);
     b.g.firstChild.setAttribute('class', 'leave');
@@ -270,6 +274,10 @@
   var shown = { land: -1, water: -1 };
   function stepProtests() {
     Object.keys(block).forEach(function (id) { var b = block[id]; if (b && !b.done && clock > b.until) endProtest(id); });
+    // the volunteers keep watch: when the workers come back and the place is still harmed, they stand at the gate again
+    ['land', 'water'].forEach(function (g) {
+      if (autoStood[g] && vigilAt[g] && !blockedBy(g) && pressure(g) && clock - vigilAt[g] > 14) { vigilAt[g] = 0; if (standGroup(g)) status.textContent = T(V.say('vigil', state())); }
+    });
     [['land', 'Stop the bulldozers'], ['water', 'Stop sand mining']].forEach(function (g) {
       var left = 0;
       idsOf(g[0]).forEach(function (id) { if (active(id)) left = Math.max(left, Math.ceil(block[id].until - clock)); });
@@ -1161,7 +1169,7 @@
     $('smog').style.opacity = Math.max(0, 1 - air * 1.35) * 0.75;
     $('clouds').style.opacity = Math.max(0, air * 1.6 - 0.5) * (night ? 0.2 : 1);
     $('wind').style.opacity = Math.max(0, air * 2 - 1) * 0.75;
-    Object.keys(THREATS).forEach(function (id) { var g = away(id); $(id).classList.toggle('gone', g); $('crew-' + id).classList.toggle('gone', g); if (health(THREATS[id].gauge) >= THREATS[id].leave && !leftFor[id]) { leftFor[id] = true; emit('machine', id); } });
+    Object.keys(THREATS).forEach(function (id) { var g = away(id); $(id).classList.toggle('gone', recovered(id)); $('crew-' + id).classList.toggle('gone', g); if (health(THREATS[id].gauge) >= THREATS[id].leave && !leftFor[id]) { leftFor[id] = true; emit('machine', id); } });
     blockades();
 
     var fill = function (m, text, part) { m.querySelector('b').textContent = text; m.querySelector('i').style.width = part * 100 + '%'; };
@@ -1259,7 +1267,7 @@
 
   function reset() {
     build();
-    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; seasonIdx = -1; seasonT = 0; seasonPin = false; seasonSel.value = 'auto'; fire = null; fireBtn.hidden = true; leftFor = {}; svg.classList.remove('muddy'); autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
+    planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; vigilAt = { land: 0, water: 0 }; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; seasonIdx = -1; seasonT = 0; seasonPin = false; seasonSel.value = 'auto'; fire = null; fireBtn.hidden = true; leftFor = {}; svg.classList.remove('muddy'); autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
     paint();
     status.textContent = 'Smoke in the air, machines on the land and in the river, litter in the water. Volunteers are here: plant, clean, and stand up to whoever is harming it.';
     volunteer(W * 0.44, H * 0.73, 'spade');
@@ -1442,7 +1450,7 @@
     // what the town does to the river: its water gets dirtier, and rubbish arrives
     hurtRiver: function (d) { waterH = Math.max(0, waterH - d); },
     riverLitter: function () { if (litter.length < 80) addLitter(rand(W * 0.1, W * 0.9), Math.floor(rand(0, 12))); },
-    away: away, blockedBy: blockedBy, standGroup: standGroup, marcher: marcher, cleanRiver: function () { return ready('clean') ? clean(null) : null; }, repaint: function () { paint(); }
+    away: away, recovered: recovered, walked: walked, blockedBy: blockedBy, standGroup: standGroup, marcher: marcher, cleanRiver: function () { return ready('clean') ? clean(null) : null; }, repaint: function () { paint(); }
   };
   window.keGrow = {
     on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },

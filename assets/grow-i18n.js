@@ -8,6 +8,10 @@
 
   var UI = {
     hi: {
+      'The workers are back, so the volunteers stand at the gate again. They will keep watch until the place has healed.': 'मज़दूर लौट आए हैं, इसलिए स्वयंसेवक फिर फाटक पर खड़े हैं। जगह के ठीक होने तक वे निगरानी रखेंगे।',
+      'Volunteers return to the gate as the workers come back. Keep planting, and keep watching.': 'मज़दूरों के लौटते ही स्वयंसेवक फिर फाटक पर आ गए हैं। पेड़ लगाते रहिए, और नज़र रखिए।',
+      'The timber yard is shut down for good. The saws, the loader and the logs are taken away.': 'लकड़ी का यार्ड हमेशा के लिए बंद हो गया। आरे, लोडर और लट्ठे हटा लिए गए।',
+      'The sand mine is shut down for good. The conveyor, the hopper and the sand heap are taken away.': 'रेत की खदान हमेशा के लिए बंद हो गई। कन्वेयर, हॉपर और रेत का ढेर हटा लिया गया।',
       'Close-up': 'नज़दीक से',
       'Placard': 'तख़्ती',
       'Zoom in': 'ज़ूम बढ़ाएँ',
@@ -128,6 +132,10 @@
       'Fresh air. Healthy forests and rivers do this for everyone, all the time.': 'ताज़ा हवा। स्वस्थ जंगल और नदियाँ यह सबके लिए, हमेशा करते हैं।'
     },
     pa: {
+      'The workers are back, so the volunteers stand at the gate again. They will keep watch until the place has healed.': 'ਮਜ਼ਦੂਰ ਮੁੜ ਆਏ ਹਨ, ਇਸ ਲਈ ਵਲੰਟੀਅਰ ਫਿਰ ਗੇਟ ਉੱਤੇ ਖੜ੍ਹੇ ਹਨ। ਜਗ੍ਹਾ ਠੀਕ ਹੋਣ ਤੱਕ ਉਹ ਨਿਗਰਾਨੀ ਰੱਖਣਗੇ।',
+      'Volunteers return to the gate as the workers come back. Keep planting, and keep watching.': 'ਮਜ਼ਦੂਰਾਂ ਦੇ ਮੁੜਦਿਆਂ ਹੀ ਵਲੰਟੀਅਰ ਫਿਰ ਗੇਟ ਉੱਤੇ ਆ ਗਏ ਹਨ। ਰੁੱਖ ਲਾਉਂਦੇ ਰਹੋ, ਅਤੇ ਨਜ਼ਰ ਰੱਖੋ।',
+      'The timber yard is shut down for good. The saws, the loader and the logs are taken away.': 'ਲੱਕੜ ਦਾ ਯਾਰਡ ਹਮੇਸ਼ਾ ਲਈ ਬੰਦ ਹੋ ਗਿਆ। ਆਰੀਆਂ, ਲੋਡਰ ਅਤੇ ਲੱਠੇ ਹਟਾ ਲਏ ਗਏ।',
+      'The sand mine is shut down for good. The conveyor, the hopper and the sand heap are taken away.': 'ਰੇਤ ਦੀ ਖਾਣ ਹਮੇਸ਼ਾ ਲਈ ਬੰਦ ਹੋ ਗਈ। ਕਨਵੇਅਰ, ਹੌਪਰ ਅਤੇ ਰੇਤ ਦਾ ਢੇਰ ਹਟਾ ਲਿਆ ਗਿਆ।',
       'Close-up': 'ਨੇੜਿਓਂ',
       'Placard': 'ਤਖ਼ਤੀ',
       'Zoom in': 'ਜ਼ੂਮ ਵਧਾਓ',

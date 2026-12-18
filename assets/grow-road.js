@@ -16,7 +16,9 @@
     sand: 'A sand truck is being filled with sand dug from the river, load by load.',
     held: 'The trucks are held outside the yards. Nothing is loaded while the volunteers stand there.',
     gate: 'Volunteers are standing at the yard gates. The trucks cannot be loaded.',
-    wait: 'A truck waits while a stray crosses. Everyone gets where they are going.'
+    wait: 'A truck waits while a stray crosses. Everyone gets where they are going.',
+    downLog: 'The timber yard is shut down for good. The saws, the loader and the logs are taken away.',
+    downSand: 'The sand mine is shut down for good. The conveyor, the hopper and the sand heap are taken away.'
   };
   var inForest = function () { return window.keTown && window.keTown.view() === 'forest'; };
   var sayF = function (t) { if (inForest()) core.say(T(t)); };
@@ -55,8 +57,8 @@
   var CAR_COLOURS = ['#c9552b', '#26686C', '#e0b84e', '#7E9266', '#d9d2c3', '#4a5f8a', '#b86a8a'];
   var BOARD = function (x) {
     return '<g class="gate t-hit"><rect x="' + (x - 32) + '" y="-52" width="64" height="62" fill="transparent"/><rect x="' + (x - 2) + '" y="-18" width="4" height="22" fill="#4a3728"/>' +
-      '<rect x="' + (x - 30) + '" y="-50" width="60" height="34" rx="3" fill="#fff" stroke="#c9552b" stroke-width="3"/><circle cx="' + (x - 17) + '" cy="-33" r="7" fill="#c9552b"/><rect x="' + (x - 21) + '" y="-35" width="8" height="4" fill="#fff"/>' +
-      '<text x="' + (x + 11) + '" y="-36" text-anchor="middle" font-size="6.6" font-weight="800" font-family="sans-serif" fill="#c9552b">ENTRY IS</text><text x="' + (x + 11) + '" y="-27" text-anchor="middle" font-size="6.6" font-weight="800" font-family="sans-serif" fill="#c9552b">PROHIBITED</text></g>';
+      '<rect x="' + (x - 34) + '" y="-52" width="68" height="38" rx="3" fill="#fff" stroke="#c9552b" stroke-width="3"/><circle cx="' + x + '" cy="-42" r="5.5" fill="#c9552b"/><rect x="' + (x - 3.6) + '" y="-43.6" width="7.2" height="3.2" fill="#fff"/>' +
+      '<text x="' + x + '" y="-30" text-anchor="middle" textLength="44" lengthAdjust="spacingAndGlyphs" font-size="6.2" font-weight="800" font-family="sans-serif" fill="#c9552b">ENTRY IS</text><text x="' + x + '" y="-21" text-anchor="middle" textLength="56" lengthAdjust="spacingAndGlyphs" font-size="6.2" font-weight="800" font-family="sans-serif" fill="#c9552b">PROHIBITED</text></g>';
   };
   var FENCE = function (a, b) {
     var s = '<path d="M' + a + ' -16 H' + b + ' M' + a + ' -9 H' + b + '" stroke="#6b4b30" stroke-width="2.2" fill="none"/>';
@@ -75,7 +77,6 @@
     var bay = function (kind) { var d = KIND[kind], m = k * 0.9; return 'M' + (xl(kind, -150, m)) + ' ' + H * d.bay + ' H' + (xl(kind, 120, m)); };
     rd.innerHTML =
       '<rect y="' + H * 0.585 + '" width="' + W + '" height="' + H * (B.bayN + 0.004 - 0.585) + '" fill="#a3875f" opacity=".0"/>' +
-      '<rect x="' + xl('log', -300, mn) + '" y="' + H * 0.598 + '" width="' + 640 * mn + '" height="' + H * (0.652 - 0.598) + '" rx="8" fill="#a3875f" opacity=".95"/>' +
       '<rect y="' + H * B.padN + '" width="' + W + '" height="' + H * (B.tarTop - B.padN) + '" fill="#b9ab97"/>' +
       '<rect y="' + H * B.tarTop + '" width="' + W + '" height="' + H * (B.tarBot - B.tarTop) + '" fill="#6b6760"/><rect y="' + (H * B.tarTop - 1) + '" width="' + W + '" height="3" fill="#8f8270"/>' +
       '<path d="M0 ' + H * 0.6825 + ' H' + W + '" stroke="#d9d2c3" stroke-width="1.8" stroke-dasharray="16 14"/>' +
@@ -83,18 +84,20 @@
       '<rect y="' + (H * B.padS - 1) + '" width="' + W + '" height="3" fill="#8f8270"/><rect y="' + (H * B.edge - 0.004 * H) + '" width="' + W + '" height="5" fill="#8a7e6c"/>' +
       '<path d="' + bay('log') + bay('sand') + '" stroke="#e8c14e" stroke-width="1.6" stroke-dasharray="7 5" fill="none"/>' +
       // the timber yard: fence at the back, a stack of logs, a sawmill shed, and the gate board
+      '<g id="yard-log" class="yarddecor">' +
+      '<rect x="' + xl('log', -300, mn) + '" y="' + H * 0.598 + '" width="' + 640 * mn + '" height="' + H * (0.652 - 0.598) + '" rx="8" fill="#a3875f" opacity=".95"/>' +
       '<g transform="translate(' + xl('log', 0, mn) + ' ' + H * 0.604 + ') scale(' + mn + ')">' + FENCE(-300, 300) + '</g>' +
       '<g transform="translate(' + xl('log', 0, mn) + ' ' + H * 0.628 + ') scale(' + mn + ')">' +
       '<g fill="#8a5b3a" stroke="#5e3f27" stroke-width="1.2">' + [0, 1, 2, 3].map(function (r) { return '<rect x="-170" y="' + (-11 * (r + 1)) + '" width="72" height="11" rx="5.5"/>'; }).join('') + '</g><g fill="#d2a874" stroke="#5e3f27" stroke-width="1"><circle cx="-168" cy="-5.5" r="4.5"/><circle cx="-168" cy="-16.5" r="4.5"/><circle cx="-168" cy="-27.5" r="4.5"/><circle cx="-168" cy="-38.5" r="4.5"/></g>' +
       '<rect x="150" y="-52" width="92" height="52" fill="#8a6b4a"/><path d="M142 -52 L196 -76 L250 -52Z" fill="#6b4b30"/><rect x="167" y="-30" width="20" height="30" fill="#4a3728"/><rect x="204" y="-40" width="22" height="16" fill="#cfe0e0"/><rect x="222" y="-92" width="10" height="26" fill="#7a6a5a"/><circle class="puff" cx="227" cy="-98" r="7"/>' +
-      BOARD(98) + '</g>';
+      BOARD(98) + '</g></g>';
   }
 
   /* ---------- the people and machines of the yards, all in the one sorted layer ---------- */
   function actor(kind, u, yf, markup, flip, cls) {
     var y = H * yf, g = core.add('traffic', '<g class="walkflip" transform="scale(' + (flip || 1) + ' 1)">' + markup + '</g>', 'yardfolk ' + (cls || ''));
     g.setAttribute('transform', 'translate(' + xw(kind, u, MN()).toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (k * dp(y)).toFixed(3) + ')');
-    g.__y = y; g.__kind = kind; return g;
+    g.__y = y; g.__kind = kind; g.__bx = xw(kind, u, MN()); g.__by = y; g.__bs = k * dp(y); g.__off = 0; g.__dir = kind === 'log' ? 1 : -1; g.classList.add('yardworker'); return g;
   }
   function buildYards() {
     var mn = MN(), ly = H * 0.617, ls = k * dp(ly) * 1.9;
@@ -103,25 +106,25 @@
       '<rect x="-34" y="-110" width="80" height="118" fill="transparent"/><circle cx="-18" cy="-9" r="10" fill="#2b2622"/><circle cx="16" cy="-9" r="10" fill="#2b2622"/><circle cx="-18" cy="-9" r="4" fill="#8a8078"/><circle cx="16" cy="-9" r="4" fill="#8a8078"/>' +
       '<rect x="-30" y="-34" width="62" height="22" rx="4" fill="#e0b84e"/><rect x="-28" y="-58" width="24" height="26" rx="3" fill="#c4881f"/><rect x="-24" y="-53" width="16" height="14" fill="#cfe0e0"/><rect x="6" y="-52" width="10" height="20" fill="#4a5560"/>' +
       '<line class="boom" x1="11" y1="-50" x2="11" y2="-100" stroke="#4a5560" stroke-width="5" stroke-linecap="round"/><g class="claw" transform="translate(11 -100)"><rect class="held" x="-14" y="-3" width="28" height="7" rx="3.5" fill="#8a5b3a" stroke="#5e3f27" stroke-width="1.2" style="opacity:0"/><circle r="4" fill="#4a5560"/></g></g>', 'yardfolk yardmach');
-    lg.__y = ly; lg.__kind = 'log';
+    lg.__y = ly; lg.__kind = 'log'; lg.classList.add('yardgear');
     yard.log = { loader: lg, boom: lg.querySelector('.boom'), claw: lg.querySelector('.claw'), held: lg.querySelector('.held'), ph: 0, dropped: false, ls: ls };
     actor('log', -215, 0.628, core.worker('axe'), 1);
     actor('log', 150, 0.632, core.worker('saw'), -1);
     // the sand mine, on the bank in front of the road: a heap, a conveyor up to a hopper that stands over the lorry, a worker, and two carriers with sandbags
     var sy = H * 0.762, ss = k * dp(sy) * 1.1;
     var heap = core.add('traffic', '<g class="gate t-hit"><rect x="-120" y="-60" width="140" height="64" fill="transparent"/><path d="M-120 0 Q-84 -50 -50 -56 Q-14 -48 18 0Z" fill="#d8b98a"/><path d="M-96 -12 q18 -10 36 -6 M-66 -30 q16 -6 30 -2" stroke="#bf9f6e" stroke-width="2" fill="none"/></g>', 'yardfolk');
-    heap.setAttribute('transform', 'translate(' + xw('sand', -190, ss).toFixed(1) + ' ' + sy.toFixed(1) + ') scale(' + ss.toFixed(3) + ')'); heap.__y = sy; heap.__kind = 'sand';
+    heap.setAttribute('transform', 'translate(' + xw('sand', -190, ss).toFixed(1) + ' ' + sy.toFixed(1) + ') scale(' + ss.toFixed(3) + ')'); heap.__y = sy; heap.__kind = 'sand'; heap.classList.add('yardgear');
     var hy = H * 0.752, hs = k * dp(hy) * 1.25;
     var hop = core.add('traffic', '<g class="gate t-hit"><rect x="-40" y="-110" width="150" height="118" fill="transparent"/>' +
       '<path class="beltbg" d="M-110 -26 L-6 -96" stroke="#4a5560" stroke-width="7" stroke-linecap="round"/><path class="beltdash" d="M-110 -26 L-6 -96" stroke="#b0b8bb" stroke-width="2" stroke-dasharray="7 7" fill="none"/>' +
       '<path d="M-34 0 V-92 M52 0 V-92" stroke="#4a5560" stroke-width="3.5"/><path d="M-24 -92 H62 L40 -70 H-2Z" fill="#7d8a90" stroke="#4a5560" stroke-width="2"/><path d="M-12 -92 H50" stroke="#4a5560" stroke-width="2"/>' +
       '<path class="stream" d="M9 -70 V-30" stroke="#d8b98a" stroke-width="5" stroke-dasharray="3 4" fill="none" style="opacity:0"/>' + BOARD(112) + '</g>', 'yardfolk');
-    hop.setAttribute('transform', 'translate(' + xw('sand', 0, hs).toFixed(1) + ' ' + hy.toFixed(1) + ') scale(' + hs.toFixed(3) + ')'); hop.__y = hy; hop.__kind = 'sand';
+    hop.setAttribute('transform', 'translate(' + xw('sand', 0, hs).toFixed(1) + ' ' + hy.toFixed(1) + ') scale(' + hs.toFixed(3) + ')'); hop.__y = hy; hop.__kind = 'sand'; hop.classList.add('yardgear');
     yard.sand = { ph: 0, bags: 0, belt: hop.querySelector('.beltdash'), stream: hop.querySelector('.stream'), carriers: [], pile: null, hs: hs };
     actor('sand', -150, 0.758, core.worker('shovel'), 1);
     var py = H * 0.766;
     yard.sand.pile = core.add('traffic', '<g class="bags"></g>', 'yardfolk');
-    yard.sand.pile.setAttribute('transform', 'translate(' + xw('sand', -260, ss).toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + (ss * 1.1).toFixed(3) + ')'); yard.sand.pile.__y = py; yard.sand.pile.__kind = 'sand';
+    yard.sand.pile.setAttribute('transform', 'translate(' + xw('sand', -260, ss).toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + (ss * 1.1).toFixed(3) + ')'); yard.sand.pile.__y = py; yard.sand.pile.__kind = 'sand'; yard.sand.pile.classList.add('yardgear');
     [0, 1].forEach(function (i) {
       var yf = 0.757 + i * 0.007, g = actor('sand', -200, yf, core.person('bag'), 1, 'carrier');
       yard.sand.carriers.push({ g: g, off: i * 0.5, yf: yf, last: -1 });
@@ -275,7 +278,7 @@
     if (go) Z.ph += dt / 3.2;
     Z.carriers.forEach(function (c) {
       var p = (Z.ph + c.off) % 1, from = -200, to = -262, u = p < 0.45 ? p / 0.45 : p < 0.55 ? 1 : p < 0.9 ? 1 - (p - 0.55) / 0.35 : 0, y = H * c.yf;
-      var x = xw('sand', from + (to - from) * smooth(u), MN());
+      var x = xw('sand', from + (to - from) * smooth(u), MN()) + (c.g.__off || 0) * c.g.__dir;
       c.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (k * dp(y)).toFixed(3) + ')');
       c.g.firstChild.setAttribute('transform', 'scale(' + (p < 0.5 ? -1 : 1) + ' 1)');
       var round = Math.floor(Z.ph + c.off);
@@ -288,11 +291,33 @@
     for (var i = 0; i < Z.bags; i++) s += '<ellipse cx="' + ((i % 4) * 14 - 20 + (i > 3 ? 7 : 0)) + '" cy="' + (-4 - Math.floor(i / 4) * 8) + '" rx="8" ry="4.6" fill="#c8b89a" stroke="#9c8c6c" stroke-width="1"/>';
     Z.pile.querySelector('.bags').innerHTML = s;
   }
-  // a yard whose industry has been sent away stands empty
+  // While volunteers stand at a yard the workers walk off and the lorry driver leaves, but the machines, the logs and the sand stay where they are.
+  // Only when the forest or river has really healed does the whole industry come down.
+  var downSaid = { log: false, sand: false };
   function yardsAlive() {
     ['log', 'sand'].forEach(function (kd) {
-      var on = !core.away(KIND[kd].id);
-      [].forEach.call(svg.querySelectorAll('#traffic .yardfolk'), function (e) { if (e.__kind === kd) e.style.display = on ? '' : 'none'; });
+      var id = KIND[kd].id, rec = core.recovered(id), wk = core.walked(id) || rec;
+      [].forEach.call(svg.querySelectorAll('#traffic .yardfolk'), function (e) {
+        if (e.__kind !== kd) return;
+        if (e.classList.contains('yardworker')) e.__leaving = wk; else e.classList.toggle('gone', rec);
+      });
+      var dg = kd === 'log' ? $('yard-log') : null; if (dg) dg.classList.toggle('gone', rec);
+      if (rec && !downSaid[kd]) { downSaid[kd] = true; sayF(kd === 'log' ? SAY.downLog : SAY.downSand); }
+      if (!rec) downSaid[kd] = false;
+    });
+  }
+  // workers walk away along the road side, and walk back when the volunteers leave and the place is still unhealthy
+  function workersStep(dt) {
+    [].forEach.call(svg.querySelectorAll('#traffic .yardworker'), function (e) {
+      if (e.__off == null || e.classList.contains('carrier')) {
+        if (e.__off != null) { e.__off += (e.__leaving ? 1 : -1.6) * 30 * dt; e.__off = Math.max(0, Math.min(340, e.__off)); e.style.opacity = e.__off > 260 ? Math.max(0, (340 - e.__off) / 80).toFixed(2) : '1'; e.style.display = e.__off >= 340 ? 'none' : ''; }
+        return;
+      }
+      e.__off += (e.__leaving ? 1 : -1.6) * 30 * dt;
+      e.__off = Math.max(0, Math.min(340, e.__off));
+      e.setAttribute('transform', 'translate(' + (e.__bx + e.__dir * e.__off).toFixed(1) + ' ' + e.__by.toFixed(1) + ') scale(' + e.__bs.toFixed(3) + ')');
+      e.style.opacity = e.__off > 260 ? Math.max(0, (340 - e.__off) / 80).toFixed(2) : '1';
+      e.style.display = e.__off >= 340 ? 'none' : '';
     });
   }
 
@@ -308,7 +333,7 @@
       if (gone) { t.el.remove(); veh.splice(veh.indexOf(t), 1); if (t.kind) gapAt[t.kind] = clock; return; }
       place(t);
     });
-    loaderStep(dt); sandStep(dt);
+    workersStep(dt); loaderStep(dt); sandStep(dt);
     var held = veh.some(function (t) { return t.st === 'bay' && blocked(t.kind) && !core.away(KIND[t.kind].id); });
     if (held && clock > nextWord) { nextWord = clock + 30; sayF(SAY.held); }
     if (core.still()) return;

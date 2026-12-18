@@ -178,7 +178,9 @@
     return item;
   }
 
+  var VIGIL = ['The workers are back, so the volunteers stand at the gate again. They will keep watch until the place has healed.', 'Volunteers return to the gate as the workers come back. Keep planting, and keep watching.'];
   function say(kind, st) {
+    if (kind === 'vigil') return VIGIL[Math.floor(Math.random() * VIGIL.length)];
     st = st || {};
     var d = kind === 'plant' ? PLANT : kind === 'clean' ? CLEAN : null;
     if (d) {
