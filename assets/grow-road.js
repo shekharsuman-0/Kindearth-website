@@ -182,6 +182,7 @@
   function spawnTruck(kd) {
     var d = KIND[kd], t = { cls: 'fartruck', kind: kd, dir: d.dir, x: d.dir > 0 ? -110 * k : 2 * W + 110 * k, y: laneY(d.dir), v: 0, vmax: 40 * k, wait: 0, mult: d.mult, st: 'drive', prog: 0, steps: 0, loaded: false };
     add(t, TRUCK[kd](), -76);
+    t.el.__act = kd === 'log' ? 'A timber truck is being loaded with felled logs' : 'A sand truck is being filled with sand from the river mine';
     t.stop = W + W * d.x + d.off * t.s * d.dir;
   }
   function follow(t, dt) {
@@ -300,6 +301,7 @@
     if (!$('traffic')) return;
     sortIn -= dt; if (sortIn <= 0) { sortIn = 0.2; reorder(); }
     yardTick -= dt; if (yardTick <= 0) { yardTick = 1; yardsAlive(); }
+    veh.forEach(function (t) { if (t.kind) t.el.classList.toggle('loading', t.st === 'bay' && working(t.kind)); });
     veh.slice().forEach(function (t) {
       step(t, dt);
       var gone = (t.dir > 0 && t.x > 2 * W + 130 * k) || (t.dir < 0 && t.x < -130 * k);

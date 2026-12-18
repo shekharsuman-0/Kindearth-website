@@ -281,8 +281,8 @@
     if (guided() || Math.random() < S.kind / 140 + S.bins * 0.07) {
       // someone remembers the bin
       w.has = false; w.hi.style.display = 'none'; S.kind = Math.min(100, S.kind + 0.4); core.hearts(w.x, w.y - 50); showMeter();
-    } else if (w.y > H * 0.74 && Math.random() < 0.45) { w.st = 'throw'; w.t = 2.6; core.spot(w.el, 5200); }
-    else { w.st = 'drop'; w.t = 2.4; core.spot(w.el, 5200); }
+    } else if (w.y > H * 0.74 && Math.random() < 0.45) { w.st = 'throw'; w.t = 2.6; core.spot(w.el, 5200, 'Someone is throwing rubbish into the river'); }
+    else { w.st = 'drop'; w.t = 2.4; core.spot(w.el, 5200, 'Someone is littering'); }
   }
 
   /* ---------- the strays, and the people who are unkind to them ---------- */
@@ -370,7 +370,7 @@
       if (clock < S.until.cruel && sh.st !== 'go') { sh.st = 'go'; sh.dir = sh.x < W / 2 ? -1 : 1; sh.el.querySelector('.stick').style.display = 'none'; }
       if (sh.st === 'come') {
         sh.x += sh.dir * 24 * dt;
-        if (Math.abs(sh.x - sh.target.x) < 46 * k) { sh.st = 'wave'; sh.t = 3; core.spot(sh.el, 5200); core.spot(sh.target.el, 5200); }
+        if (Math.abs(sh.x - sh.target.x) < 46 * k) { sh.st = 'wave'; sh.t = 3; core.spot(sh.el, 5200, 'Someone is shooing a stray away'); core.spot(sh.target.el, 5200, 'A stray is being driven away'); }
       } else if (sh.st === 'wave') {
         sh.t -= dt;
         if (sh.t <= 0) {
@@ -401,7 +401,7 @@
     if (!s) return false;
     // the volunteer sets the bowl on the pavement, not in the road, and the stray walks up to it
     var bx = Math.max(40, Math.min(W - 40, s.x + rand(-60, 60) * k)), by = H * 0.735;
-    core.spot(s.el, 6000); s.st = 'tobowl'; s.t = 20; s.tx = bx - 28 * k; s.ty = by; s.bx = bx; s.el.classList.remove('napping'); s.sheltered = false;
+    core.spot(s.el, 6000, 'A volunteer sets down water for a thirsty stray'); s.st = 'tobowl'; s.t = 20; s.tx = bx - 28 * k; s.ty = by; s.bx = bx; s.el.classList.remove('napping'); s.sheltered = false;
     crewMember(bx + 34 * k, by + 2, 'bowl', 9000);
     s.bowl = stand_(at(bx, by + 2, k * dp(by) * 1.2, '<ellipse rx="11" ry="4" fill="#B5623F"/><ellipse cy="-1" rx="8.5" ry="2.6" fill="#8fcbcd"/>'), '', by + 3);
     core.hearts(s.x, s.y - 40 * k);
@@ -437,7 +437,7 @@
       if (clock < S.until.prune && c.st !== 'go') { c.st = 'go'; c.dir = c.x < W / 2 ? -1 : 1; say(SAY.pruneStop); }
       if (c.st === 'come') {
         c.x += c.dir * 30 * dt;
-        if (Math.abs(c.x - c.tree.x) < 40 * k) { c.st = 'cut'; c.t = 8; core.spot(c.el, 6000); core.spot(c.tree.el, 6000); say(SAY.prune); }
+        if (Math.abs(c.x - c.tree.x) < 40 * k) { c.st = 'cut'; c.t = 8; core.spot(c.el, 6000, 'A worker is pruning a street tree too hard'); core.spot(c.tree.el, 6000, 'A street tree is being cut back'); say(SAY.prune); }
       } else if (c.st === 'cut') {
         c.t -= dt;
         S.crown[c.tree.i] = Math.max(0, S.crown[c.tree.i] - dt * 0.1); setCrown(c.tree);

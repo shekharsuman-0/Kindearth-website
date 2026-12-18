@@ -26,8 +26,9 @@
   }
   Object.defineProperty(status, 'textContent', { get: function () { return rawText.get.call(this); }, set: function (v) { if (speak || !(window.keTown && window.keTown.active())) putMsg(v); } });
   // whoever is doing something glows for a few seconds, then the glow fades
-  function spot(el, ms) {
+  function spot(el, ms, label) {
     if (!el || !el.classList) return;
+    if (label) el.__act = label;
     ms = ms || 4500; el.classList.remove('spot-out'); el.classList.add('spot');
     clearTimeout(el.__spot); el.__spot = setTimeout(function () { el.classList.remove('spot'); el.classList.add('spot-out'); el.__spot = setTimeout(function () { el.classList.remove('spot-out'); }, 1000); }, ms);
   }
@@ -233,7 +234,7 @@
         if (actors.indexOf(p.target) < 0) { flee(p); }
         else {
           p.x += p.dir * 24 * dt;
-          if ((p.target.x - p.x) * p.dir < 40 * k) { p.stage = 'hunt'; p.t = 5; spot(p.el, 5500); spot(p.target.el, 5500); }
+          if ((p.target.x - p.x) * p.dir < 40 * k) { p.stage = 'hunt'; p.t = 5; spot(p.el, 5500, 'A poacher is hunting a wild animal'); spot(p.target.el, 5500, 'A wild animal is being hunted'); }
         }
       } else if (p.stage === 'hunt') {
         p.t -= dt;
@@ -408,7 +409,7 @@
     paint();
   }
   function litterNow(m) {
-    spot(m.el, 5000);
+    spot(m.el, 5000, 'A visitor is littering in the forest');
     m.item = addGround(Math.max(20, Math.min(W - 20, m.x + m.dir * 22 * k)), Math.min(H * 0.765, m.y + 3), true);
     landH = Math.max(0, landH - 1.2);
     status.textContent = V.say('tourLitter', state());
