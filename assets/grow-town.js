@@ -72,6 +72,18 @@
   var SHELTER_X = [.46, .14, .8, .64];
   var SHELTER = '<g class="shelter"><rect x="-30" y="-36" width="4" height="36" fill="#6b4b30"/><rect x="26" y="-36" width="4" height="36" fill="#6b4b30"/><path d="M-40 -36 L0 -56 L40 -36Z" fill="#b5623f" stroke="#7a3f25" stroke-width="2"/><path d="M-28 -40 L-22 -36 M-12 -48 L-6 -36 M8 -48 L14 -36 M26 -40 L30 -36" stroke="#7a3f25" stroke-width="1.5"/><path d="M0 -41 q-5 -5 -8 0 q-2 5 8 10 q10 -5 8 -10 q-3 -5 -8 0Z" fill="#fff" opacity=".9"/><ellipse cy="-2" rx="24" ry="4" fill="#d9bf7a"/><path d="M-20 -3 q4 -3 8 0 M2 -3 q4 -3 8 0 M14 -3 q4 -3 8 0" stroke="#b79a52" stroke-width="1.5" fill="none"/></g>';
   var STREE = '<rect x="-3" y="-34" width="6" height="34" fill="#6b4b30"/><circle cy="-46" r="17" fill="#5d7449"/><circle cx="-10" cy="-39" r="11" fill="#6e8a55"/><circle cx="11" cy="-40" r="11" fill="#52683f"/>';
+  // the trees along the far footpath: nobody waters them. Most are dry and brown, several are dead. They green up only as the town improves.
+  var FDRY = [1, 0.85, 0.7, 1, 0.9, 0.75, 1, 0.8, 0.95, 0.7];
+  var FTREE = function (i) { return '<g class="ftree" data-b="' + FDRY[i % FDRY.length] + '"><rect x="-3" y="-34" width="6" height="34" fill="#6b4b30"/><g class="fbare" style="opacity:0"><path d="M0 -32 L-9 -52 M0 -34 L11 -56 M0 -40 L-2 -64 M-9 -52 L-15 -58 M11 -56 L18 -60 M-2 -64 L4 -70" stroke="#6b4b30" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><g class="fcrown"><circle cy="-46" r="17" fill="#5d7449"/><circle cx="-10" cy="-39" r="11" fill="#6e8a55"/><circle cx="11" cy="-40" r="11" fill="#52683f"/></g></g>'; };
+  function dryFar() {
+    var imp = Math.min(1, S.planted * 0.1 + S.kind / 250);
+    [].forEach.call(svg.querySelectorAll('.ftree'), function (e) {
+      var b = +e.getAttribute('data-b'), d = Math.max(0, b - imp * (b >= 0.95 ? 0.4 : 1)), dead = d >= 0.9;
+      var c = e.querySelector('.fcrown'), bare = e.querySelector('.fbare');
+      c.style.filter = d > 0.02 ? 'sepia(' + Math.min(1, d * 1.15).toFixed(2) + ') saturate(' + (1 - d * 0.5).toFixed(2) + ') hue-rotate(' + (-d * 24).toFixed(0) + 'deg) brightness(' + (1 + d * 0.1).toFixed(2) + ')' : '';
+      c.style.opacity = dead ? '0' : (0.55 + 0.45 * (1 - d)).toFixed(2); bare.style.opacity = dead ? '1' : (d > 0.6 ? '0.55' : '0');
+    });
+  }
   var BIN = function (over) { return '<g class="t-hit"><rect x="-9" y="-26" width="18" height="26" rx="2" fill="#4b7a52"/><rect x="-11" y="-29" width="22" height="5" rx="2" fill="#3b6342"/><rect x="-5" y="-18" width="10" height="2.4" fill="#dcebc8" opacity=".7"/>' + (over ? '<circle cx="-5" cy="-33" r="4" fill="#e9e5d2"/><circle cx="3" cy="-34" r="4.5" fill="#cf9a63"/><circle cx="8" cy="-31" r="3" fill="#c9d6e8"/>' : '') + '</g>'; };
   var TREE = function (i) { return '<g class="t-tree t-hit" data-i="' + i + '"><rect x="-14" y="-5" width="28" height="7" rx="2" fill="#8a6b4a"/><rect x="-3" y="-52" width="6" height="48" fill="#6b4b30"/><g class="bare" style="opacity:0"><path d="M0 -50 L-12 -74 M0 -54 L14 -80 M0 -60 L-3 -90 M-12 -74 L-20 -82 M14 -80 L24 -84 M-3 -90 L5 -98" stroke="#6b4b30" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="crown"><circle cy="-66" r="26" fill="#5d7449"/><circle cx="-15" cy="-56" r="15" fill="#6e8a55"/><circle cx="16" cy="-58" r="16" fill="#52683f"/></g></g>'; };
 
@@ -127,7 +139,7 @@
   function footTrees() {
     var out = '', y = H * 0.636;
     [.02, .105, .215, .335, .45, .575, .69, .8, .9, .985].forEach(function (f, i) {
-      out += at(W * f, y + (i % 2) * 2, k * dp(y) * (1.9 + (i % 3) * 0.2), '<ellipse cy="1" rx="22" ry="4" fill="rgba(0,0,0,.14)"/>' + STREE);
+      out += at(W * f, y + (i % 2) * 2, k * dp(y) * (1.9 + (i % 3) * 0.2), '<ellipse cy="1" rx="22" ry="4" fill="rgba(0,0,0,.14)"/>' + FTREE(i));
     });
     [.06, .27, .4, .52, .63, .75, .86, .95].forEach(function (f, i) {
       out += at(W * f, H * 0.64, k * dp(H * 0.64) * 1.5, '<rect x="-15" y="-9" width="30" height="9" rx="2" fill="#8a6b4a"/><ellipse cy="-11" rx="14" ry="7" fill="' + (i % 2 ? '#5f7d55' : '#6e8a55') + '"/><circle cx="-5" cy="-15" r="2.6" fill="#e9a3b4"/><circle cx="6" cy="-14" r="2.6" fill="#f3d36b"/>');
@@ -174,7 +186,7 @@
     });
     panel.classList.toggle('view-town', view === 'town'); svg.classList.toggle('view-town', view === 'town');
     applyPan(true);
-    showMeter();
+    dryFar(); showMeter();
     if (!greeted) { greeted = true; core.say(T(SAY.arrive)); }
   }
 
@@ -405,6 +417,7 @@
     t.crown.style.opacity = dead ? '0' : '1';
     if (t.bare) t.bare.style.opacity = dead ? '1' : '0';
   }
+  var dryT = 0;
   function stepTrees(dt) {
     trees.forEach(function (t) {
       var regrow = (0.004 + S.kind * 0.0002) * dt * (clock < S.until.prune ? 3 : 1);
@@ -414,6 +427,7 @@
       var gr = S.green[t.i] == null ? 1 : S.green[t.i];
       if (gr >= 0.12 && gr < 1) { S.green[t.i] = Math.min(1, gr + (S.kind * 0.0004 + S.planted * 0.0008) * dt); setCrown(t); }
     });
+    dryT -= dt; if (dryT <= 0) { dryT = 2; dryFar(); }
     nextPrune -= dt;
     if (crew) {
       var c = crew;
