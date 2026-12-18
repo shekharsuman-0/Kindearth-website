@@ -485,3 +485,24 @@ h1 .cell{ display:inline-block; text-align:center; }
 :root[data-theme="night"] .world-footer .waves{ fill:#131915; }
 :root[data-theme="night"] .scene .sway{ filter:brightness(.6); }
 :root[data-theme="night"] .scene .spark{ background:#ffe27a; box-shadow:0 0 10px 3px rgba(255,226,122,.45); }
+
+/* ---------- touch: no blue flash, and everything answers a tap ---------- */
+*{ -webkit-tap-highlight-color:transparent; }
+a,button,[role="button"],[role="switch"],.care-card,svg{ -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+button,.btn,.heart-button,.grow-switch,.care-card{ -webkit-user-select:none; user-select:none; touch-action:manipulation; }
+.game svg,.game svg *{ outline:none; }
+.tap-host{ position:relative; }
+.btn.tap-host,.grow-actions button.tap-host,.grow-switch.tap-host,.menu-button.tap-host,.care-card.tap-host{ overflow:hidden; }
+.tap-host{ transition:transform .18s cubic-bezier(.3,1.5,.5,1), background .2s, color .2s, border-color .2s; }
+.tap-host.pressed{ transform:scale(.95); }
+.care-card.tap-host.pressed{ transform:scale(.975); }
+.nav-links a.tap-host.pressed,.link-quiet.tap-host.pressed{ transform:scale(.93); }
+.tap-ring{ position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:rgba(126,146,102,.55); pointer-events:none; animation:tapRing .75s ease-out forwards; z-index:3; }
+.btn-primary .tap-ring{ background:rgba(245,239,230,.5); }
+.tap-petal{ position:absolute; width:8px; height:11px; margin:-5px 0 0 -4px; border-radius:60% 40% 60% 40%; pointer-events:none; z-index:3; animation:tapPetal .85s ease-out forwards; }
+@keyframes tapRing{ from{ transform:scale(1); opacity:.9; } to{ transform:scale(16); opacity:0; } }
+@keyframes tapPetal{ from{ transform:translate(0,0) rotate(0) scale(.6); opacity:1; } to{ transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(1); opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .tap-host.pressed{ transform:none; } .tap-petal{ display:none; } }
+
+/* Grow Mode: what is not cared for slowly withers */
+.game .wither{ transition:opacity 1.5s ease, transform 1.5s ease; opacity:0; }

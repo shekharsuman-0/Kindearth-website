@@ -20,7 +20,7 @@
   var FOREST_FULL = 200, RIVER_FULL = 120, LITTER = 24;
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isNight = function () { return document.documentElement.getAttribute('data-theme') === 'night'; };
-  var W, H, k, planted, cleaned, litter, slots, arrived, actors, peaks, built = false;
+  var W, H, k, planted, cleaned, landH, waterH, litter, slots, arrived, actors, peaks, built = false;
   var $ = function (id) { return svg.querySelector('#' + id); };
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var pick = function (list) { return list[Math.floor(Math.random() * list.length)]; };
@@ -417,6 +417,7 @@
     last = now;
     sinceVisit += dt; sinceCare += dt;
     if (sinceVisit > 2) { sinceVisit = 0; visit(); }
+    erode(dt, now);
     if (sinceCare > 14) { sinceCare = 0; care(); }
     if (!still) {
       actors.slice().forEach(function (a) { move(a, dt); });
@@ -430,10 +431,23 @@
   }
   function run() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } }
 
+  // species arrive as care builds up, and leave again when it slips away
   function arrivals(list, count) {
     var news = '';
     list.forEach(function (stage) {
       var key = stage[0] + stage[2];
+      if (arrived[key] && count < stage[0] - 4) {
+        delete arrived[key];
+        stage.slice(2).forEach(function (name) {
+          if (name === 'lotus') { $('lilies').innerHTML = ''; return; }
+          actors.filter(function (a) { return a.type === name && a.state !== 'gone'; }).forEach(function (a) {
+            a.state = 'gone'; a.el.firstChild.classList.add('fading');
+            setTimeout(function () { if (actors.indexOf(a) >= 0) leave(a); }, 2000);
+          });
+        });
+        lost = true;
+        return;
+      }
       if (count < stage[0] || arrived[key]) return;
       arrived[key] = true;
       news = (isNight() && NIGHT_SAY[stage[2]]) || stage[1];
@@ -445,10 +459,44 @@
     });
     return news;
   }
+  var lost = false;
+
+  // nature needs constant care: without it, the land dries out and the river fills with litter again
+  function fade(node) { node.classList.add('wither'); setTimeout(function () { node.remove(); }, 1600); }
+  function wilt() {
+    var allowed = Math.ceil(Math.min(slots.length, landH));
+    var trees = slots.filter(function (s) { return s.tree; });
+    if (trees.length > allowed) {
+      var s = trees[Math.floor(Math.random() * trees.length)];
+      fade(s.g); s.tree = null; s.g = null;
+    }
+    [['grass', 2.5, 90], ['bank-green', 1.2, 100]].forEach(function (p) {
+      var layer = $(p[0]);
+      if (layer.childNodes.length > Math.min(p[2], landH * p[1] + 2)) fade(layer.firstChild);
+    });
+  }
+  var lastNews = 0;
+  function erode(dt, now) {
+    if (!built) return;
+    var wasLand = landH, wasWater = waterH;
+    landH = Math.max(0, landH - (0.03 + 0.0015 * landH) * dt);
+    waterH = Math.max(0, waterH - (0.03 + 0.0015 * waterH) * dt);
+    if (Math.floor(wasLand) === Math.floor(landH) && Math.floor(wasWater) === Math.floor(waterH)) return;
+    lost = false;
+    arrivals(LAND, landH); arrivals(WATER, waterH);
+    wilt();
+    var due = Math.ceil(LITTER * (1 - Math.min(1, waterH / RIVER_FULL)));
+    while (litter.length < due) addLitter(-30 - rand(0, 90), Math.floor(rand(0, 4)) + litter.length * 4);
+    paint();
+    if ((lost || landH + waterH > 0) && now - lastNews > 25000) {
+      lastNews = now;
+      status.textContent = lost ? 'Some neighbours have left. Nature needs constant care.' : pick(['Without care the land slowly dries out.', 'Litter is drifting back into the river.', 'Keep helping: nature needs constant care.']);
+    }
+  }
 
   /* ---------- the look of things ---------- */
   function paint() {
-    var land = Math.min(1, planted / FOREST_FULL), water = Math.min(1, cleaned / RIVER_FULL), air = (land + water) / 2;
+    var land = Math.min(1, landH / FOREST_FULL), water = Math.min(1, waterH / RIVER_FULL), air = (land + water) / 2;
     var set = function (id, colour) { $(id).style.fill = colour; };
     var night = isNight();
     var tone = function (id, day, dark, t) { var c = night ? dark : day; set(id, mix(c[0], c[1], t)); };
@@ -480,12 +528,12 @@
     $('smog').style.opacity = Math.max(0, 1 - air * 1.35) * 0.75;
     $('clouds').style.opacity = Math.max(0, air * 1.6 - 0.5) * (night ? 0.2 : 1);
     $('wind').style.opacity = Math.max(0, air * 2 - 1) * 0.75;
-    $('dozer').classList.toggle('gone', planted >= 45);
-    $('digger').classList.toggle('gone', planted >= 100);
+    $('dozer').classList.toggle('gone', landH >= 45);
+    $('digger').classList.toggle('gone', landH >= 100);
 
     var fill = function (m, text, part) { m.querySelector('b').textContent = text; m.querySelector('i').style.width = part * 100 + '%'; };
-    fill(meters.forest, planted + ' planted', land);
-    fill(meters.river, cleaned + ' clean-ups', water);
+    fill(meters.forest, Math.round(land * 100) + '% healthy', land);
+    fill(meters.river, Math.round(water * 100) + '% clean', water);
     fill(meters.air, Math.round(air * 100) + '% fresh', air);
     done.hidden = !(land >= 1 && water >= 1);
   }
@@ -516,6 +564,7 @@
     var after = Array.prototype.filter.call($('woods').childNodes, function (n) { return n !== g && +n.getAttribute('data-y') > slot.y; })[0];
     if (after) $('woods').insertBefore(g, after);
     slot.tree = g.querySelector('.grown');
+    slot.g = g;
     slot.full = k * (0.5 + depth * 0.32) * rand(0.9, 1.15);
     slot.age = 0.4;
     sizeTree(slot);
@@ -530,7 +579,7 @@
   }
 
   function plant(x, y) {
-    planted++;
+    planted++; landH = Math.min(FOREST_FULL, landH + 1);
     var free = slots.filter(function (sl) { return !sl.tree; });
     if (free.length) {
       var slot = x == null ? pick(free) : free.reduce(function (best, sl) {
@@ -545,15 +594,15 @@
     grass(rand(0, W), H * rand(0.55, 0.715), 0.6);
     if (planted % 2) grass(x != null && y > H * 0.87 ? x : rand(0, W), H * rand(0.9, 0.99), 0.8);
     if (planted % 3 === 0) greenery(rand(10, W - 10), H * rand(0.9, 0.995));
-    var news = arrivals(LAND, planted);
-    status.textContent = news || (planted < FOREST_FULL ? pick(['A volunteer planted a sapling.', 'The grass is spreading.', 'Roots are holding the soil.', 'The air smells a little fresher.'])
+    var news = arrivals(LAND, landH);
+    status.textContent = news || (landH < FOREST_FULL ? pick(['A volunteer planted a sapling.', 'The grass is spreading.', 'Roots are holding the soil.', 'The air smells a little fresher.'])
       : pick(['The forest keeps thriving.', 'New flowers are opening.', 'The animals love it here.']));
     paint();
   }
 
   /* ---------- cleaning ---------- */
   function clean(item) {
-    cleaned++;
+    cleaned++; waterH = Math.min(RIVER_FULL, waterH + 1);
     var seen = litter.filter(function (l) { return l.x > 0 && l.x < W; });
     item = item || (seen.length ? pick(seen) : litter[0]);
     var x = item ? item.x : rand(30, W - 30), y = item ? item.y : H * rand(0.76, 0.85);
@@ -562,18 +611,18 @@
       item.el.classList.add('lifted-fade');
       setTimeout(function () { item.el.remove(); }, 700);
     }
-    var due = Math.ceil(LITTER * (1 - Math.min(1, cleaned / RIVER_FULL)));
+    var due = Math.ceil(LITTER * (1 - Math.min(1, waterH / RIVER_FULL)));
     while (litter.length < due) addLitter(-30 - rand(0, 90), Math.floor(rand(0, 4)) + litter.length * 4);
     flash('fx', '<ellipse class="ripple" cx="' + x + '" cy="' + y + '" rx="28" ry="7"/>', '', 1300);
     volunteer(x - 30, H * 0.885, 'net');
-    var news = arrivals(WATER, cleaned);
-    status.textContent = news || (cleaned < RIVER_FULL ? pick(['Cleared. More is still drifting down.', 'A little cleaner than before.', 'Cleaning a river takes patience.']) : pick(['The river is sparkling.', 'The water stays clear when we care for it.']));
+    var news = arrivals(WATER, waterH);
+    status.textContent = news || (waterH < RIVER_FULL ? pick(['Cleared. More is still drifting down.', 'A little cleaner than before.', 'Cleaning a river takes patience.']) : pick(['The river is sparkling.', 'The water stays clear when we care for it.']));
     paint();
   }
 
   function reset() {
     build();
-    planted = 0; cleaned = 0; arrived = {}; actors = [];
+    planted = 0; cleaned = 0; landH = 0; waterH = 0; arrived = {}; actors = [];
     paint();
     status.textContent = 'Smoke in the air, machines on the land, litter in the river. Volunteers are here: tap the land to plant and the water to clean.';
     volunteer(W * 0.44, H * 0.95, 'spade');
