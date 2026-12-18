@@ -41,6 +41,12 @@
     return g;
   }
   var at = function (x, y, s, inner) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + inner + '</g>'; };
+  // one world, front to back: river, then the bank and its pavement, the road, a pavement or the forest verge, then houses or forest
+  var BAND = { bld: 0.6, padN: 0.622, tarTop: 0.652, laneFar: 0.672, laneNear: 0.694, tarBot: 0.707, padS: 0.707, edge: 0.77, bayN: 0.646, bayS: 0.718 };
+  // perspective: the farther back something stands (the higher on the screen), the smaller it is drawn
+  var depth = function (y) { return Math.max(0.2, Math.min(0.52, 0.22 + (y / H - 0.5))); };
+  var atp = function (x, y, inner, mult) { return at(x, y, k * depth(y) * (mult || 1), inner); };
+  var RDY = function () { return H * 0.075; };
   // temporary things remove themselves; lasting layers are trimmed so the page stays quick
   function flash(parent, markup, cls, ms) { var g = add(parent, markup, cls); setTimeout(function () { g.remove(); }, ms); return g; }
   function trim(id, max) { var n = $(id).childNodes; while (n.length > max) n[0].remove(); }
@@ -111,10 +117,10 @@
   // what harms the land and the river; volunteers can stand in the way, and when the place has recovered, it leaves
   var THREATS = {
     dozer:     { at: [0.76, 0.6],   gauge: 'land',  leave: 45,  exit: -620, art: 'dozer', crew: [[-92, 'axe'], [-122, 'saw']] },
-    truck:     { at: [0.56, 0.69],  gauge: 'land',  leave: 70,  exit: 760,  art: 'none', crew: [] },
+    truck:     { at: [0.56, 0.646], standY: 0.646, gauge: 'land',  leave: 70,  exit: 760,  art: 'none', crew: [] },
     digger:    { at: [0.9, 0.585],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger', crew: [[-128, 'shovel'], [64, 'axe']] },
-    dredger:   { at: [0.4, 0.812],  gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.9 },
-    sandtruck: { at: [0.18, 0.69],  gauge: 'water', leave: 70,  exit: -620, art: 'none', crew: [] }
+    dredger:   { at: [0.4, 0.887],  standY: 0.755, gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.76 },
+    sandtruck: { at: [0.18, 0.728], standY: 0.728, gauge: 'water', leave: 70,  exit: -620, art: 'none', crew: [] }
   };
   var block = {};
   var health = function (gauge) { return gauge === 'land' ? landH : waterH; };
@@ -133,10 +139,10 @@
     if (block[id] || !built || health(t.gauge) >= t.leave) return false;
     var n = 2, gap = 84 * k, row = '';
     var cast = SIGNS[KIND[t.gauge]].slice().sort(function () { return Math.random() - 0.5; });
-    var y = id === 'dredger' ? H * 0.9 : H * t.at[1] + 14 * k;
-    for (var i = 0; i < n; i++) row += '<g class="held" style="animation-delay:-' + (i * 0.3).toFixed(2) + 's">' + at(W * t.at[0] + (i - (n - 1) / 2) * gap, y, k, marcher(cast[i])) + '</g>';
     var yardId = id === 'truck' || id === 'sandtruck';
-    var b = block[id] = { g: add(yardId ? 'farstreet' : 'march', '<g class="arrive">' + row + '</g>'), done: false, sent: false, until: clock + PROTEST };
+    var y = t.standY ? H * t.standY : H * t.at[1] + 14 * k, ox = yardId ? W : 0, gm = gap * depth(y);
+    for (var i = 0; i < n; i++) row += '<g class="held" style="animation-delay:-' + (i * 0.3).toFixed(2) + 's">' + atp(ox + W * t.at[0] + (i - (n - 1) / 2) * gm, y, marcher(cast[i])) + '</g>';
+    var b = block[id] = { g: add(yardId ? 'traffic' : 'march', '<g class="arrive">' + row + '</g>'), done: false, sent: false, until: clock + PROTEST };
     if (yardId) b.g.__y = y;
     halt(id, true);
     // the workers stop, put their tools down, and after a moment pack up and leave
@@ -189,12 +195,12 @@
     var prey = actors.filter(function (a) { return a.kind === 'walk' && a.state !== 'gone'; });
     if (!prey.length) return;
     var target = pick(prey), fromRight = target.x < W / 2;
-    var p = { x: fromRight ? W + 50 : -50, y: Math.min(H * 0.925, target.y + 8), dir: fromRight ? -1 : 1, stage: 'sneak', t: 0, target: target };
+    var p = { x: fromRight ? W + 50 : -50, y: Math.min(H * 0.765, target.y + 8), dir: fromRight ? -1 : 1, stage: 'sneak', t: 0, target: target };
     p.el = add('march', '<rect x="-26" y="-62" width="70" height="66" fill="transparent"/>' + ART.poacher, 'poacher');
     poachers.push(p);
     placePoacher(p);
   }
-  function placePoacher(p) { p.el.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') scale(' + (p.dir * k * 0.95).toFixed(2) + ' ' + (k * 0.95).toFixed(2) + ')'); }
+  function placePoacher(p) { p.el.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') scale(' + (p.dir * k * depth(p.y)).toFixed(3) + ' ' + (k * depth(p.y)).toFixed(3) + ')'); }
   function dropPoacher(p) { p.el.remove(); poachers.splice(poachers.indexOf(p), 1); }
   function flee(p) { if (p.stage === 'flee') return; p.stage = 'flee'; p.dir = p.x < W / 2 ? -1 : 1; }
   function scare(p) {
@@ -238,7 +244,7 @@
     if (!patrolEls.length) {
       var cast = SIGNS.wild.slice().sort(function () { return Math.random() - 0.5; });
       [0.05, 0.95].forEach(function (fx, j) {
-        patrolEls.push(add('march', '<g class="arrive"><g class="held">' + at(W * fx + (j ? -34 : 34) * k, H * 0.918, k, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + at(W * fx, H * 0.945, k, marcher(cast[j + 2])) + '</g></g>'));
+        patrolEls.push(add('march', '<g class="arrive"><g class="held">' + atp(W * fx + (j ? -20 : 20) * k, H * 0.73, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + atp(W * fx, H * 0.75, marcher(cast[j + 2])) + '</g></g>'));
       });
     }
     status.textContent = V.say('patrol', state());
@@ -267,7 +273,7 @@
 
   /* ---------- litter on the land, the clean-up boat, and visitors ---------- */
   var LANDLITTER = 16, ground = [], boat = null, tidied = 0;
-  var groundSpot = function () { return Math.random() < 0.6 ? [rand(24, W - 24), H * rand(0.896, 0.924)] : [rand(24, W - 24), H * rand(0.58, 0.645)]; };
+  var groundSpot = function () { return Math.random() < 0.6 ? [rand(24, W - 24), H * rand(0.715, 0.765)] : [rand(24, W - 24), H * rand(0.56, 0.63)]; };
   function addGround(x, y, extra) {
     var kind = pick(['bottle', 'bag', 'can', 'bottle', 'bag']);
     var g = add('ground', at(x, y, k * 0.8, '<g class="sprout"><circle r="20" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kind] + '</g></g>'), 'trash');
@@ -295,7 +301,7 @@
     if (!item || !take(item)) { status.textContent = 'The land is clear of litter right now. Keep it that way.'; return; }
     tidied++;
     landH = Math.min(FOREST_FULL, landH + 0.6);
-    volunteer(Math.max(20, item.x - 26), Math.min(H * 0.925, item.y + 4), 'bag');
+    volunteer(Math.max(20, item.x - 14), Math.min(H * 0.765, item.y + 3), 'bag');
     refillGround();
     var news = arrivals(LAND, landH);
     status.textContent = news || V.say('tidy', state());
@@ -358,7 +364,7 @@
     var kinds = ['influencer', 'vlogger', 'traveller'].sort(function () { return Math.random() - 0.5; }).slice(0, Math.random() < 0.5 ? 2 : 3);
     var fromLeft = Math.random() < 0.5;
     kinds.forEach(function (kind, i) {
-      var m = { kind: kind, dir: fromLeft ? 1 : -1, x: fromLeft ? -50 - i * 46 : W + 50 + i * 46, y: H * rand(0.9, 0.924), stopX: W * (fromLeft ? 0.22 + 0.17 * i : 0.78 - 0.17 * i) + rand(-14, 14), stage: 'walk', t: 0, item: null };
+      var m = { kind: kind, dir: fromLeft ? 1 : -1, x: fromLeft ? -50 - i * 46 : W + 50 + i * 46, y: H * rand(0.72, 0.76), stopX: W * (fromLeft ? 0.22 + 0.17 * i : 0.78 - 0.17 * i) + rand(-14, 14), stage: 'walk', t: 0, item: null };
       m.el = add('march', tourist(kind), 'tourist');
       tourists.push(m);
       placeTourist(m);
@@ -366,10 +372,10 @@
     status.textContent = V.say('tourist', state());
     if (!autoStood.guide) { autoStood.guide = true; setTimeout(startGuide, 3000); }
   }
-  function placeTourist(m) { m.el.setAttribute('transform', 'translate(' + m.x.toFixed(1) + ' ' + m.y.toFixed(1) + ') scale(' + (m.dir * k * 0.95).toFixed(2) + ' ' + (k * 0.95).toFixed(2) + ')'); }
+  function placeTourist(m) { m.el.setAttribute('transform', 'translate(' + m.x.toFixed(1) + ' ' + m.y.toFixed(1) + ') scale(' + (m.dir * k * depth(m.y)).toFixed(3) + ' ' + (k * depth(m.y)).toFixed(3) + ')'); }
   function guideAt(x, y) {
     var cast = TOURSIGNS.slice().sort(function () { return Math.random() - 0.5; });
-    var g = add('march', '<g class="arrive"><g class="held">' + at(Math.max(24, x - 70 * k), y + 4 * k, k, marcher(cast[0])) + '</g><g class="held" style="animation-delay:-.4s">' + at(Math.min(W - 24, x + 70 * k), y + 4 * k, k, marcher(cast[1])) + '</g></g>');
+    var g = add('march', '<g class="arrive"><g class="held">' + atp(Math.max(24, x - 36 * k), y + 3 * k, marcher(cast[0])) + '</g><g class="held" style="animation-delay:-.4s">' + at(Math.min(W - 24, x + 70 * k), y + 4 * k, k, marcher(cast[1])) + '</g></g>');
     setTimeout(function () { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }, 8000);
   }
   // volunteers step up with placards; the visitor says sorry, picks up and learns
@@ -385,7 +391,7 @@
     paint();
   }
   function litterNow(m) {
-    m.item = addGround(Math.max(20, Math.min(W - 20, m.x + m.dir * 22 * k)), Math.min(H * 0.925, m.y + 4), true);
+    m.item = addGround(Math.max(20, Math.min(W - 20, m.x + m.dir * 22 * k)), Math.min(H * 0.765, m.y + 3), true);
     landH = Math.max(0, landH - 1.2);
     status.textContent = V.say('tourLitter', state());
     m.stage = 'wait'; m.t = 7;
@@ -424,7 +430,7 @@
     if (!guideEls.length) {
       var cast = TOURSIGNS.slice().sort(function () { return Math.random() - 0.5; });
       [0.07, 0.93].forEach(function (fx, j) {
-        guideEls.push(add('march', '<g class="arrive"><g class="held">' + at(W * fx + (j ? -30 : 30) * k, H * 0.918, k, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + at(W * fx, H * 0.904, k, marcher(cast[j + 2])) + '</g></g>'));
+        guideEls.push(add('march', '<g class="arrive"><g class="held">' + atp(W * fx + (j ? -20 : 20) * k, H * 0.73, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + atp(W * fx, H * 0.745, marcher(cast[j + 2])) + '</g></g>'));
       });
     }
     status.textContent = V.say('guide', state());
@@ -439,7 +445,7 @@
   }
 
   function volunteer(x, y, tool) {
-    var g = add('people', '<g class="arrive">' + at(x, y, k, person(tool)) + '</g>');
+    var g = add('people', '<g class="arrive">' + atp(x, y, person(tool)) + '</g>');
     setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, 4200);
     trim('people', 7);
   }
@@ -539,7 +545,7 @@
     svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
     var m = function (x, y) { return (W * x) + ' ' + (H * y); };
     var river = 'M0 ' + H * 0.73 + ' C' + m(0.25, 0.70) + ' ' + m(0.4, 0.77) + ' ' + m(0.6, 0.74) + ' S' + m(0.86, 0.71) + ' ' + m(1, 0.74) +
-      ' V' + H * 0.87 + ' C' + m(0.8, 0.84) + ' ' + m(0.62, 0.9) + ' ' + m(0.42, 0.87) + ' S' + m(0.14, 0.84) + ' 0 ' + H * 0.87 + 'Z';
+      ' V' + H + ' H0 Z';
 
     svg.innerHTML =
       '<rect id="sky" width="' + W + '" height="' + H + '"/>' +
@@ -558,10 +564,10 @@
       '<g id="fgb" class="fg"><path id="land1" d="' + hill(H * 0.5, 10, -26, 4) + '"/>' +
       '<path id="land2" d="' + hill(H * 0.6, -6, 18, -4) + '"/>' +
       '<g id="grass"></g><g id="stumps"></g><g id="woods"></g><g id="fire"></g><g id="machines"></g><g id="perch"></g><g id="road-far"></g><g id="farstreet"></g></g><g id="town-back" class="tw"></g>' +
-      '<path id="river" d="' + river + '"/>' +
+      '<g id="rv" transform="translate(0 ' + RDY() + ')"><path id="river" d="' + river + '"/>' +
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
-      '<g id="lilies"></g><g id="water-life"></g><g id="litter" class="wd"></g><g id="town-mid" class="tw"></g><g id="river-boat"></g>' +
-      '<g id="fgf" class="fg"><path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
+      '<g id="lilies"></g><g id="water-life"></g><g id="litter" class="wd"></g><g id="river-boat"></g></g><g id="town-mid" class="tw"></g>' +
+      '<g id="fgf" class="fg"><path id="bank" d="M0 0"/>' +
       '<g id="bank-green"></g><g id="road-f"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g></g><g id="traffic" class="wd"></g><g id="town-front" class="tw"></g><g id="air"></g>' +
       '<rect id="haze" width="' + W + '" height="' + H + '" fill="#8a7a62"/>' +
       '<g id="smog"></g><g id="wind" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></g>' +
@@ -573,9 +579,10 @@
     Object.keys(THREATS).forEach(function (id) {
       var t = THREATS[id];
       var layer = $(t.gauge === 'land' ? 'machines' : 'machines2');
-      layer.insertAdjacentHTML('beforeend', '<g class="machine" id="' + id + '" style="--exit:' + t.exit + 'px">' + at(W * t.at[0], H * t.at[1], k, ART[t.art] || '') + '</g>');
+      layer.insertAdjacentHTML('beforeend', '<g class="machine" id="' + id + '" style="--exit:' + t.exit + 'px">' + atp(W * t.at[0], H * t.at[1], ART[t.art] || '', 1.7) + '</g>');
       layer.insertAdjacentHTML('beforeend', '<g class="crew" id="crew-' + id + '" style="--exit:' + (t.exit < 0 ? -560 : 560) + 'px">' + t.crew.map(function (c, i) {
-        return at(Math.max(22, W * t.at[0] + c[0] * k), H * (t.crewY || t.at[1]) + (6 + i * 5) * k, k, worker(c[1]));
+        var cy = H * (t.crewY || t.at[1]) + (6 + i * 5) * k * depth(H * (t.crewY || t.at[1]));
+        return atp(Math.max(22, W * t.at[0] + c[0] * k * depth(cy)), cy, worker(c[1]));
       }).join('') + '</g>');
     });
     [[0.18, 0.09], [0.45, 0.2], [0.68, 0.07], [0.9, 0.25]].forEach(function (p, i) {
@@ -637,12 +644,12 @@
     peacock:   { when: 'day', kind: 'walk',  art: 'peacock',   s: 1,    speed: 12, y: [0.898, 0.924],  max: 1 },
     fox:       { kind: 'walk',  art: 'fox',       s: 0.95, speed: 24, y: [0.898, 0.924],  max: 1 },
     monkey:    { when: 'day', kind: 'walk',  art: 'monkey',    s: 0.9,  speed: 22, y: [0.898, 0.924],  max: 1 },
-    elephant:  { kind: 'walk',  art: 'elephant',  s: 1,    speed: 11, y: [0.898, 0.924], max: 2 },
-    tiger:     { kind: 'walk',  art: 'tiger',     s: 0.9,  speed: 17, y: [0.898, 0.924],  max: 1 },
-    heron:     { kind: 'walk',  art: 'heron',     s: 0.95, speed: 8,  y: [0.87, 0.89],  max: 1 },
+    elephant:  { kind: 'walk',  art: 'elephant',  s: 1,    speed: 11, y: [0.57, 0.63], max: 2 },
+    tiger:     { kind: 'walk',  art: 'tiger',     s: 0.9,  speed: 17, y: [0.57, 0.63],  max: 1 },
+    heron:     { kind: 'walk',  art: 'heron',     s: 0.95, speed: 8,  y: [0.745, 0.765],  max: 1 },
     treeMonkey:{ when: 'day', kind: 'perch', art: 'monkey',    s: 0.65, y: [0.54, 0.62], max: 1, name: 'monkey' },
     owl:       { kind: 'perch', art: 'owl',       s: 0.75, y: [0.52, 0.58], max: 1 },
-    frog:      { kind: 'perch', art: 'frog',      s: 0.75, y: [0.875, 0.89], max: 2 },
+    frog:      { kind: 'perch', art: 'frog',      s: 0.75, y: [0.745, 0.765], max: 2 },
     fish:      { kind: 'swim',  art: 'fish',      s: 0.9,  speed: 26, y: [0.77, 0.84],  max: 5 },
     silver:    { kind: 'swim',  art: 'silver',    s: 0.65, speed: 34, y: [0.77, 0.84],  max: 6, group: 3, name: 'fish' },
     bluefish:  { kind: 'swim',  art: 'bluefish',  s: 0.85, speed: 22, y: [0.77, 0.84],  max: 3, name: 'fish' },
@@ -659,10 +666,10 @@
     moth:      { kind: 'fly',  art: 'moth',      s: 1,    speed: 15, y: [0.45, 0.9],   max: 3 },
     bat:       { kind: 'fly',  art: 'bat',       s: 0.9,  speed: 58, y: [0.14, 0.42],  max: 5, group: 3 },
     owlFly:    { kind: 'fly',  art: 'owlFly',    s: 0.9,  speed: 30, y: [0.3, 0.46],   max: 1, name: 'owl' },
-    hedgehog:  { kind: 'walk', art: 'hedgehog',  s: 1,    speed: 13, y: [0.898, 0.924],  max: 2 },
-    porcupine: { kind: 'walk', art: 'porcupine', s: 0.95, speed: 12, y: [0.898, 0.924],  max: 1 },
-    wolf:      { kind: 'walk', art: 'wolf',      s: 0.95, speed: 22, y: [0.898, 0.924],  max: 2 },
-    leopard:   { kind: 'walk', art: 'leopard',   s: 0.95, speed: 18, y: [0.898, 0.924],  max: 1 },
+    hedgehog:  { kind: 'walk', art: 'hedgehog',  s: 1,    speed: 13, y: [0.57, 0.63],  max: 2 },
+    porcupine: { kind: 'walk', art: 'porcupine', s: 0.95, speed: 12, y: [0.57, 0.63],  max: 1 },
+    wolf:      { kind: 'walk', art: 'wolf',      s: 0.95, speed: 22, y: [0.57, 0.63],  max: 2 },
+    leopard:   { kind: 'walk', art: 'leopard',   s: 0.95, speed: 18, y: [0.57, 0.63],  max: 1 },
     crocodile: { kind: 'swim', art: 'crocodile', s: 1,    speed: 8,  y: [0.79, 0.83],  max: 1 }
   };
   Object.keys(NIGHT).forEach(function (n) { NIGHT[n].when = 'night'; SPECIES[n] = NIGHT[n]; });
@@ -716,8 +723,9 @@
   function place(a) {
     var flip = a.dir < 0 ? -1 : 1;
     var bob = a.kind === 'fly' ? Math.sin(a.t * 2.2 + a.phase) * (a.type === 'butterfly' ? 16 : 6) : a.kind === 'swim' ? Math.sin(a.t * 1.3 + a.phase) * 3 : 0;
-    a.el.setAttribute('transform', 'translate(' + a.x.toFixed(1) + ' ' + (a.y + bob).toFixed(1) + ') scale(' + a.s * flip + ' ' + a.s + ')');
+    a.el.setAttribute('transform', 'translate(' + a.x.toFixed(1) + ' ' + (a.y + bob).toFixed(1) + ') scale(' + (a.s * flip * ws(a)).toFixed(3) + ' ' + (a.s * ws(a)).toFixed(3) + ')');
   }
+  var ws = function (a) { return a.kind === 'walk' || a.kind === 'perch' ? Math.min(0.9, depth(a.y) * 1.5) : a.kind === 'swim' ? 0.85 : 1; };
   function pose(a, cls) { a.pose.setAttribute('class', cls); }
   var gait = function (a) { return SPECIES[a.type].hop ? 'hop' : 'walking'; };
 
@@ -973,7 +981,7 @@
       if (seasonT >= SEASON_LEN) setSeason((seasonIdx + 1) % SEASONS.length);
     }
     bloomT += dt; growT += dt;
-    if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.874, 0.893)); }
+    if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.742, 0.764)); }
     if (growT > 6) { growT = 0; if (seasonId() === 'monsoon' && landH / FOREST_FULL >= 0.35) ripen(2); }
     fireCheck += dt;
     if (fireCheck > 8) { fireCheck = 0; maybeFire(); }
@@ -1198,8 +1206,8 @@
     ripen(3);
     // green spreads across the land and along the near bank with every planting
     grass(rand(0, W), H * rand(0.55, 0.715), 0.6);
-    if (planted % 2) grass(x != null && y > H * 0.87 ? x : rand(0, W), H * rand(0.874, 0.893), 0.8);
-    if (planted % 3 === 0) greenery(rand(10, W - 10), H * rand(0.874, 0.893));
+    if (planted % 2) grass(x != null && y > H * 0.74 ? x : rand(0, W), H * rand(0.742, 0.764), 0.8);
+    if (planted % 3 === 0) greenery(rand(10, W - 10), H * rand(0.742, 0.764));
     var news = arrivals(LAND, landH);
     status.textContent = news || V.say('plant', state());
     paint();
@@ -1220,7 +1228,7 @@
     if (byBoat) lift(); else setTimeout(lift, 1400);
     var due = Math.ceil(LITTER * 2 * (1 - Math.min(1, waterH / RIVER_FULL)));
     while (litter.length < due) addLitter(-30 - rand(0, 90), Math.floor(rand(0, 4)) + litter.length * 4);
-    if (!byBoat) volunteer(x - 30, H * 0.885, 'net');
+    if (!byBoat) volunteer(x - 20, H * 0.76, 'net');
     var came = !byBoat && summonBoat();
     if (!autoStood.water) { autoStood.water = true; setTimeout(function () { standGroup('water'); }, 1500); }
     var news = arrivals(WATER, waterH);
@@ -1234,8 +1242,8 @@
     planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; seasonIdx = -1; seasonT = 0; seasonPin = false; seasonSel.value = 'auto'; fire = null; fireBtn.hidden = true; leftFor = {}; svg.classList.remove('muddy'); autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
     paint();
     status.textContent = 'Smoke in the air, machines on the land and in the river, litter in the water. Volunteers are here: plant, clean, and stand up to whoever is harming it.';
-    volunteer(W * 0.44, H * 0.915, 'spade');
-    volunteer(W * 0.62, H * 0.885, 'net');
+    volunteer(W * 0.44, H * 0.73, 'spade');
+    volunteer(W * 0.62, H * 0.752, 'net');
   }
 
   // each of the three caring actions needs two seconds to finish before it can be used again
@@ -1275,8 +1283,8 @@
     if (trash) return ready('tidy') && tidy(ground.filter(function (g) { return g.el === trash; })[0]);
     var junk = e.target.closest('.junk');
     if (junk) return ready('clean') && clean(litter.filter(function (l) { return l.el === junk; })[0]);
-    if (p.y > H * 0.73 && p.y < H * 0.87) {
-      return ready('clean') && clean(litter.slice().sort(function (a, b) { return Math.hypot(a.x - camX - p.x, a.y - p.y) - Math.hypot(b.x - camX - p.x, b.y - p.y); })[0]);
+    if (p.y > H * 0.79) {
+      return ready('clean') && clean(litter.slice().sort(function (a, b) { return Math.hypot(a.x - camX - p.x, a.y + RDY() - p.y) - Math.hypot(b.x - camX - p.x, b.y + RDY() - p.y); })[0]);
     }
     if (ready('tree')) plant(p.x, p.y);
   });
@@ -1407,6 +1415,7 @@
   document.documentElement.classList.toggle('game-lite', lite);
 
   window.keGrowCore = {
+    BAND: BAND, depth: depth, atp: atp, rdy: RDY,
     svg: svg, panel: panel, ART: ART, add: add, at: at, person: person, worker: worker, marcher: marcher, rand: rand, pick: pick, flash: flash, hearts: hearts, T: T, V: V,
     say: say, setCam: function (x) { camX = x; }, isNight: isNight, still: function () { return still; }, lite: function () { return lite; },
     dims: function () { return { W: W, H: H, k: k }; }, on: function (n, f) { (handlers[n] = handlers[n] || []).push(f); },

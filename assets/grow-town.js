@@ -7,6 +7,9 @@
   var svg = core.svg, panel = core.panel, ART = core.ART, rand = core.rand, pick = core.pick, at = core.at, add = core.add, T = core.T;
   var $ = function (id) { return svg.querySelector('#' + id); };
   var W = 800, H = 560, k = 1, view = 'town', clock = 0;
+  var B = core.BAND, dp = function (y) { return core.depth(y); };
+  // the street's pavement, in front of the road: where people stand and walk
+  var padY = function (a, b) { return H * rand(a == null ? 0.715 : a, b == null ? 0.765 : b); };
 
   // everything that changes over time lives here, so it survives the scene being redrawn after a turn of the phone
   var S = { kind: 0, litter: [], crown: [1, 1, 1], trees: [.08, .52, .9], planted: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
@@ -68,7 +71,8 @@
   var BIN = function (over) { return '<g class="t-hit"><rect x="-9" y="-26" width="18" height="26" rx="2" fill="#4b7a52"/><rect x="-11" y="-29" width="22" height="5" rx="2" fill="#3b6342"/><rect x="-5" y="-18" width="10" height="2.4" fill="#dcebc8" opacity=".7"/>' + (over ? '<circle cx="-5" cy="-33" r="4" fill="#e9e5d2"/><circle cx="3" cy="-34" r="4.5" fill="#cf9a63"/><circle cx="8" cy="-31" r="3" fill="#c9d6e8"/>' : '') + '</g>'; };
   var TREE = function (i) { return '<g class="t-tree t-hit" data-i="' + i + '"><rect x="-14" y="-5" width="28" height="7" rx="2" fill="#8a6b4a"/><rect x="-3" y="-52" width="6" height="48" fill="#6b4b30"/><g class="crown"><circle cy="-66" r="26" fill="#5d7449"/><circle cx="-15" cy="-56" r="15" fill="#6e8a55"/><circle cx="16" cy="-58" r="16" fill="#52683f"/></g></g>'; };
 
-  function building(b, i) {
+  function building(b, i, base, sc) {
+    base = base || B.bld; sc = sc || 0.8;
     var w = b.w * k, h = b.h * k, cols = Math.max(2, Math.floor(w / (19 * k))), rows = Math.max(2, Math.floor((h - 34 * k) / (26 * k))), out = '';
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
       out += '<rect class="win' + (Math.random() < 0.6 ? ' on' : '') + '" x="' + (-w / 2 + (c + 0.5) * (w / cols) - 4 * k).toFixed(1) + '" y="' + (-h + 16 * k + r * 26 * k).toFixed(1) + '" width="' + 8 * k + '" height="' + 12 * k + '" rx="1.5"/>';
@@ -78,75 +82,76 @@
       extra = '<rect x="' + (w * 0.18) + '" y="' + (-h - 62 * k) + '" width="' + 16 * k + '" height="' + 64 * k + '" fill="#8a7a6a"/>' +
         '<g id="t-smoke">' + [0, 1, 2].map(function (n) { return '<circle class="puff" style="animation-delay:-' + n * 2.4 + 's" cx="' + (w * 0.18 + 8 * k) + '" cy="' + (-h - 66 * k) + '" r="' + 11 * k + '"/>'; }).join('') + '</g>';
     }
-    return '<g transform="translate(' + (W * b.f).toFixed(1) + ' ' + (H * 0.66).toFixed(1) + ')"><rect x="' + -w / 2 + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + b.c + '"/>' +
+    if (b.house) extra += '<path d="M' + (-w / 2 - 5 * k) + ' ' + -h + ' L0 ' + (-h - 30 * k) + ' L' + (w / 2 + 5 * k) + ' ' + -h + 'Z" fill="#a35b3a"/><rect x="' + (w * 0.12) + '" y="' + (-h - 34 * k) + '" width="' + 8 * k + '" height="' + 22 * k + '" fill="#7a6a5a"/>';
+    return '<g transform="translate(' + (W * b.f).toFixed(1) + ' ' + (H * base).toFixed(1) + ') scale(' + sc + ')"><rect x="' + -w / 2 + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + b.c + '"/>' +
       '<rect x="' + -w / 2 + '" y="' + -h + '" width="' + w + '" height="' + 7 * k + '" fill="rgba(0,0,0,.16)"/>' + out +
       '<rect x="' + -6 * k + '" y="' + -20 * k + '" width="' + 12 * k + '" height="' + 20 * k + '" fill="#6b4b30"/>' + extra + '</g>';
   }
-  var BUILDINGS = [{ f: .05, w: 84, h: 150, c: '#cdbfa8' }, { f: .16, w: 96, h: 200, c: '#b9a88f' }, { f: .28, w: 78, h: 118, c: '#d7c9b0' }, { f: .39, w: 110, h: 170, c: '#c2b196' },
-    { f: .51, w: 96, h: 150, c: '#a89885', factory: true }, { f: .63, w: 100, h: 140, c: '#d2c4aa' }, { f: .74, w: 86, h: 190, c: '#b9a88f' }, { f: .85, w: 100, h: 128, c: '#cdbfa8' }, { f: .94, w: 80, h: 165, c: '#c2b196' }];
+  var BUILDINGS = [{ f: .05, w: 84, h: 150, c: '#cdbfa8' }, { f: .16, w: 96, h: 200, c: '#b9a88f' }, { f: .28, w: 78, h: 100, c: '#d7c9b0', house: true }, { f: .39, w: 110, h: 170, c: '#c2b196' },
+    { f: .51, w: 96, h: 150, c: '#a89885', factory: true }, { f: .63, w: 100, h: 110, c: '#d2c4aa', house: true }, { f: .74, w: 86, h: 190, c: '#b9a88f' }, { f: .85, w: 100, h: 104, c: '#cdbfa8', house: true }, { f: .94, w: 80, h: 165, c: '#c2b196' }];
 
+  var APARTMENTS = [{ f: .1, w: 70, h: 230, c: '#d8ceba' }, { f: .22, w: 80, h: 190, c: '#cfc4ae' }, { f: .34, w: 66, h: 250, c: '#d8ceba' }, { f: .46, w: 84, h: 200, c: '#cfc4ae' }, { f: .58, w: 72, h: 240, c: '#d8ceba' }, { f: .69, w: 82, h: 190, c: '#cfc4ae' }, { f: .8, w: 68, h: 255, c: '#d8ceba' }, { f: .91, w: 80, h: 200, c: '#cfc4ae' }];
   var PIPE_X = function () { return W * 0.28 + 34 * k; };
   var LAMPS = [.12, .45, .78], BINS = [.2, .66], MORE_BINS = [.34, .8, .03, .58, .93, .28], MORE_TREES = [.2, .35, .66, .8, .96, .03, .43, .73];
   // every thing that stands on the ground is drawn in one layer and sorted by where its feet are:
   // the nearer to you (the lower on the screen), the later it is drawn, so the nearer thing hides the farther
-  function stand_(html, cls, y) { var g = add('traffic', html, 'ta ' + (cls || '')); g.__y = y == null ? H * 0.912 : y; return g; }
+  function stand_(html, cls, y) { var g = add('traffic', html, 'ta ' + (cls || '')); g.__y = y == null ? H * 0.73 : y; return g; }
   function addTreeEl(i) {
-    var g = stand_(at(W * S.trees[i], H * 0.924, k, TREE(i)), '', H * 0.924);
+    var g = stand_(at(W * S.trees[i], H * 0.744, k * dp(H * 0.744) * 2.1, TREE(i)), '', H * 0.744);
     var t = { el: g.querySelector('.t-tree'), crown: g.querySelector('.crown'), x: W * S.trees[i], i: i };
     trees[i] = t; setCrown(t);
   }
-  function addBinEl(i) { stand_(at(W * MORE_BINS[i], H * 0.915, k, BIN(false)), '', H * 0.915); }
+  function addBinEl(i) { stand_(at(W * MORE_BINS[i], H * 0.73, k * dp(H * 0.73) * 1.5, BIN(false)), '', H * 0.73); }
 
+  function roadBack() {
+    var slabs = '';
+    for (var x = 0; x < W; x += 34 * k) slabs += 'M' + x.toFixed(0) + ' ' + H * B.padS + ' V' + H * 0.87;
+    for (var r = 1; r < 3; r++) slabs += 'M0 ' + (H * B.padS + r * 0.02 * H).toFixed(0) + ' H' + W;
+    return '<rect y="' + H * B.tarTop + '" width="' + W + '" height="' + H * (B.tarBot - B.tarTop) + '" fill="#6b6760"/><rect y="' + (H * B.tarTop - 1) + '" width="' + W + '" height="3" fill="#8f8270"/>' +
+      '<path d="M0 ' + H * 0.6825 + ' H' + W + '" stroke="#d9d2c3" stroke-width="1.8" stroke-dasharray="16 14"/>' +
+      '<rect y="' + H * B.padS + '" width="' + W + '" height="' + H * 0.17 + '" fill="#b9ab97"/><path d="' + slabs + '" stroke="#a89d8b" stroke-width="1.2" fill="none"/><rect y="' + (H * B.padS - 1) + '" width="' + W + '" height="3" fill="#8f8270"/>' +
+      '<rect y="' + H * (B.edge - 0.004) + '" width="' + W + '" height="5" fill="#8a7e6c"/>';
+  }
   // the footpath in front of the buildings: paving, a kerb, trees, planters, benches and lamps
   function footpath() {
-    var y0 = H * 0.655, slabs = '';
-    for (var x = 0; x < W; x += 36 * k) slabs += 'M' + x.toFixed(0) + ' ' + y0 + ' V' + H * 0.82;
-    for (var r = 1; r < 5; r++) slabs += 'M0 ' + (y0 + r * 0.035 * H).toFixed(0) + ' H' + W;
-    return '<rect y="' + y0 + '" width="' + W + '" height="' + H * 0.17 + '" fill="#c4b9a6"/><path d="' + slabs + '" stroke="#b0a591" stroke-width="1.3" fill="none"/>' +
-      '<rect y="' + (y0 - 1) + '" width="' + W + '" height="' + 5 * k + '" fill="#9a8e7b"/>';
+    var y0 = H * B.bld, slabs = '';
+    for (var x = 0; x < W; x += 36 * k) slabs += 'M' + x.toFixed(0) + ' ' + y0 + ' V' + H * B.tarTop;
+    for (var r = 1; r < 3; r++) slabs += 'M0 ' + (y0 + r * 0.017 * H).toFixed(0) + ' H' + W;
+    return '<rect y="' + y0 + '" width="' + W + '" height="' + H * (B.tarTop - B.bld) + '" fill="#c4b9a6"/><path d="' + slabs + '" stroke="#b0a591" stroke-width="1.3" fill="none"/>' +
+      '<rect y="' + (y0 - 1) + '" width="' + W + '" height="3" fill="#9a8e7b"/>';
   }
   function footTrees() {
-    var out = '', y = H * 0.693;
+    var out = '', y = H * 0.636;
     [.02, .105, .215, .335, .45, .575, .69, .8, .9, .985].forEach(function (f, i) {
-      out += at(W * f, y + (i % 2) * 3, k * (0.85 + (i % 3) * 0.08), '<ellipse cy="1" rx="22" ry="4" fill="rgba(0,0,0,.14)"/>' + STREE);
+      out += at(W * f, y + (i % 2) * 2, k * dp(y) * (1.9 + (i % 3) * 0.2), '<ellipse cy="1" rx="22" ry="4" fill="rgba(0,0,0,.14)"/>' + STREE);
     });
     [.06, .27, .4, .52, .63, .75, .86, .95].forEach(function (f, i) {
-      out += at(W * f, H * 0.705, k, '<rect x="-15" y="-9" width="30" height="9" rx="2" fill="#8a6b4a"/><ellipse cy="-11" rx="14" ry="7" fill="' + (i % 2 ? '#5f7d55' : '#6e8a55') + '"/><circle cx="-5" cy="-15" r="2.6" fill="#e9a3b4"/><circle cx="6" cy="-14" r="2.6" fill="#f3d36b"/>');
+      out += at(W * f, H * 0.64, k * dp(H * 0.64) * 1.5, '<rect x="-15" y="-9" width="30" height="9" rx="2" fill="#8a6b4a"/><ellipse cy="-11" rx="14" ry="7" fill="' + (i % 2 ? '#5f7d55' : '#6e8a55') + '"/><circle cx="-5" cy="-15" r="2.6" fill="#e9a3b4"/><circle cx="6" cy="-14" r="2.6" fill="#f3d36b"/>');
     });
-    [.31, .62].forEach(function (f) { out += at(W * f, H * 0.712, k, '<rect x="-22" y="-20" width="44" height="5" rx="1.5" fill="#8a6b4a"/><rect x="-20" y="-15" width="4" height="15" fill="#4a3728"/><rect x="16" y="-15" width="4" height="15" fill="#4a3728"/><rect x="-22" y="-32" width="44" height="4" rx="1.5" fill="#8a6b4a"/>'); });
-    [.08, .52, .91].forEach(function (f) { out += '<g transform="translate(' + W * f + ' ' + H * 0.71 + ')"><rect x="-2" y="' + -78 * k + '" width="4" height="' + 78 * k + '" fill="#4a3728"/><path d="M0 ' + -78 * k + ' h' + 12 * k + '" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="' + 12 * k + '" cy="' + -74 * k + '" r="' + 4.6 * k + '"/></g>'; });
+    [.31, .62].forEach(function (f) { out += at(W * f, H * 0.646, k * dp(H * 0.646) * 1.5, '<rect x="-22" y="-20" width="44" height="5" rx="1.5" fill="#8a6b4a"/><rect x="-20" y="-15" width="4" height="15" fill="#4a3728"/><rect x="16" y="-15" width="4" height="15" fill="#4a3728"/><rect x="-22" y="-32" width="44" height="4" rx="1.5" fill="#8a6b4a"/>'); });
+    [.08, .52, .91].forEach(function (f) { var ls = dp(H * 0.648) * 1.6 * k; out += '<g transform="translate(' + W * f + ' ' + H * 0.648 + ') scale(' + ls.toFixed(3) + ')"><rect x="-2" y="-78" width="4" height="78" fill="#4a3728"/><path d="M0 -78 h12" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="12" cy="-74" r="4.6"/></g>'; });
     return out;
   }
   function drawShelters() { for (var i = 0; i < S.shelters; i++) addShelter(i); }
-  function addShelter(i) { stand_(at(W * SHELTER_X[i], H * 0.918, k, SHELTER), '', H * 0.918); }
+  function addShelter(i) { stand_(at(W * SHELTER_X[i], H * 0.738, k * dp(H * 0.738) * 1.3, SHELTER), '', H * 0.738); }
 
   function buildTown() {
     var d = core.dims(); W = d.W; H = d.H; k = d.k;
     var back = $('town-back'), mid = $('town-mid'), front = $('town-front');
     if (!back) return;
     folk = []; strays = []; trees = []; crew = null; shooer = null; guideEls = {};
-    var rf = $('road-f');
-    // the same road runs under the forest, with a pavement and a kerb beside it, and a grass strip between the pavement and the river bank
-    var slabsF = '';
-    for (var sx = 0; sx < W; sx += 36 * k) slabsF += 'M' + sx.toFixed(0) + ' ' + H * 0.895 + ' V' + H * 0.93;
-    if (rf) rf.innerHTML = '<rect y="' + H * 0.895 + '" width="' + W + '" height="' + H * 0.036 + '" fill="#b9ab97"/><path d="' + slabsF + '" stroke="#a89d8b" stroke-width="1.3" fill="none"/><rect y="' + H * 0.893 + '" width="' + W + '" height="3" fill="#9a8e7b"/><rect y="' + H * 0.93 + '" width="' + W + '" height="' + (H * 0.07 + 2) + '" fill="#6b6760"/><path d="M0 ' + H * 0.968 + ' H' + W + '" stroke="#d9d2c3" stroke-width="3" stroke-dasharray="26 22"/><rect y="' + H * 0.928 + '" width="' + W + '" height="3" fill="#8f8270"/>';
+    var rf = $('road-f'); if (rf) rf.innerHTML = '';
     var px = PIPE_X();
-    back.innerHTML = footpath() + BUILDINGS.map(building).join('') + footTrees() +
-      '<g class="t-pipe t-hit"><rect x="' + (px - 6 * k) + '" y="' + H * 0.662 + '" width="' + 12 * k + '" height="' + H * 0.06 + '" fill="#7d7f80"/><rect x="' + (px - 9 * k) + '" y="' + H * 0.708 + '" width="' + 18 * k + '" height="' + 7 * k + '" rx="2" fill="#5d5f60"/><rect x="' + (px - 16 * k) + '" y="' + H * 0.62 + '" width="' + 32 * k + '" height="' + 50 * k + '" fill="transparent"/></g>';
-    mid.innerHTML = '<g id="sew" class="t-pipe t-hit"><ellipse class="plume" cx="' + (px + 18 * k) + '" cy="' + H * 0.775 + '" rx="' + 52 * k + '" ry="' + 11 * k + '" fill="#6e4f2c"/><ellipse class="plume far" cx="' + (px + 110 * k) + '" cy="' + H * 0.79 + '" rx="' + 90 * k + '" ry="' + 13 * k + '" fill="#7a5b35"/>' +
-      [0, 1, 2].map(function (n) { return '<circle class="drip" style="animation-delay:-' + n * 0.45 + 's" cx="' + px + '" cy="' + H * 0.722 + '" r="' + 3.4 * k + '"/>'; }).join('') + '</g>';
-    var posts = '';
-    for (var x = 8; x < W; x += 38 * k) posts += 'M' + x.toFixed(0) + ' ' + H * 0.836 + ' V' + H * 0.872;
-    var ground = '<rect y="' + H * 0.93 + '" width="' + W + '" height="' + (H * 0.07 + 2) + '" fill="#6b6760"/><path d="M0 ' + H * 0.968 + ' H' + W + '" stroke="#d9d2c3" stroke-width="3" stroke-dasharray="26 22"/>' +
-      '<rect y="' + H * 0.872 + '" width="' + W + '" height="' + H * 0.06 + '" fill="#b9ab97"/><rect y="' + H * 0.928 + '" width="' + W + '" height="3" fill="#8f8270"/>' +
-      '<path d="' + posts + ' M0 ' + H * 0.842 + ' H' + W + '" stroke="#5b4a3a" stroke-width="3" fill="none"/>';
-    // the road and pavement sit behind the traffic; the lamps, bins and trees stand in front of it
-    var lamps = LAMPS.map(function (f) { return [H * 0.924, '<g transform="translate(' + W * f + ' ' + H * 0.924 + ')"><rect x="-2" y="' + -92 * k + '" width="4" height="' + 92 * k + '" fill="#4a3728"/><path d="M0 ' + -92 * k + ' h' + 14 * k + '" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="' + 14 * k + '" cy="' + -88 * k + '" r="' + 5 * k + '"/></g>']; });
-    mid.insertAdjacentHTML('afterbegin', ground + '<g id="t-litter"></g>');
+    back.innerHTML = roadBack() + APARTMENTS.map(function (b, i) { return building(b, i, 0.566, 0.62); }).join('') + footpath() + BUILDINGS.map(function (b, i) { return building(b, i, B.bld, 0.8); }).join('') + footTrees() +
+      '<g class="t-pipe t-hit"><rect x="' + (px - 13 * k) + '" y="' + H * 0.752 + '" width="' + 26 * k + '" height="' + 15 * k + '" rx="2" fill="#7d7f80"/><rect x="' + (px - 16 * k) + '" y="' + H * 0.748 + '" width="' + 32 * k + '" height="' + 6 * k + '" rx="2" fill="#5d5f60"/><rect x="' + (px - 18 * k) + '" y="' + H * 0.735 + '" width="' + 36 * k + '" height="' + 42 * k + '" fill="transparent"/></g>';
+    mid.innerHTML = '<g id="sew" class="t-pipe t-hit"><ellipse class="plume" cx="' + (px + 14 * k) + '" cy="' + H * 0.845 + '" rx="' + 52 * k + '" ry="' + 11 * k + '" fill="#6e4f2c"/><ellipse class="plume far" cx="' + (px + 110 * k) + '" cy="' + H * 0.865 + '" rx="' + 90 * k + '" ry="' + 13 * k + '" fill="#7a5b35"/>' +
+      [0, 1, 2].map(function (n) { return '<circle class="drip" style="animation-delay:-' + n * 0.45 + 's" cx="' + px + '" cy="' + H * 0.775 + '" r="' + 3 * k + '"/>'; }).join('') + '</g>';
+    var lamps = LAMPS.map(function (f) { return [H * 0.74, '<g transform="translate(' + W * f + ' ' + H * 0.74 + ') scale(' + (dp(H * 0.74) * 1.6 * k).toFixed(3) + ')"><rect x="-2" y="-92" width="4" height="92" fill="#4a3728"/><path d="M0 -92 h14" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="14" cy="-88" r="5"/></g>']; });
+    mid.insertAdjacentHTML('afterbegin', '<g id="t-litter"></g>');
     front.innerHTML = '';
     var old = $('traffic'); if (old) [].slice.call(old.querySelectorAll('.ta')).forEach(function (e) { e.remove(); });
     lamps.forEach(function (l) { stand_(l[1], '', l[0]); });
-    BINS.forEach(function (f, i) { stand_(at(W * f, H * 0.915, k, BIN(i === 1)), '', H * 0.915); });
+    BINS.forEach(function (f, i) { stand_(at(W * f, H * 0.73, k * dp(H * 0.73) * 1.5, BIN(i === 1)), '', H * 0.73); });
     S.trees.forEach(function (f, i) { addTreeEl(i); });
     for (var b = 0; b < S.bins; b++) addBinEl(b);
     drawPlant(); drawWaterPoint(); drawShelters();
@@ -157,7 +162,7 @@
     var n = core.lite() ? 4 : 7;
     for (var i = 0; i < n; i++) newWalker(i, n);
     [['dog', DOG, 1, 0.6], ['cat', CAT, 0.9, 0.3], ['cow', COW, 1.1, 0.8]].forEach(function (a) {
-      var s = { type: a[0], x: W * a[3] * rand(0.8, 1), y: H * rand(0.9, 0.985), dir: Math.random() < 0.5 ? 1 : -1, speed: a[0] === 'cow' ? 13 : a[0] === 'cat' ? 24 : 28, st: 'idle', t: rand(1, 4), s: k * a[2], bowl: null, thirst: rand(0, 0.4), tx: 0, ty: 0 };
+      var s = { type: a[0], x: W * a[3] * rand(0.8, 1), y: H * rand(0.665, 0.76), dir: Math.random() < 0.5 ? 1 : -1, speed: a[0] === 'cow' ? 13 : a[0] === 'cat' ? 24 : 28, st: 'idle', t: rand(1, 4), s: k * a[2], bowl: null, thirst: rand(0, 0.4), tx: 0, ty: 0 };
       s.el = stand_('<rect x="-34" y="-62" width="76" height="66" fill="transparent"/>' + a[1], 't-stray t-hit', s.y);
       strays.push(s); placeStray(s); tagStray(s);
     });
@@ -172,22 +177,22 @@
     return '<rect x="-24" y="-66" width="50" height="70" fill="transparent"/>' + core.person('') + '<g class="hi">' + at(15, -24, 0.55, ART[pick(['bottle', 'bag', 'can'])]) + '</g>';
   }
   function newWalker(i, n) {
-    var w = { x: (i + 0.5) / n * W + rand(-20, 20), y: H * rand(0.894, 0.925), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(16, 28), st: 'walk', t: 0, has: true };
+    var w = { x: (i + 0.5) / n * W + rand(-20, 20), y: H * rand(0.715, 0.765), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(16, 28), st: 'walk', t: 0, has: true };
     w.el = stand_(walkerMarkup(), 't-walker t-hit', w.y);
     w.hi = w.el.querySelector('.hi');
     folk.push(w); placeFolk(w);
   }
-  function placeFolk(w) { w.el.__y = w.y; w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * k * 0.95).toFixed(2) + ' ' + (k * 0.95).toFixed(2) + ')'); }
+  function placeFolk(w) { w.el.__y = w.y; w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * k * dp(w.y)).toFixed(3) + ' ' + (k * dp(w.y)).toFixed(3) + ')'); }
   function placeStray(s) {
     // things nearer to you are drawn a little larger
-    var f = 0.9 + Math.max(0, s.y / H - 0.89) * 1.1, sc = s.s * f;
+    var sc = s.s * dp(s.y) * 1.15;
     s.el.__y = s.y;
     s.el.setAttribute('transform', 'translate(' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ') scale(' + (s.dir * sc).toFixed(2) + ' ' + sc.toFixed(2) + ')');
   }
 
   /* ---------- litter on the street ---------- */
   function drawLitter(x, y, kindName) {
-    return add('t-litter', at(x, y, k * 0.75, '<g class="sprout"><circle r="18" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kindName] + '</g></g>'), 't-litter-item t-hit');
+    return add('t-litter', at(x, y, k * dp(y) * 1.1, '<g class="sprout"><circle r="18" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kindName] + '</g></g>'), 't-litter-item t-hit');
   }
   function dropLitter(x, y) {
     if (S.litter.length >= 22) return;
@@ -203,8 +208,8 @@
   }
   function crewMember(x, y, tool, ms) {
     // volunteers and crews always work from the pavement, never in the lanes
-    y = Math.min(y, H * 0.925);
-    var g = stand_('<g class="arrive">' + at(x, y, k, core.person(tool)) + '</g>', '', y);
+    y = Math.max(H * 0.712, Math.min(y, H * 0.765));
+    var g = stand_('<g class="arrive">' + at(x, y, k * dp(y), core.person(tool)) + '</g>', '', y);
     setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, ms || 3800);
   }
   function tidyStreet(item) {
@@ -221,8 +226,8 @@
   /* ---------- what the town does to the river ---------- */
   function throwIntoRiver(w) {
     w.has = false; w.hi.style.display = 'none';
-    var x = w.x + w.dir * 12 * k, y = w.y - 26 * k, tx = x + w.dir * rand(20, 50), ty = H * rand(0.77, 0.83);
-    var g = add('fx', '<g style="--dx:' + (tx - x).toFixed(0) + 'px;--dy:' + (ty - y).toFixed(0) + 'px" class="toss">' + at(0, 0, 0.55, ART[pick(['bottle', 'bag', 'can'])]) + '</g>');
+    var x = w.x + w.dir * 12 * k, y = w.y - 26 * k, tx = x + w.dir * rand(20, 50), ty = H * rand(0.84, 0.9);
+    var g = add('fx', '<g style="--dx:' + (tx - x).toFixed(0) + 'px;--dy:' + (ty - y).toFixed(0) + 'px" class="toss">' + at(0, 0, 0.3, ART[pick(['bottle', 'bag', 'can'])]) + '</g>');
     g.setAttribute('transform', 'translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ')');
     setTimeout(function () { g.remove(); core.riverLitter(); core.hurtRiver(0.35); }, 950);
     say(SAY.throw);
@@ -239,7 +244,7 @@
       } else {
         w.t -= dt;
         if (w.t <= 0) {
-          if (w.st === 'drop') { w.has = false; w.hi.style.display = 'none'; dropLitter(w.x + w.dir * 20 * k, Math.min(H * 0.96, w.y + 4)); say(SAY.litter); }
+          if (w.st === 'drop') { w.has = false; w.hi.style.display = 'none'; dropLitter(w.x + w.dir * 10 * k, Math.min(H * 0.768, w.y + 3)); say(SAY.litter); }
           else if (w.st === 'throw') throwIntoRiver(w);
           w.st = 'walk';
         }
@@ -254,7 +259,7 @@
     if (guided() || Math.random() < S.kind / 140 + S.bins * 0.07) {
       // someone remembers the bin
       w.has = false; w.hi.style.display = 'none'; S.kind = Math.min(100, S.kind + 0.4); core.hearts(w.x, w.y - 50); showMeter();
-    } else if (w.y < H * 0.925 && Math.random() < 0.45) { w.st = 'throw'; w.t = 0.9; }
+    } else if (w.y > H * 0.74 && Math.random() < 0.45) { w.st = 'throw'; w.t = 0.9; }
     else { w.st = 'drop'; w.t = 0.9; }
   }
 
@@ -277,14 +282,14 @@
       s.t = rand(8, 16);
       if (S.shelters && Math.random() < Math.min(0.9, 0.35 + 0.2 * S.shelters)) {
         var sx = W * SHELTER_X[Math.floor(Math.random() * S.shelters)];
-        s.st = 'shelter'; s.tx = sx + rand(-12, 12) * k; s.ty = H * 0.92 + 3; return;
+        s.st = 'shelter'; s.tx = sx + rand(-12, 12) * k; s.ty = H * 0.738; return;
       }
       s.st = 'rest'; s.el.classList.add('napping'); return;
     }
-    if (r < 0.52 && S.care >= 60) { s.st = 'wander'; s.tx = W * 0.36 + rand(-20, 20) * k; s.ty = H * 0.915; s.t = 14; return; }
-    if (r < 0.64 && folk.length) { var w = pick(folk); s.st = 'wander'; s.tx = Math.max(30, Math.min(W - 30, w.x + rand(-40, 40) * k)); s.ty = H * rand(0.9, 0.95); s.t = 12; return; }
+    if (r < 0.52 && S.care >= 60) { s.st = 'wander'; s.tx = W * 0.36 + rand(-20, 20) * k; s.ty = H * 0.735; s.t = 14; return; }
+    if (r < 0.64 && folk.length) { var w = pick(folk); s.st = 'wander'; s.tx = Math.max(30, Math.min(W - 30, w.x + rand(-40, 40) * k)); s.ty = H * rand(0.715, 0.76); s.t = 12; return; }
     s.st = 'wander'; s.t = 14;
-    s.tx = Math.max(30, Math.min(W - 30, s.x + rand(-220, 220) * k)); s.ty = H * rand(0.895, 0.985);
+    s.tx = Math.max(30, Math.min(W - 30, s.x + rand(-220, 220) * k)); s.ty = H * rand(0.665, 0.76);
   }
   function strayArrive(s) {
     if (s.st === 'tobowl') { s.st = 'drink'; s.t = 7; s.thirst = 0; s.dir = s.bx > s.x ? 1 : -1; return; }
@@ -309,12 +314,12 @@
       s.t -= dt;
       var calm = s.st === 'wander' || s.st === 'idle' || s.st === 'rest' || s.st === 'shelter';
       // they notice a vehicle coming and step off the road to let it pass
-      if (calm && s.y > H * ROAD_EDGE) {
+      if (calm && s.y < H * B.tarBot) {
         var coming = veh.some(function (v) { var d = (s.x - v.x) * v.dir; return d > 0 && d < 300 * k; });
         // a dozing cow takes a moment to notice, and the traffic waits for it
         if (coming && !s.alert) s.alert = clock + (s.type === 'cow' ? rand(1.5, 4) : s.type === 'dog' ? rand(0.3, 1.5) : rand(0.2, 1)) * (s.st === 'rest' ? 1.6 : 1);
         if (!coming) s.alert = 0;
-        if (coming && clock >= s.alert) { s.alert = 0; s.st = 'clear'; s.tx = s.x + rand(-60, 60) * k; s.ty = H * rand(0.895, 0.915); s.sheltered = false; s.el.classList.remove('napping'); }
+        if (coming && clock >= s.alert) { s.alert = 0; s.st = 'clear'; s.tx = s.x + rand(-60, 60) * k; s.ty = H * rand(0.72, 0.735); s.sheltered = false; s.el.classList.remove('napping'); }
       }
       if (s.st === 'wander' || s.st === 'shelter' || s.st === 'clear' || s.st === 'tobowl') {
         var sp = s.speed * (s.thirst > 0.75 ? 0.6 : 1) * (s.st === 'clear' ? 3 : 1);
@@ -333,7 +338,7 @@
       } else if (s.st === 'drink') {
         if (s.t <= 0) { s.st = 'idle'; s.t = rand(2, 5); if (s.bowl) { s.bowl.remove(); s.bowl = null; } }
       }
-      s.y = Math.max(H * 0.89, Math.min(H * 0.99, s.y));
+      s.y = Math.max(H * 0.658, Math.min(H * 0.765, s.y));
       s.x = Math.max(16, Math.min(W - 16, s.x));
       placeStray(s);
     });
@@ -356,7 +361,7 @@
         if (sh.x < -60 || sh.x > W + 60) { sh.el.remove(); shooer = null; return; }
       }
       sh.el.__y = sh.y;
-      sh.el.setAttribute('transform', 'translate(' + sh.x.toFixed(1) + ' ' + sh.y.toFixed(1) + ') scale(' + (sh.dir * k * 0.95).toFixed(2) + ' ' + (k * 0.95).toFixed(2) + ')');
+      sh.el.setAttribute('transform', 'translate(' + sh.x.toFixed(1) + ' ' + sh.y.toFixed(1) + ') scale(' + (sh.dir * k * dp(sh.y)).toFixed(3) + ' ' + (k * dp(sh.y)).toFixed(3) + ')');
     } else if (nextShoo <= 0 && !core.still()) {
       nextShoo = rand(35, 60) * (1 + S.kind / 25 + S.care / 30);
       if (clock < S.until.cruel || Math.random() < (S.kind + S.care) / 150) { careForStrays(true); return; }
@@ -373,10 +378,10 @@
     var s = strays.slice().sort(function (a, b) { return b.thirst - a.thirst; })[0];
     if (!s) return false;
     // the volunteer sets the bowl on the pavement, not in the road, and the stray walks up to it
-    var bx = Math.max(40, Math.min(W - 40, s.x + rand(-60, 60) * k)), by = H * 0.917;
+    var bx = Math.max(40, Math.min(W - 40, s.x + rand(-60, 60) * k)), by = H * 0.735;
     s.st = 'tobowl'; s.t = 20; s.tx = bx - 28 * k; s.ty = by; s.bx = bx; s.el.classList.remove('napping'); s.sheltered = false;
     crewMember(bx + 34 * k, by + 2, 'bowl', 9000);
-    s.bowl = stand_(at(bx, by + 3, k, '<ellipse rx="11" ry="4" fill="#B5623F"/><ellipse cy="-1" rx="8.5" ry="2.6" fill="#8fcbcd"/>'), '', by + 3);
+    s.bowl = stand_(at(bx, by + 2, k * dp(by) * 1.2, '<ellipse rx="11" ry="4" fill="#B5623F"/><ellipse cy="-1" rx="8.5" ry="2.6" fill="#8fcbcd"/>'), '', by + 3);
     core.hearts(s.x, s.y - 40 * k);
     S.kind = Math.min(100, S.kind + 1);
     say(SAY.bowl); showMeter();
@@ -401,21 +406,21 @@
       } else if (c.st === 'cut') {
         c.t -= dt;
         S.crown[c.tree.i] = Math.max(0, S.crown[c.tree.i] - dt * 0.1); setCrown(c.tree);
-        if (Math.random() < dt * 3) core.flash('fx', at(c.tree.x + rand(-22, 22) * k, H * 0.8, k, '<g class="rise-in"><ellipse rx="6" ry="3" fill="#6e8a55"/></g>'), '', 900);
+        if (Math.random() < dt * 3) core.flash('fx', at(c.tree.x + rand(-22, 22) * k, H * 0.69, k, '<g class="rise-in"><ellipse rx="6" ry="3" fill="#6e8a55"/></g>'), '', 900);
         if (c.t <= 0) { c.st = 'go'; c.dir = c.x < W / 2 ? -1 : 1; }
       } else {
         c.x += c.dir * 38 * dt;
         if (c.x < -60 || c.x > W + 60) { c.el.remove(); crew = null; return; }
       }
       c.el.__y = c.y;
-      c.el.setAttribute('transform', 'translate(' + c.x.toFixed(1) + ' ' + c.y.toFixed(1) + ') scale(' + (c.dir * k * 0.95).toFixed(2) + ' ' + (k * 0.95).toFixed(2) + ')');
+      c.el.setAttribute('transform', 'translate(' + c.x.toFixed(1) + ' ' + c.y.toFixed(1) + ') scale(' + (c.dir * k * dp(c.y)).toFixed(3) + ' ' + (k * dp(c.y)).toFixed(2) + ')');
     } else if (nextPrune <= 0 && !core.still()) {
       nextPrune = rand(50, 80) * (1 + S.kind / 40);
       if (clock < S.until.prune) return;
       var full = trees.filter(function (t) { return S.crown[t.i] > 0.8; });
       if (!full.length) return;
       var tr = pick(full), left = tr.x > W / 2;
-      crew = { x: left ? tr.x + 240 * k : tr.x - 240 * k, y: H * 0.915, dir: left ? -1 : 1, st: 'come', tree: tr, t: 0 };
+      crew = { x: left ? tr.x + 240 * k : tr.x - 240 * k, y: H * 0.735, dir: left ? -1 : 1, st: 'come', tree: tr, t: 0 };
       crew.el = stand_('<rect x="-24" y="-66" width="50" height="70" fill="transparent"/>' + core.worker('saw'), 't-crew t-hit', crew.y);
     }
   }
@@ -442,7 +447,7 @@
     var p = S.plant / 100;
     if (p <= 0) return;
     var w = 112 * k, h = 42 * k, done = p >= 1;
-    back.insertAdjacentHTML('beforeend', '<g id="t-plant" class="' + (done ? 'done' : 'building') + '" transform="translate(' + (PIPE_X() + 18 * k).toFixed(1) + ' ' + (H * 0.715).toFixed(1) + ')">' +
+    back.insertAdjacentHTML('beforeend', '<g id="t-plant" class="' + (done ? 'done' : 'building') + '" transform="translate(' + (PIPE_X() + 18 * k).toFixed(1) + ' ' + (H * 0.77).toFixed(1) + ')">' +
       '<g style="transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(' + (0.15 + 0.85 * p).toFixed(3) + ')"><rect width="' + w + '" height="' + h + '" y="' + -h + '" fill="#cfd8d6"/><rect width="' + w + '" height="' + 7 * k + '" y="' + (-h - 6 * k) + '" fill="' + (done ? '#4b7a52' : '#8a9894') + '"/>' +
       '<circle cx="' + 30 * k + '" cy="' + -h + '" r="' + 15 * k + '" fill="#e4ecea" stroke="#9aa8a5" stroke-width="2"/><circle cx="' + 76 * k + '" cy="' + -h + '" r="' + 15 * k + '" fill="#e4ecea" stroke="#9aa8a5" stroke-width="2"/>' +
       '<rect x="' + 12 * k + '" y="' + -14 * k + '" width="' + 14 * k + '" height="' + 14 * k + '" fill="#8fb8c0"/></g>' +
@@ -453,7 +458,7 @@
     waterPointDrawn = false;
     if (S.care < 60 || !$('t-litter')) return;
     waterPointDrawn = true;
-    add('t-litter', at(W * 0.36, H * 0.92, k, '<rect x="-12" y="-9" width="24" height="9" rx="2" fill="#8a6b4a"/><ellipse cy="-9" rx="13" ry="3.6" fill="#8fcbcd"/>'));
+    add('t-litter', at(W * 0.36, H * 0.74, k * dp(H * 0.74) * 1.4, '<rect x="-12" y="-9" width="24" height="9" rx="2" fill="#8a6b4a"/><ellipse cy="-9" rx="13" ry="3.6" fill="#8fcbcd"/>'));
   }
   function buildPlant(b) {
     if (!rest(b, 'plant')) return;
@@ -469,7 +474,7 @@
     if (S.bins >= MORE_BINS.length) { say('There are bins all along the street now.'); return; }
     var x = W * MORE_BINS[S.bins];
     addBinEl(S.bins); S.bins++;
-    crewMember(Math.max(24, x - 30 * k), H * 0.9, 'bag');
+    crewMember(Math.max(24, x - 16 * k), H * 0.735, 'bag');
     S.kind = Math.min(100, S.kind + 0.5);
     say(SAY.bin); showMeter();
   }
@@ -479,8 +484,8 @@
     var f = MORE_TREES[S.planted];
     S.trees.push(f); S.crown.push(0); S.planted++;
     addTreeEl(S.trees.length - 1);
-    crewMember(Math.max(24, W * f - 30 * k), H * 0.93, 'spade');
-    core.hearts(W * f, H * 0.8);
+    crewMember(Math.max(24, W * f - 16 * k), H * 0.76, 'spade');
+    core.hearts(W * f, H * 0.69);
     S.kind = Math.min(100, S.kind + 1);
     say(SAY.tree); showMeter();
   }
@@ -489,19 +494,19 @@
     if (S.shelters >= SHELTER_X.length) { say(SAY.shelterFull); return; }
     var i = S.shelters++;
     addShelter(i);
-    crewMember(Math.max(24, W * SHELTER_X[i] - 46 * k), H * 0.93, 'spade');
-    core.hearts(W * SHELTER_X[i], H * 0.85);
+    crewMember(Math.max(24, W * SHELTER_X[i] - 26 * k), H * 0.76, 'spade');
+    core.hearts(W * SHELTER_X[i], H * 0.7);
     S.kind = Math.min(100, S.kind + 1.5);
     say(SAY.shelter); showMeter();
   }
   function vetCamp(b) {
     if (!rest(b, 'vet')) return;
-    var s = strays[0] || { x: W * 0.5, y: H * 0.96 }, was = S.care;
+    var s = strays[0] || { x: W * 0.5, y: H * 0.74 }, was = S.care;
     if (tent) tent.remove();
-    tent = stand_('<g class="arrive">' + at(s.x, Math.min(s.y, H * 0.925) + 2, k, '<path d="M-34 0 L0 -50 L34 0Z" fill="#f5efe6" stroke="#3f9a5a" stroke-width="2.5"/><rect x="-9" y="-26" width="18" height="4.4" fill="#3f9a5a"/><rect x="-2.2" y="-33" width="4.4" height="18" fill="#3f9a5a"/>') + '</g>');
+    tent = stand_('<g class="arrive">' + at(s.x, Math.max(H * 0.712, Math.min(s.y, H * 0.765)) + 2, k * dp(s.y) * 1.3, '<path d="M-34 0 L0 -50 L34 0Z" fill="#f5efe6" stroke="#3f9a5a" stroke-width="2.5"/><rect x="-9" y="-26" width="18" height="4.4" fill="#3f9a5a"/><rect x="-2.2" y="-33" width="4.4" height="18" fill="#3f9a5a"/>') + '</g>');
     var mine = tent; setTimeout(function () { mine.remove(); if (tent === mine) tent = null; }, 14000);
-    crewMember(Math.max(24, s.x - 56 * k), s.y + 4, 'bag', 12000);
-    crewMember(Math.min(W - 24, s.x + 56 * k), s.y + 6, 'bowl', 12000);
+    crewMember(Math.max(24, s.x - 30 * k), s.y + 3, 'bag', 12000);
+    crewMember(Math.min(W - 24, s.x + 30 * k), s.y + 4, 'bowl', 12000);
     strays.forEach(function (a) { a.thirst = 0; });
     S.care = Math.min(100, S.care + 15);
     S.kind = Math.min(100, S.kind + 2);
@@ -519,16 +524,16 @@
     if (!guideEls[name] && !core.still()) {
       var cast = PLACARDS[name].slice().sort(function () { return Math.random() - 0.5; });
       guideEls[name] = stand_('<g class="arrive">' + spots().map(function (p, i) {
-        return '<g class="held" style="animation-delay:-' + (i * 0.4).toFixed(1) + 's">' + at(p[0], p[1], k, core.marcher(cast[i % cast.length])) + '</g>';
+        return '<g class="held" style="animation-delay:-' + (i * 0.4).toFixed(1) + 's">' + at(p[0], p[1], k * dp(p[1]), core.marcher(cast[i % cast.length])) + '</g>';
       }).join('') + '</g>');
     }
     say(SAY[sayKey]); showMeter();
   }
   var SPOTS = {
-    litter: function () { return [[W * 0.1, H * 0.915], [W * 0.9, H * 0.905]]; },
-    dump: function () { var x = PIPE_X(); return [[x - 70 * k, H * 0.9], [x + 70 * k, H * 0.9]]; },
-    cruel: function () { var s = strays[0] ? strays[0].x : W * 0.5; return [[Math.max(40, s - 60 * k), H * 0.915], [Math.min(W - 40, s + 70 * k), H * 0.905]]; },
-    prune: function () { var t = trees[1] ? trees[1].x : W * 0.5; return [[t - 60 * k, H * 0.915], [t + 60 * k, H * 0.908]]; }
+    litter: function () { return [[W * 0.1, H * 0.735], [W * 0.9, H * 0.75]]; },
+    dump: function () { var x = PIPE_X(); return [[x - 36 * k, H * 0.74], [x + 36 * k, H * 0.74]]; },
+    cruel: function () { var s = strays[0] ? strays[0].x : W * 0.5; return [[Math.max(40, s - 34 * k), H * 0.735], [Math.min(W - 40, s + 38 * k), H * 0.75]]; },
+    prune: function () { var t = trees[1] ? trees[1].x : W * 0.5; return [[t - 34 * k, H * 0.735], [t + 34 * k, H * 0.75]]; }
   };
   function stepGuides() {
     Object.keys(S.until).forEach(function (name) {
@@ -638,7 +643,7 @@
     if (t.closest('.junk')) return ACTIONS.river(panel.querySelector('[data-town="river"]'));
     if (t.closest('.t-pipe')) return ACTIONS.dump();
     if (t.closest('.t-crew')) return ACTIONS.prune();
-    if (t.closest('.t-tree')) { var tr = trees.filter(function (q) { return q.el === t.closest('.t-tree'); })[0]; if (tr) { S.crown[tr.i] = Math.min(1, S.crown[tr.i] + 0.15); setCrown(tr); core.hearts(tr.x, H * 0.8); say('Trees need shade, water and a gentle hand.'); } return; }
+    if (t.closest('.t-tree')) { var tr = trees.filter(function (q) { return q.el === t.closest('.t-tree'); })[0]; if (tr) { S.crown[tr.i] = Math.min(1, S.crown[tr.i] + 0.15); setCrown(tr); core.hearts(tr.x, H * 0.69); say('Trees need shade, water and a gentle hand.'); } return; }
     var wk = t.closest('.t-walker');
     if (wk) {
       var w = folk.filter(function (q) { return q.el === wk; })[0];
@@ -656,7 +661,7 @@
     if (d) { d.open = view === 'town'; if (view === 'town') setTimeout(function () { d.scrollIntoView({ block: 'nearest' }); }, 50); }
   });
 
-  window.keTown = { roadAnimals: function () { return strays.filter(function (s) { return s.y > H * ROAD_EDGE && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
+  window.keTown = { roadAnimals: function () { return strays.filter(function (s) { return s.y < H * B.tarBot && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
 
   core.on('built', buildTown);
   core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.trees = [.08, .52, .9]; S.planted = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
