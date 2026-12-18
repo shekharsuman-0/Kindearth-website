@@ -110,7 +110,7 @@
     truck:     { at: [0.5, 0.672],  gauge: 'land',  leave: 70,  exit: 760,  art: 'logTruck', crew: [[-100, 'saw'], [72, 'axe']] },
     digger:    { at: [0.8, 0.645],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger', crew: [[-128, 'shovel'], [64, 'axe']] },
     dredger:   { at: [0.6, 0.812],  gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.9 },
-    sandtruck: { at: [0.14, 0.94],  gauge: 'water', leave: 70,  exit: -620, art: 'sandTruck', crew: [[-96, 'shovel'], [78, 'crate']] }
+    sandtruck: { at: [0.12, 0.7],  gauge: 'water', leave: 70,  exit: -620, art: 'sandTruck', crew: [[-96, 'shovel'], [78, 'crate']] }
   };
   var block = {};
   var health = function (gauge) { return gauge === 'land' ? landH : waterH; };
@@ -183,7 +183,7 @@
     var prey = actors.filter(function (a) { return a.kind === 'walk' && a.state !== 'gone'; });
     if (!prey.length) return;
     var target = pick(prey), fromRight = target.x < W / 2;
-    var p = { x: fromRight ? W + 50 : -50, y: Math.min(H * 0.985, target.y + 8), dir: fromRight ? -1 : 1, stage: 'sneak', t: 0, target: target };
+    var p = { x: fromRight ? W + 50 : -50, y: Math.min(H * 0.925, target.y + 8), dir: fromRight ? -1 : 1, stage: 'sneak', t: 0, target: target };
     p.el = add('march', '<rect x="-26" y="-62" width="70" height="66" fill="transparent"/>' + ART.poacher, 'poacher');
     poachers.push(p);
     placePoacher(p);
@@ -232,7 +232,7 @@
     if (!patrolEls.length) {
       var cast = SIGNS.wild.slice().sort(function () { return Math.random() - 0.5; });
       [0.05, 0.95].forEach(function (fx, j) {
-        patrolEls.push(add('march', '<g class="arrive"><g class="held">' + at(W * fx + (j ? -34 : 34) * k, H * 0.965, k, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + at(W * fx, H * 0.945, k, marcher(cast[j + 2])) + '</g></g>'));
+        patrolEls.push(add('march', '<g class="arrive"><g class="held">' + at(W * fx + (j ? -34 : 34) * k, H * 0.918, k, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + at(W * fx, H * 0.945, k, marcher(cast[j + 2])) + '</g></g>'));
       });
     }
     status.textContent = V.say('patrol', state());
@@ -261,7 +261,7 @@
 
   /* ---------- litter on the land, the clean-up boat, and visitors ---------- */
   var LANDLITTER = 16, ground = [], boat = null, tidied = 0;
-  var groundSpot = function () { return Math.random() < 0.6 ? [rand(24, W - 24), H * rand(0.9, 0.985)] : [rand(24, W - 24), H * rand(0.58, 0.7)]; };
+  var groundSpot = function () { return Math.random() < 0.6 ? [rand(24, W - 24), H * rand(0.896, 0.924)] : [rand(24, W - 24), H * rand(0.58, 0.7)]; };
   function addGround(x, y, extra) {
     var kind = pick(['bottle', 'bag', 'can', 'bottle', 'bag']);
     var g = add('ground', at(x, y, k * 0.8, '<g class="sprout"><circle r="20" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kind] + '</g></g>'), 'trash');
@@ -289,7 +289,7 @@
     if (!item || !take(item)) { status.textContent = 'The land is clear of litter right now. Keep it that way.'; return; }
     tidied++;
     landH = Math.min(FOREST_FULL, landH + 0.6);
-    volunteer(Math.max(20, item.x - 26), Math.min(H * 0.99, item.y + 4), 'bag');
+    volunteer(Math.max(20, item.x - 26), Math.min(H * 0.925, item.y + 4), 'bag');
     refillGround();
     var news = arrivals(LAND, landH);
     status.textContent = news || V.say('tidy', state());
@@ -352,7 +352,7 @@
     var kinds = ['influencer', 'vlogger', 'traveller'].sort(function () { return Math.random() - 0.5; }).slice(0, Math.random() < 0.5 ? 2 : 3);
     var fromLeft = Math.random() < 0.5;
     kinds.forEach(function (kind, i) {
-      var m = { kind: kind, dir: fromLeft ? 1 : -1, x: fromLeft ? -50 - i * 46 : W + 50 + i * 46, y: H * rand(0.935, 0.975), stopX: W * (fromLeft ? 0.22 + 0.17 * i : 0.78 - 0.17 * i) + rand(-14, 14), stage: 'walk', t: 0, item: null };
+      var m = { kind: kind, dir: fromLeft ? 1 : -1, x: fromLeft ? -50 - i * 46 : W + 50 + i * 46, y: H * rand(0.9, 0.924), stopX: W * (fromLeft ? 0.22 + 0.17 * i : 0.78 - 0.17 * i) + rand(-14, 14), stage: 'walk', t: 0, item: null };
       m.el = add('march', tourist(kind), 'tourist');
       tourists.push(m);
       placeTourist(m);
@@ -379,7 +379,7 @@
     paint();
   }
   function litterNow(m) {
-    m.item = addGround(Math.max(20, Math.min(W - 20, m.x + m.dir * 22 * k)), Math.min(H * 0.99, m.y + 4), true);
+    m.item = addGround(Math.max(20, Math.min(W - 20, m.x + m.dir * 22 * k)), Math.min(H * 0.925, m.y + 4), true);
     landH = Math.max(0, landH - 1.2);
     status.textContent = V.say('tourLitter', state());
     m.stage = 'wait'; m.t = 7;
@@ -418,7 +418,7 @@
     if (!guideEls.length) {
       var cast = TOURSIGNS.slice().sort(function () { return Math.random() - 0.5; });
       [0.07, 0.93].forEach(function (fx, j) {
-        guideEls.push(add('march', '<g class="arrive"><g class="held">' + at(W * fx + (j ? -30 : 30) * k, H * 0.97, k, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + at(W * fx, H * 0.95, k, marcher(cast[j + 2])) + '</g></g>'));
+        guideEls.push(add('march', '<g class="arrive"><g class="held">' + at(W * fx + (j ? -30 : 30) * k, H * 0.918, k, marcher(cast[j])) + '</g><g class="held" style="animation-delay:-.5s">' + at(W * fx, H * 0.904, k, marcher(cast[j + 2])) + '</g></g>'));
       });
     }
     status.textContent = V.say('guide', state());
@@ -554,7 +554,7 @@
       '<g id="slick" fill="#3d3526"></g><g id="shine" fill="none" stroke="#e8f4f3" stroke-width="2.5" stroke-linecap="round"></g>' +
       '<g id="lilies"></g><g id="water-life"></g><g id="litter"></g><g id="town-mid" class="tw"></g><g id="river-boat"></g>' +
       '<g id="fgf" class="fg"><path id="bank" d="M0 ' + H * 0.87 + ' C' + m(0.14, 0.84) + ' ' + m(0.22, 0.84) + ' ' + m(0.42, 0.87) + ' S' + m(0.8, 0.84) + ' ' + m(1, 0.87) + ' V' + H + ' H0Z"/>' +
-      '<g id="bank-green"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g></g><g id="town-front" class="tw"></g><g id="air"></g>' +
+      '<g id="bank-green"></g><g id="road-f"></g><g id="ground"></g><g id="machines2"></g><g id="animals"></g><g id="people"></g><g id="march"></g></g><g id="traffic" class="wd"></g><g id="town-front" class="tw"></g><g id="air"></g>' +
       '<rect id="haze" width="' + W + '" height="' + H + '" fill="#8a7a62"/>' +
       '<g id="smog"></g><g id="wind" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></g>' +
       '<rect id="tint" width="' + W + '" height="' + H + '" opacity="0" style="pointer-events:none"/><g id="weather" style="pointer-events:none"></g><g id="fx"></g>';
@@ -618,19 +618,19 @@
   // kind: walk and fly cross the scene, swim drifts with the river, perch visits one spot for a while
   var SPECIES = {
     bird:      { when: 'day', kind: 'fly',   art: 'bird',      s: 1,    speed: 42, y: [0.08, 0.3],   max: 5, group: 2 },
-    butterfly: { when: 'day', kind: 'fly',   art: 'butterfly', s: 1,    speed: 16, y: [0.45, 0.92],  max: 3 },
+    butterfly: { when: 'day', kind: 'fly',   art: 'butterfly', s: 1,    speed: 16, y: [0.45, 0.86],  max: 3 },
     parrot:    { when: 'day', kind: 'fly',   art: 'parrot',    s: 0.95, speed: 38, y: [0.22, 0.44],  max: 2, group: 2 },
     hornbill:  { when: 'day', kind: 'fly',   art: 'hornbill',  s: 1,    speed: 32, y: [0.18, 0.38],  max: 1 },
     kingfisher:{ when: 'day', kind: 'fly',   art: 'kingfisher',s: 0.9,  speed: 55, y: [0.62, 0.72],  max: 1 },
-    rabbit:    { when: 'day', kind: 'walk',  art: 'rabbit',    s: 0.9,  speed: 26, y: [0.92, 0.99],  max: 2, hop: true },
-    squirrel:  { when: 'day', kind: 'walk',  art: 'squirrel',  s: 0.85, speed: 30, y: [0.93, 0.99],  max: 1, hop: true },
-    deer:      { kind: 'walk',  art: 'deer',      s: 1,    speed: 19, y: [0.91, 0.97],  max: 2 },
-    fawn:      { when: 'day', kind: 'walk',  art: 'deer',      s: 0.55, speed: 19, y: [0.94, 0.99],  max: 1 },
-    peacock:   { when: 'day', kind: 'walk',  art: 'peacock',   s: 1,    speed: 12, y: [0.93, 0.98],  max: 1 },
-    fox:       { kind: 'walk',  art: 'fox',       s: 0.95, speed: 24, y: [0.91, 0.98],  max: 1 },
-    monkey:    { when: 'day', kind: 'walk',  art: 'monkey',    s: 0.9,  speed: 22, y: [0.93, 0.99],  max: 1 },
-    elephant:  { kind: 'walk',  art: 'elephant',  s: 1,    speed: 11, y: [0.95, 0.985], max: 2 },
-    tiger:     { kind: 'walk',  art: 'tiger',     s: 0.9,  speed: 17, y: [0.92, 0.96],  max: 1 },
+    rabbit:    { when: 'day', kind: 'walk',  art: 'rabbit',    s: 0.9,  speed: 26, y: [0.898, 0.924],  max: 2, hop: true },
+    squirrel:  { when: 'day', kind: 'walk',  art: 'squirrel',  s: 0.85, speed: 30, y: [0.898, 0.924],  max: 1, hop: true },
+    deer:      { kind: 'walk',  art: 'deer',      s: 1,    speed: 19, y: [0.898, 0.924],  max: 2 },
+    fawn:      { when: 'day', kind: 'walk',  art: 'deer',      s: 0.55, speed: 19, y: [0.898, 0.924],  max: 1 },
+    peacock:   { when: 'day', kind: 'walk',  art: 'peacock',   s: 1,    speed: 12, y: [0.898, 0.924],  max: 1 },
+    fox:       { kind: 'walk',  art: 'fox',       s: 0.95, speed: 24, y: [0.898, 0.924],  max: 1 },
+    monkey:    { when: 'day', kind: 'walk',  art: 'monkey',    s: 0.9,  speed: 22, y: [0.898, 0.924],  max: 1 },
+    elephant:  { kind: 'walk',  art: 'elephant',  s: 1,    speed: 11, y: [0.898, 0.924], max: 2 },
+    tiger:     { kind: 'walk',  art: 'tiger',     s: 0.9,  speed: 17, y: [0.898, 0.924],  max: 1 },
     heron:     { kind: 'walk',  art: 'heron',     s: 0.95, speed: 8,  y: [0.87, 0.89],  max: 1 },
     treeMonkey:{ when: 'day', kind: 'perch', art: 'monkey',    s: 0.65, y: [0.54, 0.62], max: 1, name: 'monkey' },
     owl:       { kind: 'perch', art: 'owl',       s: 0.75, y: [0.52, 0.58], max: 1 },
@@ -651,10 +651,10 @@
     moth:      { kind: 'fly',  art: 'moth',      s: 1,    speed: 15, y: [0.45, 0.9],   max: 3 },
     bat:       { kind: 'fly',  art: 'bat',       s: 0.9,  speed: 58, y: [0.14, 0.42],  max: 5, group: 3 },
     owlFly:    { kind: 'fly',  art: 'owlFly',    s: 0.9,  speed: 30, y: [0.3, 0.46],   max: 1, name: 'owl' },
-    hedgehog:  { kind: 'walk', art: 'hedgehog',  s: 1,    speed: 13, y: [0.93, 0.99],  max: 2 },
-    porcupine: { kind: 'walk', art: 'porcupine', s: 0.95, speed: 12, y: [0.93, 0.98],  max: 1 },
-    wolf:      { kind: 'walk', art: 'wolf',      s: 0.95, speed: 22, y: [0.91, 0.97],  max: 2 },
-    leopard:   { kind: 'walk', art: 'leopard',   s: 0.95, speed: 18, y: [0.92, 0.97],  max: 1 },
+    hedgehog:  { kind: 'walk', art: 'hedgehog',  s: 1,    speed: 13, y: [0.898, 0.924],  max: 2 },
+    porcupine: { kind: 'walk', art: 'porcupine', s: 0.95, speed: 12, y: [0.898, 0.924],  max: 1 },
+    wolf:      { kind: 'walk', art: 'wolf',      s: 0.95, speed: 22, y: [0.898, 0.924],  max: 2 },
+    leopard:   { kind: 'walk', art: 'leopard',   s: 0.95, speed: 18, y: [0.898, 0.924],  max: 1 },
     crocodile: { kind: 'swim', art: 'crocodile', s: 1,    speed: 8,  y: [0.79, 0.83],  max: 1 }
   };
   Object.keys(NIGHT).forEach(function (n) { NIGHT[n].when = 'night'; SPECIES[n] = NIGHT[n]; });
@@ -965,7 +965,7 @@
       if (seasonT >= SEASON_LEN) setSeason((seasonIdx + 1) % SEASONS.length);
     }
     bloomT += dt; growT += dt;
-    if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.9, 0.995)); }
+    if (bloomT > 9) { bloomT = 0; if (seasonId() === 'spring' && landH > 3) greenery(rand(10, W - 10), H * rand(0.896, 0.924)); }
     if (growT > 6) { growT = 0; if (seasonId() === 'monsoon' && landH / FOREST_FULL >= 0.35) ripen(2); }
     fireCheck += dt;
     if (fireCheck > 8) { fireCheck = 0; maybeFire(); }
@@ -1190,8 +1190,8 @@
     ripen(3);
     // green spreads across the land and along the near bank with every planting
     grass(rand(0, W), H * rand(0.55, 0.715), 0.6);
-    if (planted % 2) grass(x != null && y > H * 0.87 ? x : rand(0, W), H * rand(0.9, 0.99), 0.8);
-    if (planted % 3 === 0) greenery(rand(10, W - 10), H * rand(0.9, 0.995));
+    if (planted % 2) grass(x != null && y > H * 0.87 ? x : rand(0, W), H * rand(0.896, 0.924), 0.8);
+    if (planted % 3 === 0) greenery(rand(10, W - 10), H * rand(0.896, 0.924));
     var news = arrivals(LAND, landH);
     status.textContent = news || V.say('plant', state());
     paint();
@@ -1226,7 +1226,7 @@
     planted = 0; cleaned = 0; landH = 0; waterH = 0; block = {}; arrived = {}; actors = []; poachers = []; patrolEls = []; patrolUntil = 0; patrolShown = -1; clock = 0; sincePoach = 0; seasonIdx = -1; seasonT = 0; seasonPin = false; seasonSel.value = 'auto'; fire = null; fireBtn.hidden = true; leftFor = {}; svg.classList.remove('muddy'); autoStood = { land: false, water: false, guide: false }; tourists = []; guideEls = []; guideUntil = 0; guideShown = -1; sinceTour = 0; nextTour = 25; boat = null; shown = { land: -1, water: -1 };
     paint();
     status.textContent = 'Smoke in the air, machines on the land and in the river, litter in the water. Volunteers are here: plant, clean, and stand up to whoever is harming it.';
-    volunteer(W * 0.44, H * 0.95, 'spade');
+    volunteer(W * 0.44, H * 0.915, 'spade');
     volunteer(W * 0.62, H * 0.885, 'net');
   }
 

@@ -76,17 +76,19 @@
   var PIPE_X = function () { return W * 0.28 + 34 * k; };
   var LAMPS = [.12, .45, .78], BINS = [.2, .66], MORE_BINS = [.34, .8, .03, .58, .93, .28], MORE_TREES = [.2, .35, .66, .8, .96, .03, .43, .73];
   function addTreeEl(i) {
-    var g = add('t-props', at(W * S.trees[i], H * 0.912, k, TREE(i)));
+    var g = add('t-props', at(W * S.trees[i], H * 0.924, k, TREE(i)));
     var t = { el: g.querySelector('.t-tree'), crown: g.querySelector('.crown'), x: W * S.trees[i], i: i };
     trees[i] = t; setCrown(t);
   }
-  function addBinEl(i) { add('t-props', at(W * MORE_BINS[i], H * 0.9, k, BIN(false))); }
+  function addBinEl(i) { add('t-props', at(W * MORE_BINS[i], H * 0.915, k, BIN(false))); }
 
   function buildTown() {
     var d = core.dims(); W = d.W; H = d.H; k = d.k;
     var back = $('town-back'), mid = $('town-mid'), front = $('town-front');
     if (!back) return;
     folk = []; strays = []; trees = []; crew = null; shooer = null; guideEls = {};
+    var rf = $('road-f');
+    if (rf) rf.innerHTML = '<rect y="' + H * 0.93 + '" width="' + W + '" height="' + (H * 0.07 + 2) + '" fill="#6b6760"/><path d="M0 ' + H * 0.968 + ' H' + W + '" stroke="#d9d2c3" stroke-width="3" stroke-dasharray="26 22"/><rect y="' + H * 0.928 + '" width="' + W + '" height="3" fill="#8f8270"/>';
     var px = PIPE_X();
     back.innerHTML = '<path d="M0 ' + H * 0.63 + ' Q' + W * 0.5 + ' ' + H * 0.6 + ' ' + W + ' ' + H * 0.63 + ' V' + H * 0.8 + ' H0Z" fill="#b8a98f"/>' + BUILDINGS.map(building).join('') +
       '<g class="t-pipe t-hit"><rect x="' + (px - 6 * k) + '" y="' + H * 0.662 + '" width="' + 12 * k + '" height="' + H * 0.06 + '" fill="#7d7f80"/><rect x="' + (px - 9 * k) + '" y="' + H * 0.708 + '" width="' + 18 * k + '" height="' + 7 * k + '" rx="2" fill="#5d5f60"/><rect x="' + (px - 16 * k) + '" y="' + H * 0.62 + '" width="' + 32 * k + '" height="' + 50 * k + '" fill="transparent"/></g>';
@@ -94,11 +96,11 @@
       [0, 1, 2].map(function (n) { return '<circle class="drip" style="animation-delay:-' + n * 0.45 + 's" cx="' + px + '" cy="' + H * 0.722 + '" r="' + 3.4 * k + '"/>'; }).join('') + '</g>';
     var posts = '';
     for (var x = 8; x < W; x += 38 * k) posts += 'M' + x.toFixed(0) + ' ' + H * 0.836 + ' V' + H * 0.872;
-    var props = '<rect y="' + H * 0.915 + '" width="' + W + '" height="' + (H * 0.085 + 2) + '" fill="#6b6760"/><path d="M0 ' + H * 0.968 + ' H' + W + '" stroke="#d9d2c3" stroke-width="3" stroke-dasharray="26 22"/>' +
-      '<rect y="' + H * 0.872 + '" width="' + W + '" height="' + H * 0.046 + '" fill="#b9ab97"/><rect y="' + H * 0.913 + '" width="' + W + '" height="3" fill="#8f8270"/>' +
+    var props = '<rect y="' + H * 0.93 + '" width="' + W + '" height="' + (H * 0.07 + 2) + '" fill="#6b6760"/><path d="M0 ' + H * 0.968 + ' H' + W + '" stroke="#d9d2c3" stroke-width="3" stroke-dasharray="26 22"/>' +
+      '<rect y="' + H * 0.872 + '" width="' + W + '" height="' + H * 0.06 + '" fill="#b9ab97"/><rect y="' + H * 0.928 + '" width="' + W + '" height="3" fill="#8f8270"/>' +
       '<path d="' + posts + ' M0 ' + H * 0.842 + ' H' + W + '" stroke="#5b4a3a" stroke-width="3" fill="none"/>' +
-      LAMPS.map(function (f) { return '<g transform="translate(' + W * f + ' ' + H * 0.912 + ')"><rect x="-2" y="' + -92 * k + '" width="4" height="' + 92 * k + '" fill="#4a3728"/><path d="M0 ' + -92 * k + ' h' + 14 * k + '" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="' + 14 * k + '" cy="' + -88 * k + '" r="' + 5 * k + '"/></g>'; }).join('') +
-      BINS.map(function (f, i) { return at(W * f, H * 0.9, k, BIN(i === 1)); }).join('') +
+      LAMPS.map(function (f) { return '<g transform="translate(' + W * f + ' ' + H * 0.924 + ')"><rect x="-2" y="' + -92 * k + '" width="4" height="' + 92 * k + '" fill="#4a3728"/><path d="M0 ' + -92 * k + ' h' + 14 * k + '" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="' + 14 * k + '" cy="' + -88 * k + '" r="' + 5 * k + '"/></g>'; }).join('') +
+      BINS.map(function (f, i) { return at(W * f, H * 0.915, k, BIN(i === 1)); }).join('') +
       '';
     front.innerHTML = '<g id="t-props">' + props + '</g><g id="t-litter"></g><g id="t-strays"></g><g id="t-folk"></g><g id="t-guides"></g>';
     S.trees.forEach(function (f, i) { addTreeEl(i); });
@@ -111,7 +113,7 @@
     var n = core.lite() ? 4 : 7;
     for (var i = 0; i < n; i++) newWalker(i, n);
     [['dog', DOG, 1, 0.6], ['cat', CAT, 0.9, 0.3], ['cow', COW, 1.1, 0.8]].forEach(function (a) {
-      var s = { type: a[0], x: W * a[3] * rand(0.8, 1), y: H * rand(0.945, 0.985), dir: Math.random() < 0.5 ? 1 : -1, speed: a[0] === 'cow' ? 6 : a[0] === 'cat' ? 11 : 14, st: 'wander', t: rand(3, 8), s: k * a[2], bowl: null, thirst: rand(0, 0.4) };
+      var s = { type: a[0], x: W * a[3] * rand(0.8, 1), y: H * rand(0.95, 0.985), dir: Math.random() < 0.5 ? 1 : -1, speed: a[0] === 'cow' ? 6 : a[0] === 'cat' ? 11 : 14, st: 'wander', t: rand(3, 8), s: k * a[2], bowl: null, thirst: rand(0, 0.4) };
       s.el = add('t-strays', '<rect x="-34" y="-62" width="76" height="66" fill="transparent"/>' + a[1], 't-stray t-hit');
       strays.push(s); placeStray(s); tagStray(s);
     });
@@ -124,7 +126,7 @@
     return '<rect x="-24" y="-66" width="50" height="70" fill="transparent"/>' + core.person('') + '<g class="hi">' + at(15, -24, 0.55, ART[pick(['bottle', 'bag', 'can'])]) + '</g>';
   }
   function newWalker(i, n) {
-    var w = { x: (i + 0.5) / n * W + rand(-20, 20), y: H * rand(0.9, 0.955), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(16, 28), st: 'walk', t: 0, has: true };
+    var w = { x: (i + 0.5) / n * W + rand(-20, 20), y: H * rand(0.894, 0.925), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(16, 28), st: 'walk', t: 0, has: true };
     w.el = add('t-folk', walkerMarkup(), 't-walker t-hit');
     w.hi = w.el.querySelector('.hi');
     folk.push(w); placeFolk(w);
@@ -308,7 +310,7 @@
       var full = trees.filter(function (t) { return S.crown[t.i] > 0.8; });
       if (!full.length) return;
       var tr = pick(full), left = tr.x > W / 2;
-      crew = { x: left ? tr.x + 240 * k : tr.x - 240 * k, y: H * 0.93, dir: left ? -1 : 1, st: 'come', tree: tr, t: 0 };
+      crew = { x: left ? tr.x + 240 * k : tr.x - 240 * k, y: H * 0.915, dir: left ? -1 : 1, st: 'come', tree: tr, t: 0 };
       crew.el = add('t-folk', '<rect x="-24" y="-66" width="50" height="70" fill="transparent"/>' + core.worker('saw'), 't-crew t-hit');
     }
   }
@@ -436,7 +438,7 @@
     if (!$('fgb')) return;
     var town = view === 'town';
     if (instant) svg.classList.add('no-pan');
-    [$('fgb'), $('fgf')].forEach(function (g) { g.style.transform = 'translateX(' + (town ? -W : 0) + 'px)'; });
+    [$('fgb'), $('fgf'), $('traffic')].forEach(function (g) { if (g) g.style.transform = 'translateX(' + (town ? -W : 0) + 'px)'; });
     ['town-back', 'town-mid', 'town-front'].forEach(function (id) { $(id).style.transform = 'translateX(' + (town ? 0 : W * 0.9) + 'px)'; });
     if (instant) { svg.getBoundingClientRect(); svg.classList.remove('no-pan'); }
   }
