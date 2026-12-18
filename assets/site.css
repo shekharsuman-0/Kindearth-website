@@ -783,3 +783,9 @@ html.game-lite .game *{ animation:none !important; }
 .game .scared{ filter:saturate(.6); }
 @media (prefers-reduced-motion:reduce){ .game .fg,.game .tw{ transition:none; } .game .puff,.game .plume,.game .drip,.game .tail-wag,.game .stray-body,.pan-right{ animation:none; } }
 html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
+
+/* the town, step 2 */
+.game .thirst-drop,.game .collar{ opacity:0; }
+.game .thirsty .thirst-drop{ opacity:1; animation:bob 1.2s ease-in-out infinite alternate; }
+.game .collared .collar{ opacity:1; }
+.game .treated .plume,.game .treated .drip{ fill:#8fcbcd; }

@@ -1093,7 +1093,7 @@
 
   /* ---------- the look of things ---------- */
   function paint() {
-    var land = Math.min(1, landH / FOREST_FULL), water = Math.min(1, waterH / RIVER_FULL), air = (land + water) / 2;
+    var land = Math.min(1, landH / FOREST_FULL), water = Math.min(1, waterH / RIVER_FULL), air = Math.max(0, (land + water) / 2 - (window.keTownSmog || 0));
     var set = function (id, colour) { $(id).style.fill = colour; };
     var night = isNight();
     var tone = function (id, day, dark, t) { var c = night ? dark : day; set(id, mix(c[0], c[1], t)); };

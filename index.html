@@ -107,8 +107,8 @@
       <p class="grow-goal" aria-live="polite"></p>
       <div class="stage-scene">
         <div class="fact" role="status" hidden><button type="button" class="fact-close" aria-label="Close">×</button><strong class="fact-title"></strong> <span class="fact-text"></span></div>
-        <button type="button" class="pan-tab pan-right" data-grow="pan-town" aria-label="Go to the town"><span aria-hidden="true">Town ›</span></button>
-        <button type="button" class="pan-tab pan-left" data-grow="pan-forest" aria-label="Back to the forest"><span aria-hidden="true">‹ Forest</span></button>
+        <button type="button" class="pan-tab pan-right" data-grow="pan-town" aria-label="Go to the town"><span aria-hidden="true" data-t>Town ›</span></button>
+        <button type="button" class="pan-tab pan-left" data-grow="pan-forest" aria-label="Back to the forest"><span aria-hidden="true" data-t>‹ Forest</span></button>
         <svg class="game" role="img" aria-label="A damaged forest and river under smoky air. Volunteers plant trees, clean the water and stand up to bulldozers, sand miners and poachers, and nature slowly recovers."></svg>
       </div>
       <div class="grow-actions">
@@ -131,6 +131,10 @@
           <button type="button" data-town="street">Clean the street</button>
           <button type="button" data-town="river">Clean the river</button>
           <button type="button" data-town="care">Care for the strays</button>
+          <button type="button" data-town="vet">Vet camp</button>
+          <button type="button" data-town="bins">Put up bins</button>
+          <button type="button" data-town="tree">Plant a street tree</button>
+          <button type="button" data-town="plant">Build a treatment plant</button>
         </div>
         <div class="action-group stand" data-view="town" role="group" aria-label="Stand up for the town">
           <span class="action-title">Stand up for kindness</span>
@@ -149,16 +153,6 @@
           </div>
           <section class="learn-week"><h4>This week, do one real thing</h4><p class="week-text"></p><button type="button" data-grow="week">Show me another</button></section>
           <p class="learn-intro">Everything you stopped in the game also happens in real life. Here is why it matters, what any of us can do, and who to tell. This is general guidance written with India in mind: laws, offices and phone numbers differ from place to place, so check the official website of your own local authority. KindEarth is not a government body. Never confront anyone, and never put yourself in danger. Note the place and time, take photos from a safe distance, and report.</p>
-
-        <details class="learn-topic" id="learn-town">
-          <summary>Our towns, our rivers and our street animals</summary>
-          <h4>Why it matters</h4>
-          <p>Most of the harm to rivers and animals is made by people, and most of it is in towns: litter that washes into drains, sewage and waste water that run straight into a river, street animals that are shooed, starved or hurt, and city trees cut back so hard that they die. The good news is that it is just as made by people to turn around, and it often starts with one neighbour.</p>
-          <h4>What you can do</h4>
-          <ul><li>Use a bin, carry your rubbish home, and separate dry and wet waste.</li><li>Never throw anything into a river, a drain or over a railing, and ask kindly if you see someone do it.</li><li>Keep a bowl of fresh water out for street animals in hot weather, and never hit, chase or hurt them.</li><li>Do not feed animals leftovers that can harm them. Take an injured animal to a vet or a rescue you trust.</li><li>If a tree near you is being cut back very hard, ask what the work is for and tell the local authority.</li><li>Plant and water a native tree outside your home or building, with the permission of your society or local body.</li></ul>
-          <h4>Who to approach</h4>
-          <ul><li>Your municipal corporation or local body for litter, blocked drains and city trees.</li><li>The Swachhata app run by India's government, for complaints about garbage.</li><li>The State Pollution Control Board when a drain or a factory is putting sewage or waste into a river.</li><li>A local animal welfare organisation or the Animal Welfare Board of India for cruelty to animals. Cruelty to animals is an offence under India's Prevention of Cruelty to Animals Act, 1960.</li><li>The forest department or the local tree officer when trees are being cut or cut back illegally or harshly.</li></ul>
-        </details>
 
         <details class="learn-topic" id="learn-forest">
           <summary>Illegal logging and clearing forests</summary>
@@ -207,6 +201,15 @@
           <ul><li>Take all your litter home, including fruit peels and tissues.</li><li>Stay on the trail and keep to marked paths.</li><li>Never feed wild animals, and keep a respectful distance for photos and videos.</li><li>Keep noise low, and leave drones and speakers at home near wildlife.</li><li>Leave plants, rocks, shells and feathers where they are. Take only photos, leave only footprints.</li><li>If you film or post about a place, show people how to look after it too.</li></ul>
           <h4>Who to approach</h4>
           <ul><li>The staff of the park or forest, or the local forest department, if you see harm or someone in trouble.</li><li>Your local municipal body if a public place is full of litter.</li></ul>
+        </details>
+        <details class="learn-topic" id="learn-town">
+          <summary>Our towns, our rivers and our street animals</summary>
+          <h4>Why it matters</h4>
+          <p>Most of the harm to rivers and animals is made by people, and most of it is in towns: litter that washes into drains, sewage and waste water that run straight into a river, street animals that are shooed, starved or hurt, and city trees cut back so hard that they die. The good news is that it is just as made by people to turn around, and it often starts with one neighbour.</p>
+          <h4>What you can do</h4>
+          <ul><li>Use a bin, carry your rubbish home, and separate dry and wet waste.</li><li>Never throw anything into a river, a drain or over a railing, and ask kindly if you see someone do it.</li><li>Keep a bowl of fresh water out for street animals in hot weather, and never hit, chase or hurt them.</li><li>Do not feed animals leftovers that can harm them. Take an injured animal to a vet or a rescue you trust.</li><li>If a tree near you is being cut back very hard, ask what the work is for and tell the local authority.</li><li>Plant and water a native tree outside your home or building, with the permission of your society or local body.</li></ul>
+          <h4>Who to approach</h4>
+          <ul><li>Your municipal corporation or local body for litter, blocked drains and city trees.</li><li>The Swachhata app run by India's government, for complaints about garbage.</li><li>The State Pollution Control Board when a drain or a factory is putting sewage or waste into a river.</li><li>A local animal welfare organisation or the Animal Welfare Board of India for cruelty to animals. Cruelty to animals is an offence under India's Prevention of Cruelty to Animals Act, 1960.</li><li>The forest department or the local tree officer when trees are being cut or cut back illegally or harshly.</li></ul>
         </details>
         </div>
       </div>
