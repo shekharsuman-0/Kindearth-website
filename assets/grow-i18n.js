@@ -8,6 +8,7 @@
 
   var UI = {
     hi: {
+      'The new tree is in. The dry street trees are greening, and the dead one has new leaves.': 'नया पेड़ लग गया। सूखे सड़क के पेड़ हरे हो रहे हैं, और मरे हुए पेड़ में नए पत्ते आ गए हैं।',
       'Town health': 'शहर का स्वास्थ्य',
       'well': 'स्वस्थ',
       'Sick': 'बीमार',
@@ -103,6 +104,7 @@
       'Fresh air. Healthy forests and rivers do this for everyone, all the time.': 'ताज़ा हवा। स्वस्थ जंगल और नदियाँ यह सबके लिए, हमेशा करते हैं।'
     },
     pa: {
+      'The new tree is in. The dry street trees are greening, and the dead one has new leaves.': 'ਨਵਾਂ ਰੁੱਖ ਲੱਗ ਗਿਆ। ਸੁੱਕੇ ਸੜਕ ਦੇ ਰੁੱਖ ਹਰੇ ਹੋ ਰਹੇ ਹਨ, ਅਤੇ ਮਰੇ ਹੋਏ ਰੁੱਖ ਵਿੱਚ ਨਵੇਂ ਪੱਤੇ ਆ ਗਏ ਹਨ।',
       'Town health': 'ਸ਼ਹਿਰ ਦੀ ਸਿਹਤ',
       'well': 'ਤੰਦਰੁਸਤ',
       'Sick': 'ਬਿਮਾਰ',

@@ -13,7 +13,24 @@
   var status = panel.querySelector('.grow-status');
   // forest news stays quiet while you are looking at the town; the town and the road speak through say()
   var speak = false, rawText = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
-  Object.defineProperty(status, 'textContent', { get: function () { return rawText.get.call(this); }, set: function (v) { if (speak || !(window.keTown && window.keTown.active())) rawText.set.call(this, v); } });
+  var MSG_MS = 5000, shownAt = 0, shownText = '', pend = [], pendTimer = null;
+  function showMsg(v) { rawText.set.call(status, v); shownAt = Date.now(); shownText = v; }
+  function flushMsg() { pendTimer = null; if (!pend.length) return; showMsg(pend.shift()); if (pend.length) pendTimer = setTimeout(flushMsg, MSG_MS); }
+  function putMsg(v) {
+    if (v === '' || v == null) { pend = []; showMsg(''); return; }
+    if (v === shownText || pend.indexOf(v) >= 0) return;
+    var now = Date.now();
+    if (!pend.length && !pendTimer && now - shownAt >= MSG_MS) { showMsg(v); return; }
+    pend.push(v); if (pend.length > 2) pend.splice(0, pend.length - 2);
+    if (!pendTimer) pendTimer = setTimeout(flushMsg, Math.max(300, MSG_MS - (now - shownAt)));
+  }
+  Object.defineProperty(status, 'textContent', { get: function () { return rawText.get.call(this); }, set: function (v) { if (speak || !(window.keTown && window.keTown.active())) putMsg(v); } });
+  // whoever is doing something glows for a few seconds, then the glow fades
+  function spot(el, ms) {
+    if (!el || !el.classList) return;
+    ms = ms || 4500; el.classList.remove('spot-out'); el.classList.add('spot');
+    clearTimeout(el.__spot); el.__spot = setTimeout(function () { el.classList.remove('spot'); el.classList.add('spot-out'); el.__spot = setTimeout(function () { el.classList.remove('spot-out'); }, 1000); }, ms);
+  }
   var say = function (t) { speak = true; status.textContent = t; speak = false; };
   var enter = box.querySelector('.grow-enter');
   var scene = panel.querySelector('.stage-scene');
@@ -42,7 +59,7 @@
   }
   var at = function (x, y, s, inner) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + inner + '</g>'; };
   // one world, front to back: river, then the bank and its pavement, the road, a pavement or the forest verge, then houses or forest
-  var BAND = { bld: 0.6, padN: 0.622, tarTop: 0.652, laneFar: 0.672, laneNear: 0.694, tarBot: 0.707, padS: 0.707, edge: 0.77, bayN: 0.646, bayS: 0.718 };
+  var BAND = { bld: 0.6, padN: 0.622, tarTop: 0.652, laneFar: 0.672, laneNear: 0.694, tarBot: 0.707, padS: 0.707, edge: 0.77, bayN: 0.646, bayS: 0.742 };
   // perspective: the farther back something stands (the higher on the screen), the smaller it is drawn
   var depth = function (y) { return Math.max(0.2, Math.min(0.52, 0.22 + (y / H - 0.5))); };
   var atp = function (x, y, inner, mult) { return at(x, y, k * depth(y) * (mult || 1), inner); };
@@ -120,7 +137,7 @@
     truck:     { at: [0.56, 0.646], standY: 0.646, gauge: 'land',  leave: 70,  exit: 760,  art: 'none', crew: [] },
     digger:    { at: [0.9, 0.585],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger', crew: [[-128, 'shovel'], [64, 'axe']] },
     dredger:   { at: [0.4, 0.887],  standY: 0.755, gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.76 },
-    sandtruck: { at: [0.18, 0.728], standY: 0.728, gauge: 'water', leave: 70,  exit: -620, art: 'none', crew: [] }
+    sandtruck: { at: [0.18, 0.755], standY: 0.755, gauge: 'water', leave: 70,  exit: -620, art: 'none', crew: [] }
   };
   var block = {};
   var health = function (gauge) { return gauge === 'land' ? landH : waterH; };
@@ -216,7 +233,7 @@
         if (actors.indexOf(p.target) < 0) { flee(p); }
         else {
           p.x += p.dir * 24 * dt;
-          if ((p.target.x - p.x) * p.dir < 40 * k) { p.stage = 'hunt'; p.t = 3.5; }
+          if ((p.target.x - p.x) * p.dir < 40 * k) { p.stage = 'hunt'; p.t = 5; spot(p.el, 5500); spot(p.target.el, 5500); }
         }
       } else if (p.stage === 'hunt') {
         p.t -= dt;
@@ -276,7 +293,7 @@
   var groundSpot = function () { return Math.random() < 0.6 ? [rand(24, W - 24), H * rand(0.715, 0.765)] : [rand(24, W - 24), H * rand(0.56, 0.63)]; };
   function addGround(x, y, extra) {
     var kind = pick(['bottle', 'bag', 'can', 'bottle', 'bag']);
-    var g = add('ground', at(x, y, k * 0.8, '<g class="sprout"><circle r="20" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kind] + '</g></g>'), 'trash');
+    var g = add('ground', at(x, y, k * depth(y) * 0.75, '<g class="sprout"><circle r="34" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kind] + '</g></g>'), 'trash');
     var item = { el: g, x: x, y: y, extra: !!extra };
     ground.push(item);
     return item;
@@ -391,6 +408,7 @@
     paint();
   }
   function litterNow(m) {
+    spot(m.el, 5000);
     m.item = addGround(Math.max(20, Math.min(W - 20, m.x + m.dir * 22 * k)), Math.min(H * 0.765, m.y + 3), true);
     landH = Math.max(0, landH - 1.2);
     status.textContent = V.say('tourLitter', state());
@@ -446,7 +464,8 @@
 
   function volunteer(x, y, tool) {
     var g = add('people', '<g class="arrive">' + atp(x, y, person(tool)) + '</g>');
-    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, 4200);
+    spot(g, 3800);
+    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, 5200);
     trim('people', 7);
   }
   function hearts(x, y) {
@@ -623,7 +642,7 @@
 
   function addLitter(x, i) {
     var kind = ['bottle', 'bag', 'can', 'tyre'][i % 4], y = H * [0.76, 0.805, 0.845][i % 3] + rand(-5, 5);
-    var g = add('litter', at(0, 0, k * 0.85, '<g class="bob" style="animation-delay:-' + rand(0, 3) + 's"><circle r="20" fill="transparent"/><g transform="rotate(' + rand(-50, 50) + ')">' + ART[kind] + '</g></g>'), 'junk');
+    var g = add('litter', at(0, 0, k * 0.42, '<g class="bob" style="animation-delay:-' + rand(0, 3) + 's"><circle r="20" fill="transparent"/><g transform="rotate(' + rand(-50, 50) + ')">' + ART[kind] + '</g></g>'), 'junk');
     var item = { el: g, x: x, y: y };
     g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
     litter.push(item);
@@ -1415,7 +1434,7 @@
   document.documentElement.classList.toggle('game-lite', lite);
 
   window.keGrowCore = {
-    BAND: BAND, depth: depth, atp: atp, rdy: RDY,
+    spot: spot, BAND: BAND, depth: depth, atp: atp, rdy: RDY,
     svg: svg, panel: panel, ART: ART, add: add, at: at, person: person, worker: worker, marcher: marcher, rand: rand, pick: pick, flash: flash, hearts: hearts, T: T, V: V,
     say: say, setCam: function (x) { camX = x; }, isNight: isNight, still: function () { return still; }, lite: function () { return lite; },
     dims: function () { return { W: W, H: H, k: k }; }, on: function (n, f) { (handlers[n] = handlers[n] || []).push(f); },

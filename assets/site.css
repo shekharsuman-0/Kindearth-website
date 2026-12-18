@@ -822,3 +822,16 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 
 .grow-meters [data-meter="health"] i{ background:#c9552b; }
 .grow-meters .health-note{ display:block; margin-top:.3rem; font-size:.76rem; line-height:1.3; color:var(--soil); }
+/* things placed with a transform attribute (people, animals, vehicles) are scaled and flipped about their own feet at 0,0, not about the corner of their box */
+.game [class][transform]{ transform-box:view-box; transform-origin:0 0; }
+/* whoever is doing something glows for a few seconds, then it fades */
+.game .spot{ filter:drop-shadow(0 0 2px #fff6c8) drop-shadow(0 0 7px #ffc83d); animation:ke-spot 1.1s ease-in-out infinite alternate; }
+.game .spot-out{ animation:ke-spotout 1s ease-out forwards; }
+@keyframes ke-spot{ from{ filter:drop-shadow(0 0 1px #fff6c8) drop-shadow(0 0 4px #ffc83d); } to{ filter:drop-shadow(0 0 3px #fff6c8) drop-shadow(0 0 11px #ffc83d); } }
+@keyframes ke-spotout{ from{ filter:drop-shadow(0 0 2px #fff6c8) drop-shadow(0 0 7px #ffc83d); } to{ filter:drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); } }
+.game .cartleg{ transform-box:fill-box; transform-origin:50% 0; animation:ke-trot .55s ease-in-out infinite alternate; }
+.game .cartbob{ animation:ke-cbob .55s ease-in-out infinite alternate; }
+.game .cart-halt .cartleg, .game .cart-halt .cartbob{ animation-play-state:paused; }
+@keyframes ke-trot{ from{ transform:rotate(-16deg); } to{ transform:rotate(16deg); } }
+@keyframes ke-cbob{ from{ transform:translateY(0); } to{ transform:translateY(-1.5px); } }
+@media (prefers-reduced-motion:reduce){ .game .spot{ animation:none; } .game .cartleg,.game .cartbob{ animation:none; } }

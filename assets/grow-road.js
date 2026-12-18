@@ -9,7 +9,7 @@
   var svg = core.svg, rand = core.rand, T = core.T, B = core.BAND, dp = core.depth;
   var $ = function (id) { return svg.querySelector('#' + id); };
   var W = 800, H = 560, k = 1, clock = 0, heldUntil = 0, sortIn = 0, nextWord = 0, yardTick = 0;
-  var veh = [], yard = {}, carTimer = [3, 6], honkAt = 0, waitSaid = 0, gapAt = { log: -99, sand: -99 };
+  var veh = [], yard = {}, cartTimer = 8, carTimer = [3, 6], honkAt = 0, waitSaid = 0, gapAt = { log: -99, sand: -99 };
 
   var SAY = {
     log: 'A timber truck is being loaded with felled logs, one by one.',
@@ -85,7 +85,7 @@
       // the timber yard: fence at the back, a stack of logs, a sawmill shed, and the gate board
       '<g transform="translate(' + xl('log', 0, mn) + ' ' + H * 0.604 + ') scale(' + mn + ')">' + FENCE(-300, 300) + '</g>' +
       '<g transform="translate(' + xl('log', 0, mn) + ' ' + H * 0.628 + ') scale(' + mn + ')">' +
-      '<g fill="#8a5b3a" stroke="#5e3f27" stroke-width="1.2">' + [0, 1, 2, 3].map(function (r) { return '<rect x="-250" y="' + (-11 * (r + 1)) + '" width="72" height="11" rx="5.5"/>'; }).join('') + '</g><g fill="#d2a874" stroke="#5e3f27" stroke-width="1"><circle cx="-248" cy="-5.5" r="4.5"/><circle cx="-248" cy="-16.5" r="4.5"/><circle cx="-248" cy="-27.5" r="4.5"/><circle cx="-248" cy="-38.5" r="4.5"/></g>' +
+      '<g fill="#8a5b3a" stroke="#5e3f27" stroke-width="1.2">' + [0, 1, 2, 3].map(function (r) { return '<rect x="-170" y="' + (-11 * (r + 1)) + '" width="72" height="11" rx="5.5"/>'; }).join('') + '</g><g fill="#d2a874" stroke="#5e3f27" stroke-width="1"><circle cx="-168" cy="-5.5" r="4.5"/><circle cx="-168" cy="-16.5" r="4.5"/><circle cx="-168" cy="-27.5" r="4.5"/><circle cx="-168" cy="-38.5" r="4.5"/></g>' +
       '<rect x="150" y="-52" width="92" height="52" fill="#8a6b4a"/><path d="M142 -52 L196 -76 L250 -52Z" fill="#6b4b30"/><rect x="167" y="-30" width="20" height="30" fill="#4a3728"/><rect x="204" y="-40" width="22" height="16" fill="#cfe0e0"/><rect x="222" y="-92" width="10" height="26" fill="#7a6a5a"/><circle class="puff" cx="227" cy="-98" r="7"/>' +
       BOARD(98) + '</g>';
   }
@@ -97,33 +97,33 @@
     g.__y = y; g.__kind = kind; return g;
   }
   function buildYards() {
-    var mn = MN(), ly = H * 0.643, ls = k * dp(ly) * 1.9;
+    var mn = MN(), ly = H * 0.617, ls = k * dp(ly) * 1.9;
     // the timber yard: a loader whose boom reaches the stack of logs and the truck, and two workers
-    var lg = core.add('traffic', '<g class="gate t-hit" transform="translate(' + xw('log', -80, mn).toFixed(1) + ' ' + ly.toFixed(1) + ') scale(' + ls.toFixed(3) + ')">' +
+    var lg = core.add('traffic', '<g class="gate t-hit" transform="translate(' + xw('log', -62, mn).toFixed(1) + ' ' + ly.toFixed(1) + ') scale(' + ls.toFixed(3) + ')">' +
       '<rect x="-34" y="-110" width="80" height="118" fill="transparent"/><circle cx="-18" cy="-9" r="10" fill="#2b2622"/><circle cx="16" cy="-9" r="10" fill="#2b2622"/><circle cx="-18" cy="-9" r="4" fill="#8a8078"/><circle cx="16" cy="-9" r="4" fill="#8a8078"/>' +
       '<rect x="-30" y="-34" width="62" height="22" rx="4" fill="#e0b84e"/><rect x="-28" y="-58" width="24" height="26" rx="3" fill="#c4881f"/><rect x="-24" y="-53" width="16" height="14" fill="#cfe0e0"/><rect x="6" y="-52" width="10" height="20" fill="#4a5560"/>' +
       '<line class="boom" x1="11" y1="-50" x2="11" y2="-100" stroke="#4a5560" stroke-width="5" stroke-linecap="round"/><g class="claw" transform="translate(11 -100)"><rect class="held" x="-14" y="-3" width="28" height="7" rx="3.5" fill="#8a5b3a" stroke="#5e3f27" stroke-width="1.2" style="opacity:0"/><circle r="4" fill="#4a5560"/></g></g>', 'yardfolk yardmach');
     lg.__y = ly; lg.__kind = 'log';
     yard.log = { loader: lg, boom: lg.querySelector('.boom'), claw: lg.querySelector('.claw'), held: lg.querySelector('.held'), ph: 0, dropped: false, ls: ls };
-    actor('log', -230, 0.634, core.worker('axe'), 1);
-    actor('log', 150, 0.64, core.worker('saw'), -1);
+    actor('log', -215, 0.628, core.worker('axe'), 1);
+    actor('log', 150, 0.632, core.worker('saw'), -1);
     // the sand mine, on the bank in front of the road: a heap, a conveyor up to a hopper that stands over the lorry, a worker, and two carriers with sandbags
-    var sy = H * 0.74, ss = k * dp(sy) * 1.2;
+    var sy = H * 0.762, ss = k * dp(sy) * 1.1;
     var heap = core.add('traffic', '<g class="gate t-hit"><rect x="-120" y="-60" width="140" height="64" fill="transparent"/><path d="M-120 0 Q-84 -50 -50 -56 Q-14 -48 18 0Z" fill="#d8b98a"/><path d="M-96 -12 q18 -10 36 -6 M-66 -30 q16 -6 30 -2" stroke="#bf9f6e" stroke-width="2" fill="none"/></g>', 'yardfolk');
     heap.setAttribute('transform', 'translate(' + xw('sand', -190, ss).toFixed(1) + ' ' + sy.toFixed(1) + ') scale(' + ss.toFixed(3) + ')'); heap.__y = sy; heap.__kind = 'sand';
-    var hy = H * 0.733, hs = k * dp(hy) * 1.3;
+    var hy = H * 0.752, hs = k * dp(hy) * 1.25;
     var hop = core.add('traffic', '<g class="gate t-hit"><rect x="-40" y="-110" width="150" height="118" fill="transparent"/>' +
       '<path class="beltbg" d="M-110 -26 L-6 -96" stroke="#4a5560" stroke-width="7" stroke-linecap="round"/><path class="beltdash" d="M-110 -26 L-6 -96" stroke="#b0b8bb" stroke-width="2" stroke-dasharray="7 7" fill="none"/>' +
       '<path d="M-34 0 V-92 M52 0 V-92" stroke="#4a5560" stroke-width="3.5"/><path d="M-24 -92 H62 L40 -70 H-2Z" fill="#7d8a90" stroke="#4a5560" stroke-width="2"/><path d="M-12 -92 H50" stroke="#4a5560" stroke-width="2"/>' +
       '<path class="stream" d="M9 -70 V-30" stroke="#d8b98a" stroke-width="5" stroke-dasharray="3 4" fill="none" style="opacity:0"/>' + BOARD(112) + '</g>', 'yardfolk');
     hop.setAttribute('transform', 'translate(' + xw('sand', 0, hs).toFixed(1) + ' ' + hy.toFixed(1) + ') scale(' + hs.toFixed(3) + ')'); hop.__y = hy; hop.__kind = 'sand';
     yard.sand = { ph: 0, bags: 0, belt: hop.querySelector('.beltdash'), stream: hop.querySelector('.stream'), carriers: [], pile: null, hs: hs };
-    actor('sand', -150, 0.742, core.worker('shovel'), 1);
-    var py = H * 0.752;
+    actor('sand', -150, 0.758, core.worker('shovel'), 1);
+    var py = H * 0.766;
     yard.sand.pile = core.add('traffic', '<g class="bags"></g>', 'yardfolk');
     yard.sand.pile.setAttribute('transform', 'translate(' + xw('sand', -260, ss).toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + (ss * 1.1).toFixed(3) + ')'); yard.sand.pile.__y = py; yard.sand.pile.__kind = 'sand';
     [0, 1].forEach(function (i) {
-      var yf = 0.747 + i * 0.008, g = actor('sand', -200, yf, core.person('bag'), 1, 'carrier');
+      var yf = 0.757 + i * 0.007, g = actor('sand', -200, yf, core.person('bag'), 1, 'carrier');
       yard.sand.carriers.push({ g: g, off: i * 0.5, yf: yf, last: -1 });
     });
   }
@@ -159,11 +159,25 @@
     t.el.__y = t.y;
     t.el.setAttribute('transform', 'translate(' + t.x.toFixed(1) + ' ' + t.y.toFixed(1) + ')');
     t.sd.setAttribute('transform', 'scale(' + (t.dir * s).toFixed(3) + ' ' + s.toFixed(3) + ')');
-    t.len = (t.kind ? 126 : 98) * s;
+    t.len = (t.kind ? 126 : t.cart ? 120 : 98) * s;
   }
   function spawnCar(dir) {
     var c = CAR_COLOURS[Math.floor(Math.random() * CAR_COLOURS.length)];
-    add({ cls: 'car', dir: dir, x: dir > 0 ? -90 * k : 2 * W + 90 * k, y: laneY(dir), v: 0, vmax: rand(52, 70) * k, wait: 0, mult: 1.5, st: 'drive' }, CAR(c), -56);
+    add({ cls: 'car', dir: dir, x: dir > 0 ? -90 * k : 2 * W + 90 * k, y: laneY(dir), v: 0, vmax: rand(44, 62) * k, wait: 0, mult: 1.5, st: 'drive' }, CAR(c), -56);
+  }
+  // a horse or a donkey pulling a cart, slowly, with its driver
+  var CART = function (horse) {
+    var body = horse ? '#8a5a2c' : '#9a9aa0', dark = horse ? '#5e3d1f' : '#6f6f76';
+    var leg = function (x, d) { return '<rect class="cartleg" style="animation-delay:-' + d + 's" x="' + x + '" y="-26" width="4" height="26" rx="1.6" fill="' + dark + '"/>'; };
+    return '<ellipse cy="0" rx="58" ry="3.5" fill="rgba(0,0,0,.16)"/>' + leg(18, 0) + leg(32, .25) + leg(22, .25) + leg(36, 0) +
+      '<g class="cartbob"><rect x="-64" y="-36" width="54" height="16" rx="2" fill="#8a6b4a"/><rect x="-64" y="-42" width="54" height="4" fill="#6b4b30"/><path d="M-10 -28 L10 -33" stroke="#6b4b30" stroke-width="3"/>' +
+      '<circle cx="-46" cy="-12" r="13" fill="#4a3728"/><circle cx="-46" cy="-12" r="4.5" fill="#c9b79a"/><path d="M-46 -25 V1 M-59 -12 H-33" stroke="#c9b79a" stroke-width="1.4"/>' +
+      '<ellipse cx="-52" cy="-45" rx="9" ry="6" fill="#d8c9a0"/><ellipse cx="-36" cy="-45" rx="9" ry="6" fill="#c8b890"/>' +
+      '<g transform="translate(-22 -36) scale(.62)">' + core.person('') + '</g>' +
+      '<ellipse cx="28" cy="-34" rx="21" ry="10" fill="' + body + '"/><path d="M42 -38 L54 -52 L62 -47 L56 -34Z" fill="' + body + '"/><path d="M52 -52 L50 -60 M58 -50 L60 -58" stroke="' + dark + '" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="-46" r="1.3" fill="#2b2622"/><path d="M8 -34 q-8 4 -6 16" stroke="' + dark + '" stroke-width="3" fill="none"/></g>';
+  };
+  function spawnCart(dir) {
+    add({ cls: 'cart', cart: true, dir: dir, x: dir > 0 ? -100 * k : 2 * W + 100 * k, y: laneY(dir), v: 0, vmax: 30 * k, wait: 0, mult: 1.35, st: 'drive' }, CART(Math.random() < 0.5), -66);
   }
   function spawnTruck(kd) {
     var d = KIND[kd], t = { cls: 'fartruck', kind: kd, dir: d.dir, x: d.dir > 0 ? -110 * k : 2 * W + 110 * k, y: laneY(d.dir), v: 0, vmax: 40 * k, wait: 0, mult: d.mult, st: 'drive', prog: 0, steps: 0, loaded: false };
@@ -226,26 +240,29 @@
     }
   }
 
-  // the loader's boom, one phase per log: back to the stack, grab, over to the lorry, let go
-  var BOOM = { stack: [-110, 8], truck: [62, -14] };
+  // the loader's boom: one slow, continuous swing per log. Grab at the stack, lift, swing to the lorry, let go, swing back.
+  var BOOM = { stack: [-72, 8], truck: [70, 16] };
   function loaderStep(dt) {
     var Y = yard.log, t = veh.filter(function (o) { return o.kind === 'log' && o.st === 'bay'; })[0];
     if (!Y) return;
     var go = t && working('log');
-    if (go) Y.ph += dt / 2.7;
-    var ph = Y.ph % 1, holding = false, u;
+    if (go) Y.ph += dt / 4.2;
+    var ph = Y.ph % 1, target, holding = false;
+    if (!t) target = 0.5;
+    else { target = smooth(smooth(0.5 - 0.5 * Math.cos(2 * Math.PI * ph))); holding = ph > 0.07 && ph < 0.47; }
+    if (Y.cu == null) Y.cu = target;
+    Y.cu += (target - Y.cu) * Math.min(1, dt * 5);
+    var u = Y.cu;
     var ang = function (p) { var a = Math.atan2(p[1], p[0]) * 180 / Math.PI; return a < 0 ? a + 360 : a; };
     var aS = ang(BOOM.stack), aT = ang(BOOM.truck), lS = Math.hypot(BOOM.stack[0], BOOM.stack[1]), lT = Math.hypot(BOOM.truck[0], BOOM.truck[1]);
-    if (!t) u = 0.5;
-    else if (ph < 0.25) u = 1 - smooth(ph / 0.25);
-    else if (ph < 0.4) { u = 0; holding = ph > 0.31; }
-    else if (ph < 0.75) { u = smooth((ph - 0.4) / 0.35); holding = true; }
-    else u = 1;
-    var a = (aS + (aT + 360 - aS) * u) * Math.PI / 180, l = lS + (lT - lS) * u, tx = l * Math.cos(a), ty = l * Math.sin(a);
+    // the arm swings over the top (up), not through the ground
+    var a1 = (aS + (aT + 360 - aS) * u) * Math.PI / 180, l = lS + (lT - lS) * u, lift = Math.sin(Math.PI * u) * 22;
+    var tx = l * Math.cos(a1), ty = l * Math.sin(a1) - lift * 0.0;
     Y.boom.setAttribute('x2', (11 + tx).toFixed(1)); Y.boom.setAttribute('y2', (-50 + ty).toFixed(1));
     Y.claw.setAttribute('transform', 'translate(' + (11 + tx).toFixed(1) + ' ' + (-50 + ty).toFixed(1) + ')');
     Y.held.style.opacity = holding ? '1' : '0';
-    if (t && go && ph >= 0.8 && !Y.dropped) { Y.dropped = true; t.steps = Math.min(9, t.steps + 1); t.prog = t.steps / 9; setCargo(t); }
+    // one more log on the lorry each time the arm lets go
+    if (t && go && ph >= 0.5 && !Y.dropped) { Y.dropped = true; t.steps = Math.min(9, t.steps + 1); t.prog = t.steps / 9; setCargo(t); }
     if (ph < 0.5) Y.dropped = false;
     if (!t) { Y.ph = 0; Y.dropped = false; }
   }
@@ -293,6 +310,13 @@
     var held = veh.some(function (t) { return t.st === 'bay' && blocked(t.kind) && !core.away(KIND[t.kind].id); });
     if (held && clock > nextWord) { nextWord = clock + 30; sayF(SAY.held); }
     if (core.still()) return;
+    veh.forEach(function (t) { if (t.cart) t.el.classList.toggle('cart-halt', t.v < 1); });
+    cartTimer -= dt;
+    if (cartTimer <= 0) {
+      cartTimer = rand(30, 55);
+      var cdir = Math.random() < 0.5 ? 1 : -1;
+      if (!veh.some(function (o) { return o.cart; }) && !veh.some(function (o) { return o.dir === cdir && Math.abs(o.x - (cdir > 0 ? -100 * k : 2 * W + 100 * k)) < 240 * k; })) spawnCart(cdir);
+    }
     ['log', 'sand'].forEach(function (kd) {
       if (veh.some(function (t) { return t.kind === kd; })) return;
       if (!working(kd) || clock - gapAt[kd] < (kd === 'log' ? 6 : 8) || clock < (kd === 'log' ? 2 : 6)) return;
@@ -317,6 +341,6 @@
 
   window.keRoad = { tap: tap, vehicles: function () { return veh.filter(function (v) { return v.st !== 'bay'; }).map(function (v) { return { x: v.x, dir: v.dir, len: v.len }; }); } };
   core.on('built', draw);
-  core.on('restart', function () { heldUntil = 0; clock = 0; carTimer = [3, 6]; gapAt = { log: -99, sand: -99 }; });
+  core.on('restart', function () { heldUntil = 0; clock = 0; cartTimer = 8; carTimer = [3, 6]; gapAt = { log: -99, sand: -99 }; });
   core.on('frame', frame);
 })();

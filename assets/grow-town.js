@@ -12,7 +12,7 @@
   var padY = function (a, b) { return H * rand(a == null ? 0.715 : a, b == null ? 0.765 : b); };
 
   // everything that changes over time lives here, so it survives the scene being redrawn after a turn of the phone
-  var S = { kind: 0, litter: [], crown: [1, 1, 1], trees: [.08, .52, .9], planted: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
+  var S = { kind: 0, litter: [], crown: [1, 1, 1], green: [0.3, 0, 0.42], trees: [.08, .52, .9], planted: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
   var tent = null, lastThirst = 0, lastPlastic = 0, lastSmog = -1, folk = [], strays = [], trees = [], crew = null, shooer = null, guideEls = {}, nextDrop = 6, nextShoo = 35, nextPrune = 50, rests = {}, greeted = false;
   var meter = panel.querySelector('[data-meter="town"]'), hmeter = panel.querySelector('[data-meter="health"]');
   // a model town of 1,000 people: how the air, the water and the land affect how many are ill, and how many lives are lost. Simulated, not real data.
@@ -37,6 +37,7 @@
     build: ['Engineers are building the treatment plant, one stage at a time.', 'The plant is taking shape beside the pipe.', 'More tanks, more pipes. Cleaning sewage is slow, careful work.'],
     built: 'The treatment plant is finished. The water leaving the pipe is clean now.',
     bin: ['A new bin has gone up. A bin in the right place is half the battle.', 'Bins make it easy to do the right thing.'],
+    treeWake: 'The new tree is in. The dry street trees are greening, and the dead one has new leaves.',
     tree: ['A street tree is planted. Shade, cooler air and a home for birds.', 'A young tree on the pavement. Keep it watered.'],
     vet: 'A vet camp has opened: vaccines, sterilisation and a check-up for the strays, and a collar to show they are looked after.',
     thirsty: 'A stray looks thirsty, especially in the heat. Tap it, or use Care for the strays.',
@@ -64,12 +65,15 @@
   var CAT = '<g class="stray-body"><path class="tail-wag" d="M-9 -9 q-12 -2 -9 -14" stroke="#8d8d96" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cy="-10" rx="10" ry="6" fill="#8d8d96"/><g fill="#7a7a83"><rect x="-6" y="-6" width="3" height="7" rx="1.4"/><rect x="5" y="-6" width="3" height="7" rx="1.4"/></g><circle cx="11" cy="-15" r="5.4" fill="#8d8d96"/><path d="M7 -19 L8 -26 L12 -20Z M12 -20 L15 -26 L16 -18Z" fill="#8d8d96"/><circle cx="13" cy="-15.5" r="1.1" fill="#4a3728"/><circle class="collar" cx="7" cy="-12" r="2.5" fill="#3f9a5a"/></g>' + DROP + ZZ;
   var COW = '<g class="stray-body"><ellipse cy="-30" rx="24" ry="12" fill="#fff"/><ellipse cx="-8" cy="-34" rx="7" ry="4.5" fill="#3b3b3f"/><ellipse cx="9" cy="-26" rx="6" ry="4" fill="#3b3b3f"/><g fill="#e8e0d4"><rect x="-17" y="-22" width="4.6" height="22" rx="1.8"/><rect x="-9" y="-21" width="4.6" height="21" rx="1.8"/><rect x="8" y="-21" width="4.6" height="21" rx="1.8"/><rect x="16" y="-22" width="4.6" height="22" rx="1.8"/></g>' +
     '<path class="tail-wag" d="M-23 -36 q-9 5 -6 20" stroke="#3b3b3f" stroke-width="2.4" fill="none"/><ellipse cx="27" cy="-32" rx="8.5" ry="7.4" fill="#fff"/><ellipse cx="32" cy="-28" rx="5" ry="3.6" fill="#f0b6a8"/><circle cx="26" cy="-35" r="1.3" fill="#4a3728"/><path d="M22 -39 L20 -44 M30 -39 L33 -44" stroke="#d8c7a5" stroke-width="2.4" stroke-linecap="round"/><circle class="collar" cx="20" cy="-30" r="3.6" fill="#3f9a5a"/></g>' + DROP + ZZ;
+  var COWB = COW.replace(/#fff/g, '#9a6a3a').replace(/#3b3b3f/g, '#5e3d1f');
+  var DOG2 = DOG.replace(/#c98d4e/g, '#3d3d42').replace(/#b3763a/g, '#2c2c30').replace(/#8a5a2c/g, '#222226');
+  var CAT2 = CAT.replace(/#8d8d96/g, '#e0a060').replace(/#7a7a83/g, '#c98440');
   var ZZ = '<g class="zzz"><text x="16" y="-46" font-size="12" font-weight="800" fill="#4A3728">z</text><text x="25" y="-57" font-size="9" font-weight="800" fill="#4A3728">z</text></g>';
   var SHELTER_X = [.46, .14, .8, .64];
   var SHELTER = '<g class="shelter"><rect x="-30" y="-36" width="4" height="36" fill="#6b4b30"/><rect x="26" y="-36" width="4" height="36" fill="#6b4b30"/><path d="M-40 -36 L0 -56 L40 -36Z" fill="#b5623f" stroke="#7a3f25" stroke-width="2"/><path d="M-28 -40 L-22 -36 M-12 -48 L-6 -36 M8 -48 L14 -36 M26 -40 L30 -36" stroke="#7a3f25" stroke-width="1.5"/><path d="M0 -41 q-5 -5 -8 0 q-2 5 8 10 q10 -5 8 -10 q-3 -5 -8 0Z" fill="#fff" opacity=".9"/><ellipse cy="-2" rx="24" ry="4" fill="#d9bf7a"/><path d="M-20 -3 q4 -3 8 0 M2 -3 q4 -3 8 0 M14 -3 q4 -3 8 0" stroke="#b79a52" stroke-width="1.5" fill="none"/></g>';
   var STREE = '<rect x="-3" y="-34" width="6" height="34" fill="#6b4b30"/><circle cy="-46" r="17" fill="#5d7449"/><circle cx="-10" cy="-39" r="11" fill="#6e8a55"/><circle cx="11" cy="-40" r="11" fill="#52683f"/>';
   var BIN = function (over) { return '<g class="t-hit"><rect x="-9" y="-26" width="18" height="26" rx="2" fill="#4b7a52"/><rect x="-11" y="-29" width="22" height="5" rx="2" fill="#3b6342"/><rect x="-5" y="-18" width="10" height="2.4" fill="#dcebc8" opacity=".7"/>' + (over ? '<circle cx="-5" cy="-33" r="4" fill="#e9e5d2"/><circle cx="3" cy="-34" r="4.5" fill="#cf9a63"/><circle cx="8" cy="-31" r="3" fill="#c9d6e8"/>' : '') + '</g>'; };
-  var TREE = function (i) { return '<g class="t-tree t-hit" data-i="' + i + '"><rect x="-14" y="-5" width="28" height="7" rx="2" fill="#8a6b4a"/><rect x="-3" y="-52" width="6" height="48" fill="#6b4b30"/><g class="crown"><circle cy="-66" r="26" fill="#5d7449"/><circle cx="-15" cy="-56" r="15" fill="#6e8a55"/><circle cx="16" cy="-58" r="16" fill="#52683f"/></g></g>'; };
+  var TREE = function (i) { return '<g class="t-tree t-hit" data-i="' + i + '"><rect x="-14" y="-5" width="28" height="7" rx="2" fill="#8a6b4a"/><rect x="-3" y="-52" width="6" height="48" fill="#6b4b30"/><g class="bare" style="opacity:0"><path d="M0 -50 L-12 -74 M0 -54 L14 -80 M0 -60 L-3 -90 M-12 -74 L-20 -82 M14 -80 L24 -84 M-3 -90 L5 -98" stroke="#6b4b30" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="crown"><circle cy="-66" r="26" fill="#5d7449"/><circle cx="-15" cy="-56" r="15" fill="#6e8a55"/><circle cx="16" cy="-58" r="16" fill="#52683f"/></g></g>'; };
 
   function building(b, i, base, sc) {
     base = base || B.bld; sc = sc || 0.8;
@@ -98,7 +102,7 @@
   function stand_(html, cls, y) { var g = add('traffic', html, 'ta ' + (cls || '')); g.__y = y == null ? H * 0.73 : y; return g; }
   function addTreeEl(i) {
     var g = stand_(at(W * S.trees[i], H * 0.744, k * dp(H * 0.744) * 2.1, TREE(i)), '', H * 0.744);
-    var t = { el: g.querySelector('.t-tree'), crown: g.querySelector('.crown'), x: W * S.trees[i], i: i };
+    var t = { el: g.querySelector('.t-tree'), crown: g.querySelector('.crown'), bare: g.querySelector('.bare'), x: W * S.trees[i], i: i };
     trees[i] = t; setCrown(t);
   }
   function addBinEl(i) { stand_(at(W * MORE_BINS[i], H * 0.73, k * dp(H * 0.73) * 1.5, BIN(false)), '', H * 0.73); }
@@ -148,7 +152,9 @@
       [0, 1, 2].map(function (n) { return '<circle class="drip" style="animation-delay:-' + n * 0.45 + 's" cx="' + px + '" cy="' + H * 0.775 + '" r="' + 3 * k + '"/>'; }).join('') + '</g>';
     var lamps = LAMPS.map(function (f) { return [H * 0.74, '<g transform="translate(' + W * f + ' ' + H * 0.74 + ') scale(' + (dp(H * 0.74) * 1.6 * k).toFixed(3) + ')"><rect x="-2" y="-92" width="4" height="92" fill="#4a3728"/><path d="M0 -92 h14" stroke="#4a3728" stroke-width="3"/><circle class="lamp" cx="14" cy="-88" r="5"/></g>']; });
     mid.insertAdjacentHTML('afterbegin', '<g id="t-litter"></g>');
-    front.innerHTML = '';
+    var rail = '', ry = H * 0.774;
+    for (var rx = 6; rx < W; rx += 30 * k) rail += 'M' + rx.toFixed(0) + ' ' + (ry - 11 * k) + ' V' + ry;
+    front.innerHTML = '<path d="' + rail + ' M0 ' + (ry - 10 * k) + ' H' + W + ' M0 ' + (ry - 5 * k) + ' H' + W + '" stroke="#5b4a3a" stroke-width="2" fill="none"/>';
     var old = $('traffic'); if (old) [].slice.call(old.querySelectorAll('.ta')).forEach(function (e) { e.remove(); });
     lamps.forEach(function (l) { stand_(l[1], '', l[0]); });
     BINS.forEach(function (f, i) { stand_(at(W * f, H * 0.73, k * dp(H * 0.73) * 1.5, BIN(i === 1)), '', H * 0.73); });
@@ -161,7 +167,7 @@
     // people on the pavement, and the strays on the road
     var n = core.lite() ? 4 : 7;
     for (var i = 0; i < n; i++) newWalker(i, n);
-    [['dog', DOG, 1, 0.6], ['cat', CAT, 0.9, 0.3], ['cow', COW, 1.1, 0.8]].forEach(function (a) {
+    [['dog', DOG, 1, 0.6], ['cat', CAT, 0.9, 0.3], ['cow', COW, 1.1, 0.8], ['cow', COWB, 1.1, 0.45], ['dog', DOG2, 0.95, 0.2], ['cat', CAT2, 0.9, 0.9]].slice(0, core.lite() ? 4 : 6).forEach(function (a) {
       var s = { type: a[0], x: W * a[3] * rand(0.8, 1), y: H * rand(0.665, 0.76), dir: Math.random() < 0.5 ? 1 : -1, speed: a[0] === 'cow' ? 13 : a[0] === 'cat' ? 24 : 28, st: 'idle', t: rand(1, 4), s: k * a[2], bowl: null, thirst: rand(0, 0.4), tx: 0, ty: 0 };
       s.el = stand_('<rect x="-34" y="-62" width="76" height="66" fill="transparent"/>' + a[1], 't-stray t-hit', s.y);
       strays.push(s); placeStray(s); tagStray(s);
@@ -174,7 +180,7 @@
 
   /* ---------- people ---------- */
   function walkerMarkup() {
-    return '<rect x="-24" y="-66" width="50" height="70" fill="transparent"/>' + core.person('') + '<g class="hi">' + at(15, -24, 0.55, ART[pick(['bottle', 'bag', 'can'])]) + '</g>';
+    return '<rect x="-24" y="-66" width="50" height="70" fill="transparent"/>' + core.person('') + '<g class="hi">' + at(15, -24, 0.35, ART[pick(['bottle', 'bag', 'can'])]) + '</g>';
   }
   function newWalker(i, n) {
     var w = { x: (i + 0.5) / n * W + rand(-20, 20), y: H * rand(0.715, 0.765), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(16, 28), st: 'walk', t: 0, has: true };
@@ -192,7 +198,7 @@
 
   /* ---------- litter on the street ---------- */
   function drawLitter(x, y, kindName) {
-    return add('t-litter', at(x, y, k * dp(y) * 1.1, '<g class="sprout"><circle r="18" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kindName] + '</g></g>'), 't-litter-item t-hit');
+    return add('t-litter', at(x, y, k * dp(y) * 0.6, '<g class="sprout"><circle r="30" cy="-8" fill="transparent"/><g transform="rotate(' + Math.round(rand(-40, 40)) + ')">' + ART[kindName] + '</g></g>'), 't-litter-item t-hit');
   }
   function dropLitter(x, y) {
     if (S.litter.length >= 22) return;
@@ -210,7 +216,8 @@
     // volunteers and crews always work from the pavement, never in the lanes
     y = Math.max(H * 0.712, Math.min(y, H * 0.765));
     var g = stand_('<g class="arrive">' + at(x, y, k * dp(y), core.person(tool)) + '</g>', '', y);
-    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, ms || 3800);
+    core.spot(g, Math.min(ms || 3800, 5000));
+    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, ms || 5200);
   }
   function tidyStreet(item) {
     item = item || (S.litter.length ? pick(S.litter) : null);
@@ -227,9 +234,9 @@
   function throwIntoRiver(w) {
     w.has = false; w.hi.style.display = 'none';
     var x = w.x + w.dir * 12 * k, y = w.y - 26 * k, tx = x + w.dir * rand(20, 50), ty = H * rand(0.84, 0.9);
-    var g = add('fx', '<g style="--dx:' + (tx - x).toFixed(0) + 'px;--dy:' + (ty - y).toFixed(0) + 'px" class="toss">' + at(0, 0, 0.3, ART[pick(['bottle', 'bag', 'can'])]) + '</g>');
+    var g = add('fx', '<g style="--dx:' + (tx - x).toFixed(0) + 'px;--dy:' + (ty - y).toFixed(0) + 'px;animation-duration:1.5s" class="toss">' + at(0, 0, 0.3, ART[pick(['bottle', 'bag', 'can'])]) + '</g>');
     g.setAttribute('transform', 'translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ')');
-    setTimeout(function () { g.remove(); core.riverLitter(); core.hurtRiver(0.35); }, 950);
+    setTimeout(function () { g.remove(); core.riverLitter(); core.hurtRiver(0.35); }, 1500);
     say(SAY.throw);
   }
   function guided() { return clock < S.until.litter; }
@@ -259,8 +266,8 @@
     if (guided() || Math.random() < S.kind / 140 + S.bins * 0.07) {
       // someone remembers the bin
       w.has = false; w.hi.style.display = 'none'; S.kind = Math.min(100, S.kind + 0.4); core.hearts(w.x, w.y - 50); showMeter();
-    } else if (w.y > H * 0.74 && Math.random() < 0.45) { w.st = 'throw'; w.t = 0.9; }
-    else { w.st = 'drop'; w.t = 0.9; }
+    } else if (w.y > H * 0.74 && Math.random() < 0.45) { w.st = 'throw'; w.t = 2.6; core.spot(w.el, 5200); }
+    else { w.st = 'drop'; w.t = 2.4; core.spot(w.el, 5200); }
   }
 
   /* ---------- the strays, and the people who are unkind to them ---------- */
@@ -277,8 +284,8 @@
   function nextAct(s) {
     s.sheltered = false; s.el.classList.remove('napping');
     var r = Math.random();
-    if (r < 0.26) { s.st = 'idle'; s.t = rand(2, 6); return; }
-    if (r < 0.42) {
+    if (r < 0.1) { s.st = 'idle'; s.t = rand(1.5, 3.5); return; }
+    if (r < 0.2) {
       s.t = rand(8, 16);
       if (S.shelters && Math.random() < Math.min(0.9, 0.35 + 0.2 * S.shelters)) {
         var sx = W * SHELTER_X[Math.floor(Math.random() * S.shelters)];
@@ -286,8 +293,8 @@
       }
       s.st = 'rest'; s.el.classList.add('napping'); return;
     }
-    if (r < 0.52 && S.care >= 60) { s.st = 'wander'; s.tx = W * 0.36 + rand(-20, 20) * k; s.ty = H * 0.735; s.t = 14; return; }
-    if (r < 0.64 && folk.length) { var w = pick(folk); s.st = 'wander'; s.tx = Math.max(30, Math.min(W - 30, w.x + rand(-40, 40) * k)); s.ty = H * rand(0.715, 0.76); s.t = 12; return; }
+    if (r < 0.3 && S.care >= 60) { s.st = 'wander'; s.tx = W * 0.36 + rand(-20, 20) * k; s.ty = H * 0.735; s.t = 14; return; }
+    if (r < 0.55 && folk.length) { var w = pick(folk); s.st = 'wander'; s.tx = Math.max(30, Math.min(W - 30, w.x + rand(-40, 40) * k)); s.ty = H * rand(0.715, 0.76); s.t = 12; return; }
     s.st = 'wander'; s.t = 14;
     s.tx = Math.max(30, Math.min(W - 30, s.x + rand(-220, 220) * k)); s.ty = H * rand(0.665, 0.76);
   }
@@ -309,7 +316,7 @@
     strays.forEach(function (s) {
       s.thirst = Math.min(1, s.thirst + dt * 0.012 * (hot() ? 1.6 : 1) * (1 - S.care / 150));
       if (wp > 0 && Math.abs(s.x - wp) < 46 * k && s.thirst > 0.3) s.thirst = 0;
-      if (s.thirst > 0.75 && clock - lastThirst > 40) { lastThirst = clock; say(SAY.thirsty); }
+      if (s.thirst > 0.75 && clock - lastThirst > 40) { lastThirst = clock; core.spot(s.el, 5000); say(SAY.thirsty); }
       tagStray(s);
       s.t -= dt;
       var calm = s.st === 'wander' || s.st === 'idle' || s.st === 'rest' || s.st === 'shelter';
@@ -347,8 +354,8 @@
       var sh = shooer;
       if (clock < S.until.cruel && sh.st !== 'go') { sh.st = 'go'; sh.dir = sh.x < W / 2 ? -1 : 1; sh.el.querySelector('.stick').style.display = 'none'; }
       if (sh.st === 'come') {
-        sh.x += sh.dir * 34 * dt;
-        if (Math.abs(sh.x - sh.target.x) < 46 * k) { sh.st = 'wave'; sh.t = 1.3; }
+        sh.x += sh.dir * 24 * dt;
+        if (Math.abs(sh.x - sh.target.x) < 46 * k) { sh.st = 'wave'; sh.t = 3; core.spot(sh.el, 5200); core.spot(sh.target.el, 5200); }
       } else if (sh.st === 'wave') {
         sh.t -= dt;
         if (sh.t <= 0) {
@@ -357,7 +364,7 @@
           sh.st = 'go'; sh.dir = sh.x < W / 2 ? -1 : 1; say(SAY.shoo);
         }
       } else {
-        sh.x += sh.dir * 40 * dt;
+        sh.x += sh.dir * 28 * dt;
         if (sh.x < -60 || sh.x > W + 60) { sh.el.remove(); shooer = null; return; }
       }
       sh.el.__y = sh.y;
@@ -379,7 +386,7 @@
     if (!s) return false;
     // the volunteer sets the bowl on the pavement, not in the road, and the stray walks up to it
     var bx = Math.max(40, Math.min(W - 40, s.x + rand(-60, 60) * k)), by = H * 0.735;
-    s.st = 'tobowl'; s.t = 20; s.tx = bx - 28 * k; s.ty = by; s.bx = bx; s.el.classList.remove('napping'); s.sheltered = false;
+    core.spot(s.el, 6000); s.st = 'tobowl'; s.t = 20; s.tx = bx - 28 * k; s.ty = by; s.bx = bx; s.el.classList.remove('napping'); s.sheltered = false;
     crewMember(bx + 34 * k, by + 2, 'bowl', 9000);
     s.bowl = stand_(at(bx, by + 2, k * dp(by) * 1.2, '<ellipse rx="11" ry="4" fill="#B5623F"/><ellipse cy="-1" rx="8.5" ry="2.6" fill="#8fcbcd"/>'), '', by + 3);
     core.hearts(s.x, s.y - 40 * k);
@@ -389,12 +396,23 @@
   }
 
   /* ---------- the street trees, and the crews who cut them back too hard ---------- */
-  function setCrown(t) { t.crown.style.transformBox = 'fill-box'; t.crown.style.transformOrigin = '50% 100%'; t.crown.style.transform = 'scale(' + (0.3 + 0.7 * S.crown[t.i]).toFixed(3) + ')'; }
+  // S.crown is how full the tree is; S.green is how healthy its leaves are: dry and brown, or green, or dead and bare
+  function setCrown(t) {
+    var g = S.green[t.i] == null ? 1 : S.green[t.i], d = 1 - g, dead = g < 0.12;
+    t.crown.style.transformBox = 'fill-box'; t.crown.style.transformOrigin = '50% 100%';
+    t.crown.style.transform = 'scale(' + ((0.3 + 0.7 * S.crown[t.i]) * (0.72 + 0.28 * g)).toFixed(3) + ')';
+    t.crown.style.filter = d > 0.02 ? 'sepia(' + Math.min(1, d * 1.15).toFixed(2) + ') saturate(' + (1 - d * 0.45).toFixed(2) + ') hue-rotate(' + (-d * 22).toFixed(0) + 'deg) brightness(' + (1 + d * 0.12).toFixed(2) + ')' : '';
+    t.crown.style.opacity = dead ? '0' : '1';
+    if (t.bare) t.bare.style.opacity = dead ? '1' : '0';
+  }
   function stepTrees(dt) {
     trees.forEach(function (t) {
       var regrow = (0.004 + S.kind * 0.0002) * dt * (clock < S.until.prune ? 3 : 1);
       if (crew && crew.tree === t && crew.st === 'cut') return;
       if (S.crown[t.i] < 1) { S.crown[t.i] = Math.min(1, S.crown[t.i] + regrow); setCrown(t); }
+      // leaves slowly recover only where people care (a dead tree needs a new planting to wake)
+      var gr = S.green[t.i] == null ? 1 : S.green[t.i];
+      if (gr >= 0.12 && gr < 1) { S.green[t.i] = Math.min(1, gr + (S.kind * 0.0004 + S.planted * 0.0008) * dt); setCrown(t); }
     });
     nextPrune -= dt;
     if (crew) {
@@ -402,7 +420,7 @@
       if (clock < S.until.prune && c.st !== 'go') { c.st = 'go'; c.dir = c.x < W / 2 ? -1 : 1; say(SAY.pruneStop); }
       if (c.st === 'come') {
         c.x += c.dir * 30 * dt;
-        if (Math.abs(c.x - c.tree.x) < 40 * k) { c.st = 'cut'; c.t = 7; say(SAY.prune); }
+        if (Math.abs(c.x - c.tree.x) < 40 * k) { c.st = 'cut'; c.t = 8; core.spot(c.el, 6000); core.spot(c.tree.el, 6000); say(SAY.prune); }
       } else if (c.st === 'cut') {
         c.t -= dt;
         S.crown[c.tree.i] = Math.max(0, S.crown[c.tree.i] - dt * 0.1); setCrown(c.tree);
@@ -417,7 +435,7 @@
     } else if (nextPrune <= 0 && !core.still()) {
       nextPrune = rand(50, 80) * (1 + S.kind / 40);
       if (clock < S.until.prune) return;
-      var full = trees.filter(function (t) { return S.crown[t.i] > 0.8; });
+      var full = trees.filter(function (t) { return S.crown[t.i] > 0.8 && (S.green[t.i] == null || S.green[t.i] > 0.4); });
       if (!full.length) return;
       var tr = pick(full), left = tr.x > W / 2;
       crew = { x: left ? tr.x + 240 * k : tr.x - 240 * k, y: H * 0.735, dir: left ? -1 : 1, st: 'come', tree: tr, t: 0 };
@@ -482,12 +500,15 @@
     if (!rest(b, 'tree')) return;
     if (S.planted >= MORE_TREES.length) { say('The street is lined with trees now. Keep them watered and let them grow.'); return; }
     var f = MORE_TREES[S.planted];
-    S.trees.push(f); S.crown.push(0); S.planted++;
+    S.trees.push(f); S.crown.push(0); S.green.push(0.75); S.planted++;
+    // the street trees that were dry turn greener, and a dead one wakes with new leaves
+    var woke = false;
+    trees.forEach(function (t) { var g = S.green[t.i]; if (g == null || g >= 1) return; if (g < 0.12) woke = true; S.green[t.i] = Math.min(1, (g < 0.12 ? 0.3 : g) + 0.28); setCrown(t); core.spot(t.el, 4500); });
     addTreeEl(S.trees.length - 1);
     crewMember(Math.max(24, W * f - 16 * k), H * 0.76, 'spade');
     core.hearts(W * f, H * 0.69);
     S.kind = Math.min(100, S.kind + 1);
-    say(SAY.tree); showMeter();
+    say(woke ? SAY.treeWake : SAY.tree); showMeter();
   }
   function buildShelter(b) {
     if (!rest(b, 'shelter')) return;
@@ -643,7 +664,7 @@
     if (t.closest('.junk')) return ACTIONS.river(panel.querySelector('[data-town="river"]'));
     if (t.closest('.t-pipe')) return ACTIONS.dump();
     if (t.closest('.t-crew')) return ACTIONS.prune();
-    if (t.closest('.t-tree')) { var tr = trees.filter(function (q) { return q.el === t.closest('.t-tree'); })[0]; if (tr) { S.crown[tr.i] = Math.min(1, S.crown[tr.i] + 0.15); setCrown(tr); core.hearts(tr.x, H * 0.69); say('Trees need shade, water and a gentle hand.'); } return; }
+    if (t.closest('.t-tree')) { var tr = trees.filter(function (q) { return q.el === t.closest('.t-tree'); })[0]; if (tr) { S.crown[tr.i] = Math.min(1, S.crown[tr.i] + 0.15); if (S.green[tr.i] >= 0.12) S.green[tr.i] = Math.min(1, S.green[tr.i] + 0.06); setCrown(tr); core.hearts(tr.x, H * 0.69); say('Trees need shade, water and a gentle hand.'); } return; }
     var wk = t.closest('.t-walker');
     if (wk) {
       var w = folk.filter(function (q) { return q.el === wk; })[0];
@@ -664,7 +685,7 @@
   window.keTown = { roadAnimals: function () { return strays.filter(function (s) { return s.y < H * B.tarBot && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
 
   core.on('built', buildTown);
-  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.trees = [.08, .52, .9]; S.planted = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
+  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.green = [0.3, 0, 0.42]; S.trees = [.08, .52, .9]; S.planted = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
   core.on('frame', function (dt) {
     if (!$('town-front')) return;
     clock += dt;
