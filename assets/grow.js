@@ -109,7 +109,7 @@
     dozer:     { at: [0.2, 0.69],   gauge: 'land',  leave: 45,  exit: -620, art: 'dozer', crew: [[-92, 'axe'], [-122, 'saw']] },
     truck:     { at: [0.5, 0.672],  gauge: 'land',  leave: 70,  exit: 760,  art: 'logTruck', crew: [[-100, 'saw'], [72, 'axe']] },
     digger:    { at: [0.8, 0.645],  gauge: 'land',  leave: 100, exit: 620,  art: 'digger', crew: [[-128, 'shovel'], [64, 'axe']] },
-    dredger:   { at: [0.6, 0.812],  gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.9 },
+    dredger:   { at: [0.4, 0.812],  gauge: 'water', leave: 40,  exit: -760, art: 'dredger', crew: [[-70, 'shovel'], [80, 'crate']], crewY: 0.9 },
     sandtruck: { at: [0.12, 0.7],  gauge: 'water', leave: 70,  exit: -620, art: 'sandTruck', crew: [[-96, 'shovel'], [78, 'crate']] }
   };
   var block = {};
@@ -1246,6 +1246,7 @@
     var p = svg.createSVGPoint();
     p.x = e.clientX; p.y = e.clientY;
     p = p.matrixTransform(svg.getScreenCTM().inverse());
+    if (e.target.closest('.gate') && window.keRoad) return window.keRoad.tap();
     var friend = e.target.closest('.friend');
     if (friend) {
       var el = friend.parentNode;
@@ -1404,7 +1405,7 @@
     // what the town does to the river: its water gets dirtier, and rubbish arrives
     hurtRiver: function (d) { waterH = Math.max(0, waterH - d); },
     riverLitter: function () { if (litter.length < 40) addLitter(rand(W * 0.1, W * 0.9), Math.floor(rand(0, 12))); },
-    cleanRiver: function () { return ready('clean') ? clean(null) : null; }, repaint: function () { paint(); }
+    away: away, blockedBy: blockedBy, standGroup: standGroup, marcher: marcher, cleanRiver: function () { return ready('clean') ? clean(null) : null; }, repaint: function () { paint(); }
   };
   window.keGrow = {
     on: function (name, fn) { (handlers[name] = handlers[name] || []).push(fn); },

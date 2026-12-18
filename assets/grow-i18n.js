@@ -8,6 +8,10 @@
 
   var UI = {
     hi: {
+      'A loaded log truck rolls out through the forbidden gate, across the bridge and away.': 'लकड़ी से लदा एक ट्रक वर्जित गेट से निकलकर पुल पार करता हुआ चला गया।',
+      'A sand truck leaves the river for the road. Sand is being carried off, load by load.': 'रेत का एक ट्रक नदी से निकलकर सड़क पर जा रहा है। रेत ढोकर ले जाई जा रही है, एक-एक खेप में।',
+      'The trucks are held at the gate. Nothing leaves while the volunteers stand there.': 'ट्रक गेट पर रुके हैं। जब तक स्वयंसेवक वहाँ खड़े हैं, कुछ बाहर नहीं जाता।',
+      'Volunteers are standing at the gate. The loaded trucks cannot get through.': 'स्वयंसेवक गेट पर खड़े हैं। लदे हुए ट्रक आगे नहीं जा सकते।',
       'Town ›': 'शहर ›',
       '‹ Forest': '‹ जंगल',
       'Town kindness': 'शहर में दया',
@@ -80,6 +84,10 @@
       'Fresh air. Healthy forests and rivers do this for everyone, all the time.': 'ताज़ा हवा। स्वस्थ जंगल और नदियाँ यह सबके लिए, हमेशा करते हैं।'
     },
     pa: {
+      'A loaded log truck rolls out through the forbidden gate, across the bridge and away.': 'ਲੱਕੜ ਨਾਲ ਲੱਦਿਆ ਇੱਕ ਟਰੱਕ ਵਰਜਿਤ ਗੇਟ ਵਿੱਚੋਂ ਨਿਕਲ ਕੇ ਪੁਲ ਪਾਰ ਕਰਦਾ ਚਲਾ ਗਿਆ।',
+      'A sand truck leaves the river for the road. Sand is being carried off, load by load.': 'ਰੇਤ ਦਾ ਇੱਕ ਟਰੱਕ ਦਰਿਆ ਤੋਂ ਨਿਕਲ ਕੇ ਸੜਕ ਵੱਲ ਜਾ ਰਿਹਾ ਹੈ। ਰੇਤ ਢੋਈ ਜਾ ਰਹੀ ਹੈ, ਇੱਕ-ਇੱਕ ਖੇਪ ਕਰ ਕੇ।',
+      'The trucks are held at the gate. Nothing leaves while the volunteers stand there.': 'ਟਰੱਕ ਗੇਟ ਉੱਤੇ ਰੁਕੇ ਹਨ। ਜਦੋਂ ਤੱਕ ਵਲੰਟੀਅਰ ਉੱਥੇ ਖੜ੍ਹੇ ਹਨ, ਕੁਝ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ।',
+      'Volunteers are standing at the gate. The loaded trucks cannot get through.': 'ਵਲੰਟੀਅਰ ਗੇਟ ਉੱਤੇ ਖੜ੍ਹੇ ਹਨ। ਲੱਦੇ ਹੋਏ ਟਰੱਕ ਅੱਗੇ ਨਹੀਂ ਜਾ ਸਕਦੇ।',
       'Town ›': 'ਸ਼ਹਿਰ ›',
       '‹ Forest': '‹ ਜੰਗਲ',
       'Town kindness': 'ਸ਼ਹਿਰ ਵਿੱਚ ਦਇਆ',

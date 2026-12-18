@@ -44,7 +44,8 @@
     cruel: [['BE KIND', 'TO STRAYS'], ['THEY FEEL', 'FEAR TOO'], ['SHARE', 'THE STREET'], ['WATER IS', 'KINDNESS']],
     prune: [['PRUNE', 'WITH CARE'], ['TREES GIVE', 'US SHADE'], ['LET CITY', 'TREES BREATHE'], ['STOP HARSH', 'PRUNING']]
   };
-  var say = function (t) { core.say(typeof t === 'string' ? T(t) : T(pick(t))); };
+  // the town only speaks while you are looking at it, so it never talks over the forest
+  var say = function (t) { if (view !== 'town') return; core.say(typeof t === 'string' ? T(t) : T(pick(t))); };
 
   /* ---------- the drawings ---------- */
   var DROP = '<path class="thirst-drop" d="M0 -64 q-6 9 0 13 q6 -4 0 -13Z" fill="#4f9fd0"/>';

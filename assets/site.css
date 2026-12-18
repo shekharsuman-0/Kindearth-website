@@ -791,3 +791,11 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 .game .collared .collar{ opacity:1; }
 .game .treated .plume,.game .treated .drip{ fill:#8fcbcd; }
 .game.no-pan .fg,.game.no-pan .tw{ transition:none !important; }
+
+/* the bridge, the gate and the trucks */
+.game .gate{ cursor:pointer; }
+.game .gate-arm{ transform-box:fill-box; transform-origin:0 50%; transition:transform .8s ease; }
+.game .gate-arm.lift{ transform:rotate(-72deg); }
+.game .beam{ opacity:0; }
+.game.night .beam{ opacity:.5; }
+.game .truck .smoke{ animation:none; }
