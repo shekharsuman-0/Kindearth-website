@@ -698,7 +698,7 @@
   var BUTTONS = {};
   function stand(name, label, spots, sayKey) {
     var was = clock < S.until[name];
-    S.until[name] = clock + 60;
+    S.until[name] = clock + 1e9;
     S.kind = Math.min(100, S.kind + (was ? 0.5 : 3));
     if (!guideEls[name] && !core.still()) {
       var cast = PLACARDS[name].slice().sort(function () { return Math.random() - 0.5; });
@@ -720,7 +720,7 @@
       if (b && b.left !== left) {
         b.left = left;
         b.el.setAttribute('aria-pressed', String(left > 0));
-        b.el.textContent = left > 0 ? T(b.on) + ' · ' + left + 's' : T(b.off);
+        b.el.textContent = left > 0 ? T(b.on) + (left > 1e6 ? '' : ' · ' + left + 's') : T(b.off);
       }
       if (!left && el) { el.firstChild.setAttribute('class', 'leave'); setTimeout(function () { el.remove(); }, 1000); guideEls[name] = null; }
     });
@@ -841,7 +841,7 @@
     if (d) { d.open = view === 'town'; if (view === 'town') setTimeout(function () { d.scrollIntoView({ block: 'nearest' }); }, 50); }
   });
 
-  window.keTown = { roadAnimals: function () { return strays.filter(function (s) { return s.y < H * B.tarBot && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
+  window.keTown = { plantBox: function () { if (S.plant <= 0) return null; var s = k * 0.95; return { x0: W * 0.3 - 126 * s, x1: W * 0.3 + 126 * s }; }, roadAnimals: function () { return strays.filter(function (s) { return s.y < H * B.tarBot && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
 
   core.on('built', buildTown);
   core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.green = [0.3, 0, 0.42]; S.trees = [.08, .52, .9]; S.plantUp = 0; S.binF = {}; S.binned = 0; S.vanAt = -99; S.planted = 0; S.far = 0; S.verge = 0; S.rail = 0; S.bank = 0; S.roof = 0; S.help = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });

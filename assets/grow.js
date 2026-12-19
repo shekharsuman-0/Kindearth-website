@@ -152,7 +152,7 @@
   var vigilAt = { land: 0, water: 0 };
   var pressure = function (gauge) { return idsOf(gauge).some(function (id) { return health(gauge) < THREATS[id].leave && !active(id); }); };
   var halt = function (id, on) { [$(id), $('crew-' + id)].forEach(function (n) { if (n) n.classList.toggle('halted', on); }); };
-  var PROTEST = 60, autoStood = { land: false, water: false, guide: false }, lastWalk = 0;
+  var PROTEST = 1e9, autoStood = { land: false, water: false, guide: false }, lastWalk = 0;
   var KIND = { land: 'land', water: 'water' };
 
   function stand(id) {
@@ -261,7 +261,7 @@
   }
   function startPatrol() {
     if (!built) return;
-    patrolUntil = clock + 60;
+    patrolUntil = clock + 1e9;
     poachers.slice().forEach(flee);
     if (!patrolEls.length) {
       var cast = SIGNS.wild.slice().sort(function () { return Math.random() - 0.5; });
@@ -285,7 +285,7 @@
       shown[g[0]] = left;
       var btn = g[0] === 'land' ? landBtn : sandBtn;
       btn.setAttribute('aria-pressed', String(left > 0));
-      btn.textContent = left > 0 ? T('Protest on') + ' · ' + left + 's' : T(g[1]);
+      btn.textContent = left > 0 ? T('Protest on') + (left > 1e6 ? '' : ' · ' + left + 's') : T(g[1]);
     });
   }
   function stepPatrol() {
@@ -293,7 +293,7 @@
     if (left === patrolShown) return;
     patrolShown = left;
     poachBtn.setAttribute('aria-pressed', String(left > 0));
-    poachBtn.textContent = left > 0 ? T('Patrol on') + ' · ' + left + 's' : T('Stop the poachers');
+    poachBtn.textContent = left > 0 ? T('Patrol on') + (left > 1e6 ? '' : ' · ' + left + 's') : T('Stop the poachers');
     if (!left) { patrolEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }); patrolEls = []; }
   }
 
@@ -347,7 +347,8 @@
   function stepBoat(dt) {
     if (!boat) return;
     boat.life -= dt;
-    var seen = litter.filter(function (l) { return l.x - camX > 10 && l.x - camX < W - 10; });
+    var pb = window.keTown && window.keTown.active() && window.keTown.plantBox ? window.keTown.plantBox() : null;
+    var seen = litter.filter(function (l) { var x = l.x - camX; return x > 10 && x < W - 10 && !(pb && x > pb.x0 && x < pb.x1); });
     var target = seen.length ? seen.reduce(function (a, b) { return Math.abs(a.x - camX - boat.x) < Math.abs(b.x - camX - boat.x) ? a : b; }) : null;
     if (boat.state === 'scoop') {
       boat.t -= dt;
@@ -368,6 +369,12 @@
       if (!still) boat.x += boat.dir * 38 * dt; else boat.x = target.x - camX;
       if (Math.abs(target.x - camX - boat.x) < 26) { boat.state = 'scoop'; boat.t = 1.2; boat.item = target; }
     }
+    var goalY = H * 0.808;
+    if (pb) {
+      var m = 90 * k, dx = Math.max(pb.x0 - boat.x, boat.x - pb.x1, 0), f = Math.max(0, 1 - dx / m);
+      goalY += f * f * (3 - 2 * f) * (H * 0.955 - RDY() - H * 0.808);
+    }
+    boat.y += (goalY - boat.y) * Math.min(1, dt * 2.5);
     placeBoat();
   }
 
@@ -452,7 +459,7 @@
   }
   function startGuide() {
     if (!built) return;
-    guideUntil = clock + 60;
+    guideUntil = clock + 1e9;
     tourists.forEach(function (m) { if (m.stage === 'pose' || m.stage === 'wait') respect(m); });
     if (!guideEls.length) {
       var cast = TOURSIGNS.slice().sort(function () { return Math.random() - 0.5; });
@@ -467,7 +474,7 @@
     if (left === guideShown) return;
     guideShown = left;
     guideBtn.setAttribute('aria-pressed', String(left > 0));
-    guideBtn.textContent = left > 0 ? T('Guides on') + ' · ' + left + 's' : T('Stop littering');
+    guideBtn.textContent = left > 0 ? T('Guides on') + (left > 1e6 ? '' : ' · ' + left + 's') : T('Stop littering');
     if (!left) { guideEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }); guideEls = []; }
   }
 
