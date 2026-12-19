@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const PARTIALS = ['header', 'footer'];
@@ -20,6 +21,17 @@ function partial(name, page) {
   return html.split(`href="${page}"`).join(`href="${page}" aria-current="page"`);
 }
 
+// Tag each local script and stylesheet with a short hash of its contents (?v=...), so a visitor's
+// browser fetches a changed file straight away instead of keeping an old copy.
+function stamp(html) {
+  return html.replace(/((?:src|href)=")((?:\.\/)?assets\/[^"?#]+\.(?:js|css))(?:\?v=[0-9a-f]+)?(")/g, (m, a, file, c) => {
+    const p = path.join(ROOT, file);
+    if (!fs.existsSync(p)) return m;
+    const h = crypto.createHash('md5').update(fs.readFileSync(p).toString('utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+    return a + file + '?v=' + h + c;
+  });
+}
+
 function render(source, page) {
   // keep whichever line endings the page already uses (Git may convert them on Windows)
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
@@ -30,7 +42,7 @@ function render(source, page) {
     const body = partial(name, page).replace(/\r?\n/g, eol);
     out = out.replace(re, (_, open, close) => `${open}${eol}${body}${eol}${close}`);
   }
-  return out;
+  return stamp(out);
 }
 
 function build({ check = false } = {}) {

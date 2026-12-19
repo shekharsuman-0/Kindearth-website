@@ -19,7 +19,7 @@ test('every internal link points to a real page and section', () => {
     const html = read(page);
     for (const [, href] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
       if (/^(https?:|mailto:|tel:|data:)/.test(href)) continue;
-      const [file, hash] = href.split('#');
+      const [rawFile, hash] = href.split('#'); const file = rawFile.split('?')[0];
       const target = file || page;
       if (!fs.existsSync(path.join(ROOT, target))) { broken.push(`${page} -> ${href}`); continue; }
       if (hash && target.endsWith('.html') && !ids(read(target)).has(hash)) broken.push(`${page} -> ${href}`);
