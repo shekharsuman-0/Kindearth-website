@@ -8,6 +8,11 @@
 
   var UI = {
     hi: {
+      'Upgrade the recycling plant': 'रीसाइक्लिंग संयंत्र को बेहतर करें',
+      'A second sorting line is added. More rubbish is sorted, and less of it is wasted.': 'छँटाई की दूसरी लाइन जुड़ी। ज़्यादा कचरा छँटता है, और कम बर्बाद होता है।',
+      'Solar panels go on the roof, so the plant runs on clean power.': 'छत पर सोलर पैनल लगे, ताकि संयंत्र साफ़ बिजली से चले।',
+      'A compost yard and a repair shop for old goods: almost nothing leaves this plant as waste.': 'खाद का आँगन और पुरानी चीज़ों की मरम्मत की दुकान: इस संयंत्र से लगभग कुछ भी कचरा बनकर नहीं निकलता।',
+      'The recycling plant has every upgrade it can have. Keep the bins in use and the van coming.': 'रीसाइक्लिंग संयंत्र में हर संभव सुधार हो चुका है। कूड़ेदान इस्तेमाल करते रहें और गाड़ी आती रहे।',
       'Upgrade the treatment plant': 'शोधन संयंत्र को बेहतर करें',
       'The plant is upgraded with a finer filter. The water leaving it is cleaner still.': 'संयंत्र में और महीन फ़िल्टर लगा। उससे निकलने वाला पानी और साफ़ है।',
       'Solar panels go on the plant\'s roof, so it cleans the water with clean power.': 'संयंत्र की छत पर सोलर पैनल लगे, ताकि वह साफ़ बिजली से पानी साफ़ करे।',
@@ -181,6 +186,11 @@
       'Fresh air. Healthy forests and rivers do this for everyone, all the time.': 'ताज़ा हवा। स्वस्थ जंगल और नदियाँ यह सबके लिए, हमेशा करते हैं।'
     },
     pa: {
+      'Upgrade the recycling plant': 'ਰੀਸਾਈਕਲਿੰਗ ਪਲਾਂਟ ਨੂੰ ਬਿਹਤਰ ਕਰੋ',
+      'A second sorting line is added. More rubbish is sorted, and less of it is wasted.': 'ਛਾਂਟੀ ਦੀ ਦੂਜੀ ਲਾਈਨ ਜੁੜੀ। ਵੱਧ ਕੂੜਾ ਛਾਂਟਿਆ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਘੱਟ ਬਰਬਾਦ ਹੁੰਦਾ ਹੈ।',
+      'Solar panels go on the roof, so the plant runs on clean power.': 'ਛੱਤ ਉੱਤੇ ਸੋਲਰ ਪੈਨਲ ਲੱਗੇ, ਤਾਂ ਜੋ ਪਲਾਂਟ ਸਾਫ਼ ਬਿਜਲੀ ਨਾਲ ਚੱਲੇ।',
+      'A compost yard and a repair shop for old goods: almost nothing leaves this plant as waste.': 'ਖਾਦ ਦਾ ਵਿਹੜਾ ਅਤੇ ਪੁਰਾਣੀਆਂ ਚੀਜ਼ਾਂ ਦੀ ਮੁਰੰਮਤ ਦੀ ਦੁਕਾਨ: ਇਸ ਪਲਾਂਟ ਵਿੱਚੋਂ ਲਗਭਗ ਕੁਝ ਵੀ ਕੂੜਾ ਬਣ ਕੇ ਨਹੀਂ ਨਿਕਲਦਾ।',
+      'The recycling plant has every upgrade it can have. Keep the bins in use and the van coming.': 'ਰੀਸਾਈਕਲਿੰਗ ਪਲਾਂਟ ਵਿੱਚ ਹਰ ਸੰਭਵ ਸੁਧਾਰ ਹੋ ਚੁੱਕਾ ਹੈ। ਕੂੜੇਦਾਨ ਵਰਤਦੇ ਰਹੋ ਅਤੇ ਗੱਡੀ ਆਉਂਦੀ ਰਹੇ।',
       'Upgrade the treatment plant': 'ਸੋਧ ਪਲਾਂਟ ਨੂੰ ਬਿਹਤਰ ਕਰੋ',
       'The plant is upgraded with a finer filter. The water leaving it is cleaner still.': 'ਪਲਾਂਟ ਵਿੱਚ ਹੋਰ ਬਾਰੀਕ ਫਿਲਟਰ ਲੱਗਾ। ਉਸ ਵਿੱਚੋਂ ਨਿਕਲਦਾ ਪਾਣੀ ਹੋਰ ਸਾਫ਼ ਹੈ।',
       'Solar panels go on the plant\'s roof, so it cleans the water with clean power.': 'ਪਲਾਂਟ ਦੀ ਛੱਤ ਉੱਤੇ ਸੋਲਰ ਪੈਨਲ ਲੱਗੇ, ਤਾਂ ਜੋ ਉਹ ਸਾਫ਼ ਬਿਜਲੀ ਨਾਲ ਪਾਣੀ ਸਾਫ਼ ਕਰੇ।',

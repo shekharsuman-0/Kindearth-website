@@ -7,7 +7,7 @@
   if (!core) return;
   var svg = core.svg, panel = core.panel, T = core.T, B = core.BAND, dp = core.depth, rand = core.rand;
   var W = 800, H = 560, k = 1, clock = 0, leakT = 6, trapT = 25;
-  var Z = { dump: 1, plant: 0, trap: 0, delivered: 0 };
+  var Z = { dump: 1, plant: 0, trap: 0, delivered: 0, up: 0 };
   var rests = {};
   var SX = 0.8; // the waste site is on the far right of the forest bank, well away from the sand mine
   var siteX = function () { return W + W * SX; };
@@ -19,7 +19,8 @@
     leak: ['Rubbish from the open dump keeps washing into the river.', 'Plastic from the dump drifts downstream. Rivers carry what we throw away.'],
     build: ['Workers are building a recycling plant on the river bank, away from the mine and the town: sorting, baling and composting in one place.', 'The plant takes shape: a sorting shed, a conveyor, and bays for paper, plastic and metal.', 'More walls, belts and bays. A plant like this takes time to build.'],
     done: 'The recycling plant is running. The garbage van now brings the rubbish here: paper, plastic and metal are sorted and sent for recycling, and food waste becomes compost. The open dump is closed.',
-    already: 'The recycling plant is already running. Keep the bins in use and the van coming.',
+    already: 'The recycling plant has every upgrade it can have. Keep the bins in use and the van coming.',
+    up: ['A second sorting line is added. More rubbish is sorted, and less of it is wasted.', 'Solar panels go on the roof, so the plant runs on clean power.', 'A compost yard and a repair shop for old goods: almost nothing leaves this plant as waste.'],
     trap: 'A floating barrier now crosses the river. It catches rubbish before it drifts downstream, and volunteers lift it out.',
     trapAlready: 'The barrier is already in the river. Volunteers empty it from time to time.',
     trapEmpty: 'Volunteers lift the rubbish caught by the barrier out of the river and send it to be sorted.',
@@ -56,6 +57,9 @@
       stage(p, 0.67, '<g>' + Array.apply(null, Array(bales)).map(function (_, i) { return '<rect x="' + (58 + (i % 4) * 7) + '" y="' + (-12 - Math.floor(i / 4) * 11) + '" width="8" height="10" fill="' + cols[i % 3] + '" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>'; }).join('') + '</g>') +
       stage(p, 0.84, '<path d="M-82 -4 Q-70 -22 -56 -4Z" fill="#5f7d55"/><path d="M-78 -4 Q-68 -16 -58 -4Z" fill="#6f9158"/>') +
       stage(p, 1, '<rect x="-48" y="-82" width="30" height="8" fill="#2c4a63" transform="skewX(-18)"/><rect x="-10" y="-82" width="30" height="8" fill="#2c4a63" transform="skewX(-18)"/><rect x="-36" y="-102" width="72" height="20" rx="3" fill="#fff" stroke="#3f8a52" stroke-width="2.4"/><circle cx="-24" cy="-92" r="6" fill="#3f8a52"/><text x="8" y="-88" text-anchor="middle" textLength="46" lengthAdjust="spacingAndGlyphs" font-size="9" font-weight="800" font-family="sans-serif" fill="#3f8a52">RECYCLING</text>') +
+      (Z.up >= 1 ? '<path class="beltbg" d="M-44 -10 L-10 -30" stroke="#4a5560" stroke-width="5" stroke-linecap="round"/><path class="beltdash" d="M-44 -10 L-10 -30" stroke="#b0b8bb" stroke-width="2" stroke-dasharray="7 7" fill="none"/>' : '') +
+      (Z.up >= 2 ? '<rect x="-50" y="-70" width="24" height="6" fill="#2c4a63" transform="skewX(-18)"/><rect x="-20" y="-70" width="24" height="6" fill="#2c4a63" transform="skewX(-18)"/><rect x="10" y="-70" width="24" height="6" fill="#2c4a63" transform="skewX(-18)"/>' : '') +
+      (Z.up >= 3 ? '<path d="M-84 -4 Q-72 -26 -58 -4Z" fill="#4d6b45"/><rect x="84" y="-26" width="20" height="22" fill="#cfd8d6"/><path d="M82 -26 L94 -34 L106 -26Z" fill="#6b8f5a"/>' : '') +
       '</g>', 0.752, 'plant');
   }
   function drawTrap() {
@@ -68,13 +72,19 @@
   function draw() {
     var d = core.dims(); W = d.W; H = d.H; k = d.k;
     [].slice.call(svg.querySelectorAll('#traffic .wsite')).forEach(function (e) { e.remove(); });
-    drawDump(); drawPlant(); drawTrap();
+    drawDump(); drawPlant(); drawTrap(); label();
   }
   function crew(dx) {
     var y = H * 0.77, s = k * dp(y), g = put('<g class="arrive">' + core.person('spade') + '</g>', 0.77, 'crew');
     g.setAttribute('transform', 'translate(' + (siteX() + dx * k).toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
     core.spot(g, 5200, 'Workers are building the recycling plant');
     setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 2700); }, 60000);
+  }
+  // once the plant stands, the button offers to upgrade it
+  function label() {
+    var b = panel.querySelector('[data-waste="plant"]'), en = Z.plant >= 100 ? 'Upgrade the recycling plant' : 'Build a recycling plant';
+    if (!b || b.getAttribute('data-en') === en) return;
+    b.setAttribute('data-en', en); b.textContent = T(en);
   }
   function rest(b, name) {
     if (rests[name] && Date.now() < rests[name]) return false;
@@ -87,7 +97,13 @@
   /* ---------- what the buttons do ---------- */
   acts.plant = function (b) {
     if (!rest(b, 'plant')) return;
-    if (Z.plant >= 100) { say(SAY.already); return; }
+    if (Z.plant >= 100) {
+      if (Z.up >= 3) { say(SAY.already); return; }
+      Z.up++; core.healRiver(3);
+      [].slice.call(svg.querySelectorAll('#traffic .wsite.plant')).forEach(function (e) { e.remove(); }); drawPlant();
+      crew((Math.random() < 0.5 ? -1 : 1) * 54); core.hearts(siteX() - W, H * 0.7);
+      say(SAY.up[Z.up - 1]); return;
+    }
     Z.plant = Math.min(100, Z.plant + 17);
     [].slice.call(svg.querySelectorAll('#traffic .wsite.plant, #traffic .wsite.dump')).forEach(function (e) { e.remove(); });
     var done = Z.plant >= 100;
@@ -97,6 +113,7 @@
     core.hearts(siteX() - W, H * 0.7);
     core.healRiver(done ? 6 : 1.5);
     say(done ? SAY.done : SAY.build[Math.min(2, Math.floor(Z.plant / 40))]);
+    label();
   };
   acts.trap = function (b) {
     if (!rest(b, 'trap')) return;
@@ -124,7 +141,7 @@
   };
 
   core.on('built', draw);
-  core.on('restart', function () { Z = { dump: 1, plant: 0, trap: 0, delivered: 0 }; leakT = 6; trapT = 25; });
+  core.on('restart', function () { Z = { dump: 1, plant: 0, trap: 0, delivered: 0, up: 0 }; leakT = 6; trapT = 25; });
   core.on('frame', function (dt) {
     clock += dt;
     if (!svg.querySelector('#traffic')) return;
