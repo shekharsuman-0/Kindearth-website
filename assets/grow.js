@@ -192,7 +192,7 @@
       setTimeout(function () {
         if (block[id] !== b) return;
         b.g.firstChild.setAttribute('class', 'leave');
-        setTimeout(function () { b.g.remove(); if (block[id] === b) block[id] = null; }, 1000);
+        setTimeout(function () { b.g.remove(); if (block[id] === b) block[id] = null; }, 2700);
       }, 12000);
     });
   }
@@ -203,7 +203,7 @@
     block[id] = null;
     halt(id, false);
     b.g.firstChild.setAttribute('class', 'leave');
-    setTimeout(function () { b.g.remove(); }, 1000);
+    setTimeout(function () { b.g.remove(); }, 2700);
     paint();
     if (health(THREATS[id].gauge) < THREATS[id].leave && Date.now() - lastWalk > 3000) { lastWalk = Date.now(); status.textContent = V.say('return', state()); }
   }
@@ -294,7 +294,7 @@
     patrolShown = left;
     poachBtn.setAttribute('aria-pressed', String(left > 0));
     poachBtn.textContent = left > 0 ? T('Patrol on') + (left > 1e6 ? '' : ' · ' + left + 's') : T('Stop the poachers');
-    if (!left) { patrolEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }); patrolEls = []; }
+    if (!left) { patrolEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 2700); }); patrolEls = []; }
   }
 
   /* ---------- litter on the land, the clean-up boat, and visitors ---------- */
@@ -409,7 +409,7 @@
   function guideAt(x, y) {
     var cast = TOURSIGNS.slice().sort(function () { return Math.random() - 0.5; });
     var g = add('march', '<g class="arrive"><g class="held">' + atp(Math.max(24, x - 36 * k), y + 3 * k, marcher(cast[0])) + '</g><g class="held" style="animation-delay:-.4s">' + at(Math.min(W - 24, x + 70 * k), y + 4 * k, k, marcher(cast[1])) + '</g></g>');
-    setTimeout(function () { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }, 8000);
+    setTimeout(function () { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 2700); }, 8000);
   }
   // volunteers step up with placards; the visitor says sorry, picks up and learns
   function respect(m) {
@@ -475,14 +475,15 @@
     guideShown = left;
     guideBtn.setAttribute('aria-pressed', String(left > 0));
     guideBtn.textContent = left > 0 ? T('Guides on') + (left > 1e6 ? '' : ' · ' + left + 's') : T('Stop littering');
-    if (!left) { guideEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 1000); }); guideEls = []; }
+    if (!left) { guideEls.forEach(function (g) { g.firstChild.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 2700); }); guideEls = []; }
   }
 
   function volunteer(x, y, tool) {
     var g = add('people', '<g class="arrive">' + atp(x, y, person(tool)) + '</g>');
     spot(g, 3800);
-    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, 5200);
-    trim('people', 7);
+    // a volunteer who has come to help stays for a whole minute, then fades quietly where they stand
+    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 2700); }, 60000);
+    trim('people', 40);
   }
   function hearts(x, y) {
     for (var i = 0; i < 3; i++) flash('fx', at(x + (i - 1) * 14, y - i * 6, k, '<g class="rise-heart" style="animation-delay:' + i * 0.18 + 's">' + ART.heart + '</g>'), '', 2200);

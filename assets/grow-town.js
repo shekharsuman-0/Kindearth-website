@@ -243,7 +243,7 @@
     y = Math.max(H * 0.712, Math.min(y, H * 0.765));
     var g = stand_('<g class="arrive">' + at(x, y, k * dp(y), core.person(tool)) + '</g>', '', y);
     core.spot(g, Math.min(ms || 3800, 5000));
-    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 900); }, ms || 5200);
+    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 2700); }, ms || 60000);
   }
   function tidyStreet(item) {
     item = item || (S.litter.length ? pick(S.litter) : null);
@@ -722,7 +722,7 @@
         b.el.setAttribute('aria-pressed', String(left > 0));
         b.el.textContent = left > 0 ? T(b.on) + (left > 1e6 ? '' : ' · ' + left + 's') : T(b.off);
       }
-      if (!left && el) { el.firstChild.setAttribute('class', 'leave'); setTimeout(function () { el.remove(); }, 1000); guideEls[name] = null; }
+      if (!left && el) { el.firstChild.setAttribute('class', 'leave'); setTimeout(function () { el.remove(); }, 2700); guideEls[name] = null; }
     });
   }
 

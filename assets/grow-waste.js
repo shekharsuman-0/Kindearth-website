@@ -74,7 +74,7 @@
     var y = H * 0.77, s = k * dp(y), g = put('<g class="arrive">' + core.person('spade') + '</g>', 0.77, 'crew');
     g.setAttribute('transform', 'translate(' + (siteX() + dx * k).toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
     core.spot(g, 5200, 'Workers are building the recycling plant');
-    setTimeout(function () { g.remove(); }, 5600);
+    setTimeout(function () { g.setAttribute('class', 'leave'); setTimeout(function () { g.remove(); }, 2700); }, 60000);
   }
   function rest(b, name) {
     if (rests[name] && Date.now() < rests[name]) return false;

@@ -302,7 +302,7 @@ h1 .cell{ display:inline-block; text-align:center; }
 @keyframes sprout{ from{ transform:scale(0); } }
 .game .arrive{ animation:stride .9s ease-out both; }
 @keyframes stride{ from{ transform:translateX(-70px); opacity:0; } }
-.game .leave{ transition:transform .9s ease-in, opacity .9s; transform:translateX(-70px); opacity:0; }
+.game .leave{ transition:opacity 2.5s ease; opacity:0; }
 .game .work{ animation:work .7s ease-in-out infinite alternate; transform-origin:30% 100%; }
 @keyframes work{ to{ transform:rotate(9deg); } }
 .game .walk-in{ animation:walk 2.6s ease-out both; }
