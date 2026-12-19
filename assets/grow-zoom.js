@@ -71,6 +71,9 @@
       push(e, ACT[e.id] || 'Heavy machinery at work', 1);
     });
     [].forEach.call(svg.querySelectorAll('.fartruck.loading'), function (e) { push(e, e.__act || 'A truck is being loaded', 1); });
+    [].forEach.call(svg.querySelectorAll('.van'), function (e) { push(e, e.__act || 'A garbage van at work', 1); });
+    [].forEach.call(svg.querySelectorAll('.wsite.dump'), function (e) { push(e, 'An open dump is washing rubbish into the river', 2); });
+    [].forEach.call(svg.querySelectorAll('.wsite.plant'), function (e) { push(e, 'The recycling plant sorts the town\'s rubbish', 2); });
     [].forEach.call(svg.querySelectorAll('#sew'), function (e) { if (parseFloat(e.style.opacity || '1') > 0.3) push(e, 'Sewage is pouring into the river from the drains', 2); });
     // every group of volunteers with placards
     [].forEach.call(svg.querySelectorAll('g.held'), function (e) {

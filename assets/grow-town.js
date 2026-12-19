@@ -12,7 +12,7 @@
   var padY = function (a, b) { return H * rand(a == null ? 0.715 : a, b == null ? 0.765 : b); };
 
   // everything that changes over time lives here, so it survives the scene being redrawn after a turn of the phone
-  var S = { kind: 0, litter: [], crown: [1, 1, 1], green: [0.3, 0, 0.42], trees: [.08, .52, .9], planted: 0, far: 0, verge: 0, rail: 0, bank: 0, roof: 0, help: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
+  var S = { kind: 0, litter: [], crown: [1, 1, 1], green: [0.3, 0, 0.42], trees: [.08, .52, .9], binF: {}, binned: 0, vanAt: -99, planted: 0, far: 0, verge: 0, rail: 0, bank: 0, roof: 0, help: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
   var tent = null, lastThirst = 0, lastPlastic = 0, lastSmog = -1, folk = [], strays = [], trees = [], crew = null, shooer = null, guideEls = {}, nextDrop = 6, nextShoo = 35, nextPrune = 50, rests = {}, greeted = false;
   var meter = panel.querySelector('[data-meter="town"]'), hmeter = panel.querySelector('[data-meter="health"]');
   // a model town of 1,000 people: how the air, the water and the land affect how many are ill, and how many lives are lost. Simulated, not real data.
@@ -43,6 +43,8 @@
     roof: 'Rooftop gardens and solar panels go up. Roofs that baked in the sun now cool the buildings and make clean power.',
     help: ['The street is as green as it can be. The rest needs you: walk, cycle or share a ride for short trips, and carry a reusable bag and bottle.', 'Sort your waste at home. Wet and dry waste kept apart means less ends up in drains and rivers.', 'Ask your local council or ward office to treat sewage before it reaches the river, and to plant native trees.', 'Join or start a neighbourhood tree and clean-up drive. Plant native species, and water them for the first years.', 'Save water, and never pour oil, paint or medicines down a drain.', 'Care for strays through local animal-welfare groups, and report cruelty to the authorities.', 'Support the people who protect rivers and forests. Your time, your voice and your vote all matter.'],
     bin: ['A new bin has gone up. A bin in the right place is half the battle.', 'Bins make it easy to do the right thing.'],
+    binUsed: 'Someone walked to the bin and put their rubbish in it. A bin only works if it is easy to reach.',
+    vanComing: 'The bins are filling up, so a garbage van has been sent for. It will empty them and carry the rubbish out of town.',
     treeWake: 'The new tree is in. The dry street trees are greening, and the dead one has new leaves.',
     tree: ['A street tree is planted. Shade, cooler air and a home for birds.', 'A young tree on the pavement. Keep it watered.'],
     vet: 'A vet camp has opened: vaccines, sterilisation and a check-up for the strays, and a collar to show they are looked after.',
@@ -262,6 +264,28 @@
     say(SAY.throw);
   }
   function guided() { return clock < S.until.litter; }
+  // every bin on the street, where it stands in the world
+  function binPos() {
+    var all = BINS.concat(MORE_BINS.slice(0, S.bins));
+    return all.map(function (f, i) { return { x: W * f, i: i }; });
+  }
+  function binIn(w) {
+    w.has = false; w.hi.style.display = 'none';
+    S.binF[w.bi] = (S.binF[w.bi] || 0) + 1; S.binned++;
+    S.kind = Math.min(100, S.kind + 0.4); core.hearts(w.x, w.y - 50); showMeter();
+    if (S.binned === 1) say(SAY.binUsed);
+    // once a few bins are filling up, the garbage van is sent for
+    var full = Object.keys(S.binF).filter(function (i) { return S.binF[i] > 0; }).length, total = Object.keys(S.binF).reduce(function (a, i) { return a + S.binF[i]; }, 0);
+    if (total >= 3 && clock - S.vanAt > 40 && window.keRoad && window.keRoad.callVan && window.keRoad.callVan()) { S.vanAt = clock; say(SAY.vanComing); }
+  }
+  window.keBins = {
+    stops: function () { var p = binPos(); return Object.keys(S.binF).filter(function (i) { return S.binF[i] > 0 && p[i]; }).map(function (i) { return p[i].x; }).sort(function (a, b) { return a - b; }); },
+    empty: function (x) {
+      var p = binPos(), n = 0;
+      p.forEach(function (b) { if (Math.abs(b.x - x) < 20 * k && S.binF[b.i]) { n += S.binF[b.i]; S.binF[b.i] = 0; core.hearts(b.x, H * 0.7); } });
+      return n;
+    }
+  };
   function stepFolk(dt) {
     nextDrop -= dt;
     if (S.litter.length > 8 && clock - lastPlastic > 45) { lastPlastic = clock; say(SAY.plastic); }
@@ -270,10 +294,14 @@
         w.x += w.dir * w.speed * dt;
         if (w.x > W + 50) { w.x = -50; w.has = true; w.hi.style.display = ''; }
         if (w.x < -50) { w.x = W + 50; w.has = true; w.hi.style.display = ''; }
+      } else if (w.st === 'tobin') {
+        var dxb = w.bx - w.x; w.dir = dxb > 0 ? 1 : -1; w.x += w.dir * w.speed * 1.3 * dt;
+        if (Math.abs(dxb) < 10 * k) { w.st = 'bin'; w.t = 1.8; core.spot(w.el, 4200, 'Someone puts rubbish in a bin'); }
       } else {
         w.t -= dt;
         if (w.t <= 0) {
-          if (w.st === 'drop') { w.has = false; w.hi.style.display = 'none'; dropLitter(w.x + w.dir * 10 * k, Math.min(H * 0.768, w.y + 3)); say(SAY.litter); }
+          if (w.st === 'bin') binIn(w);
+          else if (w.st === 'drop') { w.has = false; w.hi.style.display = 'none'; dropLitter(w.x + w.dir * 10 * k, Math.min(H * 0.768, w.y + 3)); say(SAY.litter); }
           else if (w.st === 'throw') throwIntoRiver(w);
           w.st = 'walk';
         }
@@ -286,8 +314,10 @@
     if (!who.length) return;
     var w = pick(who);
     if (guided() || Math.random() < S.kind / 140 + S.bins * 0.07) {
-      // someone remembers the bin
-      w.has = false; w.hi.style.display = 'none'; S.kind = Math.min(100, S.kind + 0.4); core.hearts(w.x, w.y - 50); showMeter();
+      // someone remembers the bin: they walk to the nearest one and put it in
+      var bp = binPos().sort(function (a, b) { return Math.abs(a.x - w.x) - Math.abs(b.x - w.x); })[0];
+      if (bp && Math.abs(bp.x - w.x) < W * 0.4) { w.st = 'tobin'; w.bx = bp.x; w.bi = bp.i; }
+      else { w.has = false; w.hi.style.display = 'none'; S.kind = Math.min(100, S.kind + 0.4); core.hearts(w.x, w.y - 50); showMeter(); }
     } else if (w.y > H * 0.74 && Math.random() < 0.45) { w.st = 'throw'; w.t = 2.6; core.spot(w.el, 5200, 'Someone is throwing rubbish into the river'); }
     else { w.st = 'drop'; w.t = 2.4; core.spot(w.el, 5200, 'Someone is littering'); }
   }
@@ -797,7 +827,7 @@
   window.keTown = { roadAnimals: function () { return strays.filter(function (s) { return s.y < H * B.tarBot && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
 
   core.on('built', buildTown);
-  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.green = [0.3, 0, 0.42]; S.trees = [.08, .52, .9]; S.planted = 0; S.far = 0; S.verge = 0; S.rail = 0; S.bank = 0; S.roof = 0; S.help = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
+  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.green = [0.3, 0, 0.42]; S.trees = [.08, .52, .9]; S.binF = {}; S.binned = 0; S.vanAt = -99; S.planted = 0; S.far = 0; S.verge = 0; S.rail = 0; S.bank = 0; S.roof = 0; S.help = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
   core.on('frame', function (dt) {
     if (!$('town-front')) return;
     clock += dt;

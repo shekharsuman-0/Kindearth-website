@@ -17,6 +17,7 @@
     held: 'The trucks are held outside the yards. Nothing is loaded while the volunteers stand there.',
     gate: 'Volunteers are standing at the yard gates. The trucks cannot be loaded.',
     wait: 'A truck waits while a stray crosses. Everyone gets where they are going.',
+    vanAt: 'The garbage van reaches the waste site at the river bank and tips its load.',
     downLog: 'The timber yard is shut down for good. The saws, the loader and the logs are taken away.',
     downSand: 'The sand mine is shut down for good. The conveyor, the hopper and the sand heap are taken away.'
   };
@@ -47,6 +48,12 @@
   var TRUCK = {
     log: function () { return BASE(KIND.log.cab) + '<rect x="-74" y="-36" width="86" height="12" fill="#6b5a41"/><rect x="-76" y="-72" width="4" height="36" fill="#4a3728"/><rect x="8" y="-72" width="4" height="36" fill="#4a3728"/><g class="cg" fill="#8a5b3a" stroke="#5e3f27" stroke-width="1.4">' + LOGS + '</g>'; },
     sand: function () { return BASE(KIND.sand.cab) + '<path d="M-68 -24 H20 L12 -52 H-62Z" fill="#6f7a50"/><g class="cg"><path class="mound" d="M-64 -52 q26 -26 74 0Z" fill="#d8b98a" style="transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0.05)"/></g>'; }
+  };
+  // the garbage van: green, with a recycling mark, and a rear hatch that spills its load when it tips
+  var VAN = function () {
+    return BASE('#3f8a52') + '<path d="M-72 -24 H18 V-58 Q-20 -66 -72 -54Z" fill="#6f9a5c"/><rect x="-72" y="-56" width="6" height="32" fill="#4d7a45"/>' +
+      '<circle cx="-30" cy="-42" r="10" fill="#fff"/><path d="M-35 -44 l4 -6 l4 6 M-25 -40 l-4 6 h-9 M-36 -38 l-3 6" stroke="#3f8a52" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g class="spill" fill="#c9b79a"><circle cx="-76" cy="-30" r="3"/><circle cx="-80" cy="-26" r="2.6" fill="#8fb8c0"/><circle cx="-74" cy="-24" r="2.4" fill="#b5623f"/></g>';
   };
   var CAR = function (c) {
     return '<ellipse cy="0" rx="48" ry="3.5" fill="rgba(0,0,0,.18)"/><path d="M-48 -8 L-48 -20 Q-46 -24 -38 -25 L-24 -26 L-14 -38 Q-12 -40 -6 -40 L16 -40 Q22 -40 26 -34 L34 -26 L44 -24 Q50 -22 50 -16 L50 -8Z" fill="' + c + '"/>' +
@@ -164,6 +171,56 @@
     t.sd.setAttribute('transform', 'scale(' + (t.dir * s).toFixed(3) + ' ' + s.toFixed(3) + ')');
     t.len = (t.kind ? 126 : t.cart ? 120 : 98) * s;
   }
+  var VAN_BAY = 0.762;
+  function spawnVan() {
+    var site = window.keWaste ? window.keWaste.x() : W * 1.3;
+    var t = { cls: 'van', van: true, dir: 1, x: -110 * k, y: laneY(1), v: 0, vmax: 36 * k, wait: 0, mult: 1.7, st: 'drive', pause: 0, load: 0, run: 0, done: false,
+      stops: window.keBins ? window.keBins.stops() : [] };
+    add(t, VAN(), -76);
+    t.el.__act = 'A garbage van is collecting rubbish from the bins';
+    t.stop = site;
+    return t;
+  }
+  function callVan() { if (veh.some(function (o) { return o.van; })) return false; spawnVan(); return true; }
+  function vanStep(t, dt) {
+    var lane = laneY(1), bay = H * VAN_BAY;
+    if (t.st === 'drive') {
+      if (t.pause > 0) {
+        t.pause -= dt; t.v += (0 - t.v) * Math.min(1, dt * 4); t.x += t.v * dt;
+        if (t.pause <= 0) t.el.classList.remove('collecting');
+        return;
+      }
+      t.y = lane;
+      var next = t.done ? null : t.stops.filter(function (x) { return x >= t.x - 6 * k; })[0];
+      if (next != null) {
+        drive(t, dt, next);
+        if (next - t.x <= 2 * k) {
+          t.stops = t.stops.filter(function (x) { return x !== next; });
+          t.pause = 2.6; t.v = 0; t.el.classList.add('collecting');
+          var n = window.keBins ? window.keBins.empty(next) : 0; t.load += n;
+          core.hearts(next, H * 0.69);
+        }
+        return;
+      }
+      if (t.done) { drive(t, dt, null); return; }
+      var gap = (t.stop - t.x);
+      drive(t, dt, t.stop);
+      t.y = lane + (bay - lane) * smooth(1 - gap / (100 * k));
+      if (gap <= 1.5) { t.x = t.stop; t.y = bay; t.v = 0; t.st = 'unload'; t.unload = 8; t.el.classList.add('tipping'); sayF(SAY.vanAt); }
+    } else if (t.st === 'unload') {
+      t.unload -= dt;
+      if (t.unload <= 0) {
+        t.el.classList.remove('tipping'); t.st = 'leave'; t.run = 0; t.done = true;
+        if (window.keWaste) window.keWaste.deliver(Math.max(1, t.load));
+        t.honk.setAttribute('opacity', '1'); setTimeout(function () { t.honk.setAttribute('opacity', '0'); }, 1200);
+      }
+    } else {
+      t.v += (t.vmax - t.v) * Math.min(1, dt * 1.5);
+      t.run += t.v * dt; t.x += t.v * dt;
+      t.y = bay + (lane - bay) * smooth(t.run / (90 * k));
+      if (t.run >= 90 * k) { t.y = lane; t.st = 'drive'; }
+    }
+  }
   function spawnCar(dir) {
     var c = CAR_COLOURS[Math.floor(Math.random() * CAR_COLOURS.length)];
     add({ cls: 'car', dir: dir, x: dir > 0 ? -90 * k : 2 * W + 90 * k, y: laneY(dir), v: 0, vmax: rand(44, 62) * k, wait: 0, mult: 1.5, st: 'drive' }, CAR(c), -56);
@@ -190,7 +247,7 @@
   }
   function follow(t, dt) {
     var gap = 1e9, byAnimal = false;
-    veh.forEach(function (o) { if (o === t || o.dir !== t.dir || o.st === 'bay') return; var d = (o.x - t.x) * t.dir; if (d > 0) gap = Math.min(gap, d - (o.len + t.len) / 2); });
+    veh.forEach(function (o) { if (o === t || o.dir !== t.dir || o.st === 'bay' || o.st === 'unload') return; var d = (o.x - t.x) * t.dir; if (d > 0) gap = Math.min(gap, d - (o.len + t.len) / 2); });
     animalsOnRoad().forEach(function (a) {
       var d = (a.x - t.x) * t.dir;
       if (d > 0 && d < 300 * k) { var g = d - t.len / 2 - 20 * k; if (g < gap) { gap = g; byAnimal = true; } }
@@ -219,6 +276,7 @@
     else t.mound.style.transform = 'scaleY(' + (0.05 + 0.95 * t.prog).toFixed(3) + ')';
   }
   function step(t, dt) {
+    if (t.van) { vanStep(t, dt); return; }
     if (!t.kind) { drive(t, dt, null); return; }
     var d = KIND[t.kind], lane = laneY(t.dir), bay = H * d.bay;
     if (t.st === 'drive') {
@@ -366,7 +424,7 @@
     say(SAY.gate);
   }
 
-  window.keRoad = { tap: tap, vehicles: function () { return veh.filter(function (v) { return v.st !== 'bay'; }).map(function (v) { return { x: v.x, dir: v.dir, len: v.len }; }); } };
+  window.keRoad = { tap: tap, callVan: callVan, laneY: laneY, vehicles: function () { return veh.filter(function (v) { return v.st !== 'bay'; }).map(function (v) { return { x: v.x, dir: v.dir, len: v.len }; }); } };
   core.on('built', draw);
   core.on('restart', function () { heldUntil = 0; clock = 0; cartTimer = 8; carTimer = [3, 6]; gapAt = { log: -99, sand: -99 }; });
   core.on('frame', frame);
