@@ -1,5 +1,5 @@
 /* Grow Mode: where the town's rubbish goes.
-   The garbage van empties the bins and drives out of town to a waste site on the river bank, next to the sand mine.
+   The garbage van empties the bins and drives out of town to a waste site on the river bank, far from the sand mine, on the right of the forest.
    With no plant, the rubbish is tipped in an open dump and washes into the river. Building a recycling plant closes the dump:
    paper, plastic and metal are sorted and baled, food waste becomes compost. A floating barrier also catches rubbish in the river. */
 (function () {
@@ -9,7 +9,7 @@
   var W = 800, H = 560, k = 1, clock = 0, leakT = 6, trapT = 25;
   var Z = { dump: 1, plant: 0, trap: 0, delivered: 0 };
   var rests = {};
-  var SX = 0.3; // the site stands to the right of the sand mine, on the same bank
+  var SX = 0.8; // the waste site is on the far right of the forest bank, well away from the sand mine
   var siteX = function () { return W + W * SX; };
   var inForest = function () { return window.keTown && window.keTown.view() === 'forest'; };
   var say = function (t) { core.say(T(t)); };
@@ -17,7 +17,7 @@
   var SAY = {
     dump: 'The town\'s rubbish has nowhere to go. It is tipped in an open dump on the river bank, and rain and wind wash it into the water.',
     leak: ['Rubbish from the open dump keeps washing into the river.', 'Plastic from the dump drifts downstream. Rivers carry what we throw away.'],
-    build: ['Workers are building a recycling plant beside the sand mine: sorting, baling and composting in one place.', 'The plant takes shape: a sorting shed, a conveyor, and bays for paper, plastic and metal.', 'More walls, belts and bays. A plant like this takes time to build.'],
+    build: ['Workers are building a recycling plant on the river bank, away from the mine and the town: sorting, baling and composting in one place.', 'The plant takes shape: a sorting shed, a conveyor, and bays for paper, plastic and metal.', 'More walls, belts and bays. A plant like this takes time to build.'],
     done: 'The recycling plant is running. The garbage van now brings the rubbish here: paper, plastic and metal are sorted and sent for recycling, and food waste becomes compost. The open dump is closed.',
     already: 'The recycling plant is already running. Keep the bins in use and the van coming.',
     trap: 'A floating barrier now crosses the river. It catches rubbish before it drifts downstream, and volunteers lift it out.',
@@ -60,7 +60,7 @@
   }
   function drawTrap() {
     if (!Z.trap) return;
-    var x = W + W * 0.66, y = H * 0.86, s = k * dp(y) * 1.5, floats = '', caught = '';
+    var x = W + W * 0.93, y = H * 0.86, s = k * dp(y) * 1.5, floats = '', caught = '';
     for (var i = 0; i < 9; i++) floats += '<circle cx="' + (-54 + i * 13.5) + '" cy="' + (-1 + i * 0.1) + '" r="5" fill="#e0792f" stroke="#fff" stroke-width="1.4"/>';
     [[-40, -9, '#8fb8c0'], [-22, -8, '#b5623f'], [-6, -10, '#e0b84e'], [14, -8, '#cfd8d6']].forEach(function (c) { caught += '<rect x="' + c[0] + '" y="' + c[1] + '" width="8" height="5" rx="1.5" fill="' + c[2] + '"/>'; });
     put('<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s.toFixed(3) + ')"><path d="M-56 0 H56" stroke="#5b4a3a" stroke-width="1.6"/><g class="bob">' + floats + caught + '</g></g>', 0.86, 'trap');
