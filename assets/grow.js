@@ -819,7 +819,18 @@
       }
     }
     if ((a.dir > 0 && a.x > W + 90) || (a.dir < 0 && a.x < -90)) return leave(a);
+    if (a.kind === 'swim') swimAround(a, dt);
     place(a);
+  }
+  // swimmers keep clear of the treatment plant: they dip under its piles, like the boat
+  function swimAround(a, dt) {
+    if (a.y0 == null) a.y0 = a.y;
+    var pb = window.keTown && window.keTown.active() && window.keTown.plantBox ? window.keTown.plantBox() : null, goal = a.y0;
+    if (pb) {
+      var m = 90 * k, dx = Math.max(pb.x0 - a.x, a.x - pb.x1, 0), f = Math.max(0, 1 - dx / m);
+      goal += f * f * (3 - 2 * f) * Math.max(0, H * 0.955 - RDY() - a.y0);
+    }
+    a.y += (goal - a.y) * Math.min(1, dt * 2.5);
   }
 
   // every so often someone new wanders in, more of them as the land and river recover
