@@ -343,7 +343,7 @@
     placeBoat();
     return true;
   }
-  function placeBoat() { boat.el.setAttribute('transform', 'translate(' + boat.x.toFixed(1) + ' ' + boat.y.toFixed(1) + ') scale(' + (boat.dir * k).toFixed(2) + ' ' + k + ')'); }
+  function placeBoat() { boat.el.setAttribute('transform', 'translate(' + boat.x.toFixed(1) + ' ' + boat.y.toFixed(1) + ') scale(' + (boat.dir * k * 0.5).toFixed(2) + ' ' + (k * 0.5).toFixed(2) + ')'); }
   function stepBoat(dt) {
     if (!boat) return;
     boat.life -= dt;
@@ -1449,6 +1449,7 @@
     dims: function () { return { W: W, H: H, k: k }; }, on: function (n, f) { (handlers[n] = handlers[n] || []).push(f); },
     // what the town does to the river: its water gets dirtier, and rubbish arrives
     hurtRiver: function (d) { waterH = Math.max(0, waterH - d); },
+    healRiver: function (d) { waterH = Math.min(RIVER_FULL, waterH + d); },
     riverLitter: function () { if (litter.length < 80) addLitter(rand(W * 0.1, W * 0.9), Math.floor(rand(0, 12))); },
     away: away, recovered: recovered, walked: walked, blockedBy: blockedBy, standGroup: standGroup, marcher: marcher, cleanRiver: function () { return ready('clean') ? clean(null) : null; }, repaint: function () { paint(); }
   };

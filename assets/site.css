@@ -849,3 +849,17 @@ html.game-lite .game .puff,html.game-lite .game .plume{ animation:none; }
 /* a yard comes down only when the place has healed: its gear and decor fade away together */
 .game .yardgear, .game .yarddecor{ transition:opacity 3s ease; }
 .game .yardgear.gone, .game .yarddecor.gone{ opacity:0; pointer-events:none; }
+/* the treatment plant on the river, and the greening steps */
+@keyframes ke-flow{ to{ stroke-dashoffset:-36; } }
+@keyframes ke-rise{ from{ opacity:0; transform:translateY(14px) scaleY(.6); } to{ opacity:1; transform:none; } }
+@keyframes ke-pop{ from{ opacity:0; transform:scale(.2); } to{ opacity:1; transform:none; } }
+@keyframes ke-bub{ 0%{ transform:translateY(0); opacity:.9; } 100%{ transform:translateY(-7px); opacity:0; } }
+.game .chan{ animation:ke-flow 1.6s linear infinite; }
+.game .pl-st{ animation:ke-rise 1.4s ease-out both; transform-box:fill-box; transform-origin:50% 100%; }
+.game .pop{ animation:ke-pop 1s ease-out both; transform-box:fill-box; transform-origin:50% 100%; }
+.game .bub{ animation:ke-bub 2.2s ease-in infinite; } .game .bub.b2{ animation-delay:-.7s; } .game .bub.b3{ animation-delay:-1.4s; }
+.game .cplume{ opacity:.5; animation:ke-plume 4s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:0 50%; }
+.game .groof{ opacity:0; transition:opacity 3s ease; }
+.game .roofs-green .groof{ opacity:1; }
+@media (prefers-reduced-motion:reduce){ .game .chan,.game .pl-st,.game .pop,.game .bub,.game .cplume{ animation:none; } .game .groof{ transition:none; } }
+html.game-lite .game .chan,html.game-lite .game .bub,html.game-lite .game .cplume{ animation:none; }

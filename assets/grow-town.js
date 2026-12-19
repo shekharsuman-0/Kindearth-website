@@ -12,7 +12,7 @@
   var padY = function (a, b) { return H * rand(a == null ? 0.715 : a, b == null ? 0.765 : b); };
 
   // everything that changes over time lives here, so it survives the scene being redrawn after a turn of the phone
-  var S = { kind: 0, litter: [], crown: [1, 1, 1], green: [0.3, 0, 0.42], trees: [.08, .52, .9], planted: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
+  var S = { kind: 0, litter: [], crown: [1, 1, 1], green: [0.3, 0, 0.42], trees: [.08, .52, .9], planted: 0, far: 0, verge: 0, rail: 0, bank: 0, roof: 0, help: 0, bins: 0, shelters: 0, plant: 0, care: 0, until: { litter: 0, dump: 0, cruel: 0, prune: 0 } };
   var tent = null, lastThirst = 0, lastPlastic = 0, lastSmog = -1, folk = [], strays = [], trees = [], crew = null, shooer = null, guideEls = {}, nextDrop = 6, nextShoo = 35, nextPrune = 50, rests = {}, greeted = false;
   var meter = panel.querySelector('[data-meter="town"]'), hmeter = panel.querySelector('[data-meter="health"]');
   // a model town of 1,000 people: how the air, the water and the land affect how many are ill, and how many lives are lost. Simulated, not real data.
@@ -34,8 +34,14 @@
     clear: 'The street is clear of litter right now. Keep it that way.',
     hint: 'Tap the litter, a stray, a tree, a person or the pipe. Or use the buttons below.',
     back: 'Back in the forest. The river runs on, and the town is just downstream.',
-    build: ['Engineers are building the treatment plant, one stage at a time.', 'The plant is taking shape beside the pipe.', 'More tanks, more pipes. Cleaning sewage is slow, careful work.'],
-    built: 'The treatment plant is finished. The water leaving the pipe is clean now.',
+    build: ['Engineers are building a treatment plant on the river, one stage at a time.', 'The plant rises from the water, with a pipe from each drain running into it.', 'More tanks, more pipes. Cleaning sewage is slow, careful work.'],
+    built: 'The treatment plant is finished. Both drains now run into it, and clean water flows out into the river.',
+    far: 'Saplings go in along the far footpath too, so the whole street is shaded, not just the riverside.',
+    verge: ['The paving at the kerb gives way to a green strip. Grass drinks the rain, cools the pavement and catches dust.', 'A green line runs along the river walk now: a path that breathes.'],
+    rail: 'Planters of flowers hang on the railing. The river walk looks cared for, and bees have somewhere to land.',
+    bank: 'Reeds and native plants take root at the water\'s edge. Their roots hold the bank and filter the water.',
+    roof: 'Rooftop gardens and solar panels go up. Roofs that baked in the sun now cool the buildings and make clean power.',
+    help: ['The street is as green as it can be. The rest needs you: walk, cycle or share a ride for short trips, and carry a reusable bag and bottle.', 'Sort your waste at home. Wet and dry waste kept apart means less ends up in drains and rivers.', 'Ask your local council or ward office to treat sewage before it reaches the river, and to plant native trees.', 'Join or start a neighbourhood tree and clean-up drive. Plant native species, and water them for the first years.', 'Save water, and never pour oil, paint or medicines down a drain.', 'Care for strays through local animal-welfare groups, and report cruelty to the authorities.', 'Support the people who protect rivers and forests. Your time, your voice and your vote all matter.'],
     bin: ['A new bin has gone up. A bin in the right place is half the battle.', 'Bins make it easy to do the right thing.'],
     treeWake: 'The new tree is in. The dry street trees are greening, and the dead one has new leaves.',
     tree: ['A street tree is planted. Shade, cooler air and a home for birds.', 'A young tree on the pavement. Keep it watered.'],
@@ -76,7 +82,7 @@
   var FDRY = [1, 0.85, 0.7, 1, 0.9, 0.75, 1, 0.8, 0.95, 0.7];
   var FTREE = function (i) { return '<g class="ftree" data-b="' + FDRY[i % FDRY.length] + '"><rect x="-3" y="-34" width="6" height="34" fill="#6b4b30"/><g class="fbare" style="opacity:0"><path d="M0 -32 L-9 -52 M0 -34 L11 -56 M0 -40 L-2 -64 M-9 -52 L-15 -58 M11 -56 L18 -60 M-2 -64 L4 -70" stroke="#6b4b30" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><g class="fcrown"><circle cy="-46" r="17" fill="#5d7449"/><circle cx="-10" cy="-39" r="11" fill="#6e8a55"/><circle cx="11" cy="-40" r="11" fill="#52683f"/></g></g>'; };
   function dryFar() {
-    var imp = Math.min(1, S.planted * 0.1 + S.kind / 250);
+    var imp = Math.min(1, S.planted * 0.1 + S.far * 0.03 + S.kind / 250);
     [].forEach.call(svg.querySelectorAll('.ftree'), function (e) {
       var b = +e.getAttribute('data-b'), d = Math.max(0, b - imp * (b >= 0.95 ? 0.4 : 1)), dead = d >= 0.9;
       var c = e.querySelector('.fcrown'), bare = e.querySelector('.fbare');
@@ -98,6 +104,7 @@
       extra = '<rect x="' + (w * 0.18) + '" y="' + (-h - 62 * k) + '" width="' + 16 * k + '" height="' + 64 * k + '" fill="#8a7a6a"/>' +
         '<g id="t-smoke">' + [0, 1, 2].map(function (n) { return '<circle class="puff" style="animation-delay:-' + n * 2.4 + 's" cx="' + (w * 0.18 + 8 * k) + '" cy="' + (-h - 66 * k) + '" r="' + 11 * k + '"/>'; }).join('') + '</g>';
     }
+    if (!b.house) extra += '<g class="groof"><rect x="' + (-w / 2 - 2 * k) + '" y="' + (-h - 7 * k) + '" width="' + (w + 4 * k) + '" height="' + 8 * k + '" fill="#6f9158"/>' + [0.16, 0.5, 0.84].map(function (q) { return '<circle cx="' + (-w / 2 + w * q) + '" cy="' + (-h - 9 * k) + '" r="' + 5 * k + '" fill="#587a48"/>'; }).join('') + '<rect x="' + (-w * 0.3) + '" y="' + (-h - 15 * k) + '" width="' + w * 0.28 + '" height="' + 7 * k + '" fill="#2c4a63" transform="skewX(-18)"/><rect x="' + (w * 0.05) + '" y="' + (-h - 15 * k) + '" width="' + w * 0.28 + '" height="' + 7 * k + '" fill="#2c4a63" transform="skewX(-18)"/></g>';
     if (b.house) extra += '<path d="M' + (-w / 2 - 5 * k) + ' ' + -h + ' L0 ' + (-h - 30 * k) + ' L' + (w / 2 + 5 * k) + ' ' + -h + 'Z" fill="#a35b3a"/><rect x="' + (w * 0.12) + '" y="' + (-h - 34 * k) + '" width="' + 8 * k + '" height="' + 22 * k + '" fill="#7a6a5a"/>';
     return '<g transform="translate(' + (W * b.f).toFixed(1) + ' ' + (H * base).toFixed(1) + ') scale(' + sc + ')"><rect x="' + -w / 2 + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + b.c + '"/>' +
       '<rect x="' + -w / 2 + '" y="' + -h + '" width="' + w + '" height="' + 7 * k + '" fill="rgba(0,0,0,.16)"/>' + out +
@@ -175,7 +182,7 @@
     BINS.forEach(function (f, i) { stand_(at(W * f, H * 0.73, k * dp(H * 0.73) * 1.5, BIN(i === 1)), '', H * 0.73); });
     S.trees.forEach(function (f, i) { addTreeEl(i); });
     for (var b = 0; b < S.bins; b++) addBinEl(b);
-    drawPlant(); drawWaterPoint(); drawShelters();
+    drawPlant(); drawWaterPoint(); drawShelters(); drawGreen();
 
     // street litter from before
     S.litter.forEach(function (l) { l.el = drawLitter(W * l.xf, H * l.yf, l.kind); });
@@ -467,7 +474,8 @@
     if (sew) { sew.style.opacity = (0.25 + 0.75 * flow).toFixed(2); sew.classList.toggle('treated', S.plant >= 100); }
     core.hurtRiver(0.02 * flow * dt);
     // the town's air: smoke and fumes ease as trees are planted, the plant is built and people grow kinder
-    var clean = Math.min(1, S.planted * 0.09 + S.plant / 100 * 0.35 + S.kind / 100 * 0.25 + S.bins * 0.02);
+    var clean = Math.min(1, S.planted * 0.09 + S.far * 0.03 + S.verge * 0.04 + S.rail * 0.01 + S.bank * 0.01 + S.roof * 0.06 + S.plant / 100 * 0.35 + S.kind / 100 * 0.25 + S.bins * 0.02);
+    if (S.plant > 0 && window.keGrow && window.keGrow.state().water < 0.75) core.healRiver(0.06 * (S.plant / 100) * dt);
     var smog = 0.22 * (1 - clean);
     window.keTownSmog = smog;
     var sm = $('t-smoke'); if (sm) sm.style.opacity = (1 - clean * 0.85).toFixed(2);
@@ -475,18 +483,38 @@
   }
 
   /* ---------- real fixes: the plant, bins, street trees, the vet camp ---------- */
+  // The treatment plant is built ON the river. A pipe from each drain runs into it, and clean water pours out the far side.
   function drawPlant() {
-    var back = $('town-back'), old = $('t-plant');
-    if (!back) return;
+    var mid = $('town-mid'), old = $('t-plant');
+    if (!mid) return;
     if (old) old.remove();
     var p = S.plant / 100;
     if (p <= 0) return;
-    var w = 112 * k, h = 42 * k, done = p >= 1;
-    back.insertAdjacentHTML('beforeend', '<g id="t-plant" class="' + (done ? 'done' : 'building') + '" transform="translate(' + (PIPE_X() + 18 * k).toFixed(1) + ' ' + (H * 0.77).toFixed(1) + ')">' +
-      '<g style="transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(' + (0.15 + 0.85 * p).toFixed(3) + ')"><rect width="' + w + '" height="' + h + '" y="' + -h + '" fill="#cfd8d6"/><rect width="' + w + '" height="' + 7 * k + '" y="' + (-h - 6 * k) + '" fill="' + (done ? '#4b7a52' : '#8a9894') + '"/>' +
-      '<circle cx="' + 30 * k + '" cy="' + -h + '" r="' + 15 * k + '" fill="#e4ecea" stroke="#9aa8a5" stroke-width="2"/><circle cx="' + 76 * k + '" cy="' + -h + '" r="' + 15 * k + '" fill="#e4ecea" stroke="#9aa8a5" stroke-width="2"/>' +
-      '<rect x="' + 12 * k + '" y="' + -14 * k + '" width="' + 14 * k + '" height="' + 14 * k + '" fill="#8fb8c0"/></g>' +
-      (done ? '' : '<path d="M0 ' + -h + ' L' + w + ' 0 M' + w + ' ' + -h + ' L0 0" stroke="#b5623f" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>') + '</g>');
+    var cx = W * 0.5, by = H * 0.945, s = k * 1.15, done = p >= 1, o = '';
+    var pipes = [W * 0.13, W * 0.86], y0 = H * 0.806;
+    var inlet = [cx - 128 * s, cx + 128 * s];
+    // the two intake pipes, grey on the outside with the raw sewage still moving inside
+    pipes.forEach(function (x, j) {
+      var ex = j ? cx + 112 * s : cx - 112 * s, d = 'M' + x + ' ' + y0 + ' C' + x + ' ' + (y0 + H * 0.1) + ' ' + (j ? ex + 80 * s : ex - 80 * s) + ' ' + (by - 8 * s) + ' ' + ex + ' ' + (by - 8 * s);
+      o += '<path d="' + d + '" stroke="#5f6264" stroke-width="' + 11 * s + '" fill="none" stroke-linecap="round"/><path class="chan" d="' + d + '" stroke="#7a5b35" stroke-width="' + 5 * s + '" fill="none" stroke-dasharray="9 9" stroke-linecap="round"/>';
+    });
+    var st = function (min, html) { return p >= min ? '<g class="pl-st">' + html + '</g>' : ''; };
+    o += '<g transform="translate(' + cx.toFixed(1) + ' ' + by.toFixed(1) + ') scale(' + s + ')">' +
+      // foundation on piles standing in the water
+      '<rect x="-122" y="-9" width="248" height="9" fill="#8e9794"/>' + [-110, -70, -30, 10, 50, 90, 118].map(function (x) { return '<rect x="' + x + '" y="0" width="5" height="12" fill="#5d6361"/>'; }).join('') +
+      st(0.25, '<rect x="-112" y="-34" width="50" height="26" fill="#cfd8d6"/><ellipse cx="-87" cy="-34" rx="25" ry="6" fill="#8fb8c0"/><path d="M-100 -16 h26" stroke="#9aa8a5" stroke-width="2"/>') +
+      st(0.5, '<rect x="-54" y="-34" width="50" height="26" fill="#cfd8d6"/><ellipse cx="-29" cy="-34" rx="25" ry="6" fill="#8fb8c0"/><circle class="bub" cx="-36" cy="-36" r="2" fill="#e4ecea"/><circle class="bub b2" cx="-24" cy="-37" r="2.4" fill="#e4ecea"/><circle class="bub b3" cx="-16" cy="-35" r="1.8" fill="#e4ecea"/>') +
+      st(0.75, '<rect x="8" y="-46" width="64" height="38" fill="#d9d2c3"/><rect x="4" y="-52" width="72" height="8" fill="#8a6a4a"/><rect x="58" y="-72" width="9" height="22" fill="#8a7a6a"/><rect x="16" y="-38" width="9" height="12" fill="#8fb8c0"/><rect x="32" y="-38" width="9" height="12" fill="#8fb8c0"/><rect x="48" y="-26" width="12" height="18" fill="#6b4b30"/>') +
+      st(1, '<rect x="80" y="-22" width="42" height="14" fill="#8a6b4a"/><rect x="82" y="-26" width="38" height="6" fill="#5f7d55"/>' + [86, 94, 102, 110, 116].map(function (x, i) { return '<path d="M' + x + ' -26 q' + (i % 2 ? 3 : -3) + ' -16 ' + (i % 2 ? 1 : -1) + ' -30" stroke="#587a48" stroke-width="2.4" fill="none"/><ellipse cx="' + (x + (i % 2 ? 1 : -1)) + '" cy="-58" rx="1.8" ry="4" fill="#6b4b30"/>'; }).join('')) +
+      (done ? '' : '<path d="M-122 -50 L126 -2 M126 -50 L-122 -2" stroke="#b5623f" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>') +
+      '<rect class="t-plantb t-hit" x="-130" y="-78" width="262" height="96" fill="transparent"/></g>';
+    if (done) {
+      // clean water leaves the plant on the downstream side and spreads into the river
+      var ox = cx + 128 * s;
+      o += '<g class="cleanout"><rect x="' + (ox - 4 * s) + '" y="' + (by - 14 * s) + '" width="' + 22 * s + '" height="' + 6 * s + '" rx="2" fill="#8e9794"/><ellipse class="cplume" cx="' + (ox + 60 * s) + '" cy="' + (by - 4 * s) + '" rx="' + 72 * s + '" ry="' + 10 * s + '" fill="#8fcbcd"/>' +
+        [0, 1, 2].map(function (n) { return '<circle class="drip" style="fill:#bfe6e6;animation-delay:-' + n * 0.3 + 's" cx="' + (ox + 16 * s) + '" cy="' + (by - 8 * s) + '" r="' + 2.6 * s + '"/>'; }).join('') + '</g>';
+    }
+    mid.insertAdjacentHTML('beforeend', '<g id="t-plant" class="' + (done ? 'done' : 'building') + '">' + o + '</g>');
   }
   var waterPointDrawn = false;
   function drawWaterPoint() {
@@ -500,8 +528,11 @@
     if (S.plant >= 100) { say(SAY.built); return; }
     S.plant = Math.min(100, S.plant + 12);
     S.kind = Math.min(100, S.kind + 0.5);
+    // every stage cleans the river a little: the drains that fed it now run into the plant instead
+    core.healRiver(S.plant >= 100 ? 8 : 3.5);
     drawPlant();
-    crewMember(PIPE_X() + 70 * k, H * 0.9, 'spade');
+    crewMember(W * 0.5 + (S.plant % 24 ? -40 : 40) * k, H * 0.762, 'spade');
+    core.hearts(W * 0.5, H * 0.86);
     say(S.plant >= 100 ? SAY.built : SAY.build); showMeter();
   }
   function putUpBin(b) {
@@ -513,8 +544,7 @@
     S.kind = Math.min(100, S.kind + 0.5);
     say(SAY.bin); showMeter();
   }
-  function plantStreetTree(b) {
-    if (!rest(b, 'tree')) return;
+  function plantStreetTree() {
     if (S.planted >= MORE_TREES.length) { say('The street is lined with trees now. Keep them watered and let them grow.'); return; }
     var f = MORE_TREES[S.planted];
     S.trees.push(f); S.crown.push(0); S.green.push(0.75); S.planted++;
@@ -526,6 +556,70 @@
     core.hearts(W * f, H * 0.69);
     S.kind = Math.min(100, S.kind + 1);
     say(woke ? SAY.treeWake : SAY.tree); showMeter();
+  }
+  /* ---------- greening the town, step by step ---------- */
+  var FAR_TREES = [.16, .245, .38, .49, .62, .73, .83, .93], RAIL = [.05, .17, .29, .41, .53, .65, .77, .9], BANK = [.07, .24, .4, .57, .72, .9];
+  var PHASES = [
+    { id: 'tree', label: 'Plant a street tree', done: function () { return S.planted >= MORE_TREES.length; } },
+    { id: 'far', label: 'Plant trees on the far footpath', done: function () { return S.far >= FAR_TREES.length; } },
+    { id: 'verge', label: 'Make a green path', done: function () { return S.verge >= 2; } },
+    { id: 'rail', label: 'Hang planters on the railing', done: function () { return S.rail >= RAIL.length; } },
+    { id: 'bank', label: 'Plant the river bank', done: function () { return S.bank >= BANK.length; } },
+    { id: 'roof', label: 'Green the rooftops', done: function () { return S.roof >= 1; } },
+    { id: 'help', label: 'How you can help', done: function () { return false; } }
+  ];
+  function phase() { return PHASES.filter(function (p) { return !p.done(); })[0]; }
+  function greenLabel() {
+    var b = panel.querySelector('[data-town="tree"]'), en = phase().label;
+    if (!b || b.getAttribute('data-en') === en) return;
+    b.setAttribute('data-en', en); b.textContent = T(en);
+  }
+  function pop(layer, html) { var l = $(layer); if (l) l.insertAdjacentHTML('beforeend', '<g class="pop">' + html + '</g>'); }
+  var farTree = function (f, i) { var y = H * 0.634; return at(W * f, y, k * dp(y) * 2, '<ellipse cy="1" rx="22" ry="4" fill="rgba(0,0,0,.14)"/>' + FTREE(i).replace(/data-b="[^"]*"/, 'data-b="0"')); };
+  var tuft = function (x, y, s) { return at(x, y, s, '<path d="M-6 0 q-1 -9 -4 -12 M0 0 q0 -11 1 -15 M6 0 q1 -8 5 -11" stroke="#587a48" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-9" cy="-12" r="1.8" fill="#f2c94c"/><circle cx="10" cy="-11" r="1.8" fill="#e9a3b4"/>'); };
+  function vergeHtml(j) {
+    var y = j ? H * 0.757 : H * 0.641, h = j ? H * 0.013 : H * 0.011, out = '<rect y="' + y + '" width="' + W + '" height="' + h + '" fill="#79a05f"/><rect y="' + y + '" width="' + W + '" height="2" fill="#92b878"/>';
+    for (var x = 14 * k; x < W; x += 46 * k) out += tuft(x + (j ? 18 * k : 0), y + h, k * dp(y) * 1.2);
+    return out;
+  }
+  var planterHtml = function (f) { var y = H * 0.774; return at(W * f, y, k * dp(y) * 1.6, '<rect x="-16" y="-12" width="32" height="12" rx="2" fill="#8a6b4a"/><ellipse cy="-14" rx="16" ry="8" fill="#5f7d55"/><circle cx="-8" cy="-19" r="3" fill="#e9a3b4"/><circle cx="2" cy="-21" r="3" fill="#f2c94c"/><circle cx="9" cy="-18" r="3" fill="#e9a3b4"/>'); };
+  var reedHtml = function (f, i) { var y = H * 0.806; return at(W * f, y, k * dp(y) * 1.8, [-12, -5, 2, 9, 15].map(function (x, n) { return '<path d="M' + x + ' 0 q' + (n % 2 ? 4 : -4) + ' -18 ' + (n % 2 ? 2 : -2) + ' -34" stroke="#587a48" stroke-width="2.4" fill="none"/><ellipse cx="' + (x + (n % 2 ? 2 : -2)) + '" cy="-36" rx="2.2" ry="5" fill="#6b4b30"/>'; }).join('') + '<path d="M-20 0 q6 -14 10 0 M12 0 q6 -12 10 0" stroke="#6f9158" stroke-width="2.4" fill="none"/>'); };
+  function drawGreen() {
+    for (var i = 0; i < S.far; i++) $('town-back').insertAdjacentHTML('beforeend', farTree(FAR_TREES[i], i));
+    for (var j = 0; j < S.verge; j++) $('town-back').insertAdjacentHTML('beforeend', vergeHtml(j));
+    for (i = 0; i < S.rail; i++) $('town-front').insertAdjacentHTML('beforeend', planterHtml(RAIL[i]));
+    for (i = 0; i < S.bank; i++) $('town-mid').insertAdjacentHTML('beforeend', reedHtml(BANK[i], i));
+    $('town-back').classList.toggle('roofs-green', S.roof >= 1);
+    greenLabel();
+  }
+  function greenNext(b) {
+    if (!rest(b, 'tree')) return;
+    var p = phase().id;
+    if (p === 'tree') { plantStreetTree(); }
+    else if (p === 'far') {
+      var f = FAR_TREES[S.far]; pop('town-back', farTree(f, S.far)); S.far++;
+      crewMember(Math.max(24, W * f - 16 * k), H * 0.712, 'spade'); core.hearts(W * f, H * 0.6);
+      S.kind = Math.min(100, S.kind + 1); say(SAY.far);
+    } else if (p === 'verge') {
+      pop('town-back', vergeHtml(S.verge)); crewMember(W * (S.verge ? 0.7 : 0.3), H * (S.verge ? 0.762 : 0.716), 'spade'); S.verge++;
+      S.kind = Math.min(100, S.kind + 1.5); say(SAY.verge[Math.min(1, S.verge - 1)]);
+    } else if (p === 'rail') {
+      var r = RAIL[S.rail]; pop('town-front', planterHtml(r)); S.rail++;
+      crewMember(Math.max(24, W * r - 18 * k), H * 0.762, 'bag'); core.hearts(W * r, H * 0.74);
+      S.kind = Math.min(100, S.kind + 1); say(SAY.rail);
+    } else if (p === 'bank') {
+      var q = BANK[S.bank]; pop('town-mid', reedHtml(q, S.bank)); S.bank++;
+      crewMember(Math.max(24, W * q - 18 * k), H * 0.762, 'spade'); core.hearts(W * q, H * 0.79);
+      core.healRiver(1.5); S.kind = Math.min(100, S.kind + 1); say(SAY.bank);
+    } else if (p === 'roof') {
+      S.roof = 1; $('town-back').classList.add('roofs-green'); core.hearts(W * 0.5, H * 0.4);
+      S.kind = Math.min(100, S.kind + 3); say(SAY.roof);
+    } else {
+      // everything the game can do is done: what is left needs real people
+      say(SAY.help[S.help % SAY.help.length]); S.help++; core.hearts(W * 0.5, H * 0.6);
+      S.kind = Math.min(100, S.kind + 0.3);
+    }
+    greenLabel(); showMeter();
   }
   function buildShelter(b) {
     if (!rest(b, 'shelter')) return;
@@ -663,7 +757,7 @@
     dump: function () { stand('dump', 'Stop dumping', SPOTS.dump, 'dumpStop'); },
     cruel: function () { stand('cruel', 'Stop cruelty', SPOTS.cruel, 'cruelStop'); },
     prune: function () { stand('prune', 'Stop harsh pruning', SPOTS.prune, 'pruneStop'); },
-    plant: buildPlant, bins: putUpBin, tree: plantStreetTree, vet: vetCamp, shelter: buildShelter
+    plant: buildPlant, bins: putUpBin, tree: greenNext, vet: vetCamp, shelter: buildShelter
   };
   var LABELS = { litter: ['Stop littering', 'Guides on'], dump: ['Stop dumping in the river', 'Volunteers at the pipe'], cruel: ['Stop cruelty to animals', 'Standing with strays'], prune: ['Stop harsh pruning', 'Protecting trees'] };
   panel.querySelectorAll('[data-town]').forEach(function (b) {
@@ -679,6 +773,7 @@
     var st = t.closest('.t-stray');
     if (st) { var s = strays.filter(function (a) { return a.el === st; })[0];       if (s) { core.hearts(s.x, s.y - 40 * k); say('The ' + s.type + ' loves the kindness.'); if (s.st === 'wander' || s.st === 'idle' || s.st === 'rest') { s.st = 'drink'; s.t = 4; s.el.classList.remove('napping'); } } return; }
     if (t.closest('.junk')) return ACTIONS.river(panel.querySelector('[data-town="river"]'));
+    if (t.closest('.t-plantb')) return ACTIONS.plant(panel.querySelector('[data-town="plant"]'));
     if (t.closest('.t-pipe')) return ACTIONS.dump();
     if (t.closest('.t-crew')) return ACTIONS.prune();
     if (t.closest('.t-tree')) { var tr = trees.filter(function (q) { return q.el === t.closest('.t-tree'); })[0]; if (tr) { S.crown[tr.i] = Math.min(1, S.crown[tr.i] + 0.15); if (S.green[tr.i] >= 0.12) S.green[tr.i] = Math.min(1, S.green[tr.i] + 0.06); setCrown(tr); core.hearts(tr.x, H * 0.69); say('Trees need shade, water and a gentle hand.'); } return; }
@@ -702,7 +797,7 @@
   window.keTown = { roadAnimals: function () { return strays.filter(function (s) { return s.y < H * B.tarBot && s.st !== 'shelter'; }).map(function (s) { return { x: s.x, y: s.y }; }); }, active: function () { return view === 'town'; }, click: click, view: function () { return view; }, setView: setView };
 
   core.on('built', buildTown);
-  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.green = [0.3, 0, 0.42]; S.trees = [.08, .52, .9]; S.planted = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
+  core.on('restart', function () { S.kind = 0; S.litter = []; S.crown = [1, 1, 1]; S.green = [0.3, 0, 0.42]; S.trees = [.08, .52, .9]; S.planted = 0; S.far = 0; S.verge = 0; S.rail = 0; S.bank = 0; S.roof = 0; S.help = 0; S.bins = 0; S.plant = 0; S.care = 0; window.keTownSmog = 0; lastSmog = -1; S.until = { litter: 0, dump: 0, cruel: 0, prune: 0 }; S.shelters = 0; H_.sick = 0.05; H_.lost = 0; H_.acc = 0; H_.said = -99; H_.saidLost = -99; view = 'town'; greeted = false; panel.classList.add('view-town'); svg.classList.add('view-town'); clock = 0; });
   core.on('frame', function (dt) {
     if (!$('town-front')) return;
     clock += dt;
