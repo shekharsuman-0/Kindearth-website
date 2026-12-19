@@ -8,6 +8,10 @@
 
   var UI = {
     hi: {
+      'Upgrade the treatment plant': 'शोधन संयंत्र को बेहतर करें',
+      'The plant is upgraded with a finer filter. The water leaving it is cleaner still.': 'संयंत्र में और महीन फ़िल्टर लगा। उससे निकलने वाला पानी और साफ़ है।',
+      'Solar panels go on the plant\'s roof, so it cleans the water with clean power.': 'संयंत्र की छत पर सोलर पैनल लगे, ताकि वह साफ़ बिजली से पानी साफ़ करे।',
+      'A third treatment stage and a bigger reed bed: the water leaves the plant almost as clear as the river should be.': 'तीसरा शोधन चरण और बड़ा सरकंडा-क्षेत्र: पानी लगभग उतना साफ़ निकलता है जितनी नदी को होना चाहिए।',
       'Build a recycling plant': 'रीसाइक्लिंग संयंत्र बनाएँ',
       'Float a trash barrier': 'कचरा रोकने वाला तैरता घेरा लगाएँ',
       'Someone puts rubbish in a bin': 'कोई कचरा कूड़ेदान में डाल रहा है',
@@ -177,6 +181,10 @@
       'Fresh air. Healthy forests and rivers do this for everyone, all the time.': 'ताज़ा हवा। स्वस्थ जंगल और नदियाँ यह सबके लिए, हमेशा करते हैं।'
     },
     pa: {
+      'Upgrade the treatment plant': 'ਸੋਧ ਪਲਾਂਟ ਨੂੰ ਬਿਹਤਰ ਕਰੋ',
+      'The plant is upgraded with a finer filter. The water leaving it is cleaner still.': 'ਪਲਾਂਟ ਵਿੱਚ ਹੋਰ ਬਾਰੀਕ ਫਿਲਟਰ ਲੱਗਾ। ਉਸ ਵਿੱਚੋਂ ਨਿਕਲਦਾ ਪਾਣੀ ਹੋਰ ਸਾਫ਼ ਹੈ।',
+      'Solar panels go on the plant\'s roof, so it cleans the water with clean power.': 'ਪਲਾਂਟ ਦੀ ਛੱਤ ਉੱਤੇ ਸੋਲਰ ਪੈਨਲ ਲੱਗੇ, ਤਾਂ ਜੋ ਉਹ ਸਾਫ਼ ਬਿਜਲੀ ਨਾਲ ਪਾਣੀ ਸਾਫ਼ ਕਰੇ।',
+      'A third treatment stage and a bigger reed bed: the water leaves the plant almost as clear as the river should be.': 'ਤੀਜਾ ਸੋਧ ਪੜਾਅ ਅਤੇ ਵੱਡਾ ਕਾਨਿਆਂ ਦਾ ਖੇਤਰ: ਪਾਣੀ ਲਗਭਗ ਓਨਾ ਸਾਫ਼ ਨਿਕਲਦਾ ਹੈ ਜਿੰਨਾ ਦਰਿਆ ਨੂੰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
       'Build a recycling plant': 'ਰੀਸਾਈਕਲਿੰਗ ਪਲਾਂਟ ਬਣਾਓ',
       'Float a trash barrier': 'ਕੂੜਾ ਰੋਕਣ ਵਾਲਾ ਤੈਰਦਾ ਘੇਰਾ ਲਾਓ',
       'Someone puts rubbish in a bin': 'ਕੋਈ ਕੂੜਾ ਕੂੜੇਦਾਨ ਵਿੱਚ ਪਾ ਰਿਹਾ ਹੈ',
