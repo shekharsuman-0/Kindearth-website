@@ -465,6 +465,25 @@ h1 .cell{ display:inline-block; text-align:center; }
 .card-life .wander{ position:absolute; left:-90px; overflow:visible; animation:wander 19s linear infinite; }
 @keyframes wander{ to{ left:110%; } }
 
+/* the wildlife card: real walking, hopping and slithering */
+.card-life-2{ height:104px; }
+.card-life-2 .pet{ position:absolute; overflow:visible; height:auto; }
+.card-life-2 .deer{ animation-duration:30s; animation-delay:-4s; }
+.card-life-2 .rabbit{ animation-duration:17s; animation-delay:-11s; }
+.card-life-2 .tortoise{ animation-duration:54s; animation-delay:-30s; }
+.card-life-2 .lizard{ animation-duration:15s; animation-delay:-2s; }
+.card-life-2 .snake{ animation-duration:26s; animation-delay:-18s; }
+.card-life-2 .leg{ transform-box:fill-box; transform-origin:50% 0; animation:trot .7s ease-in-out infinite alternate; }
+.card-life-2 .tortoise .leg{ animation-duration:1.8s; }
+.card-life-2 .lizard .leg{ animation-duration:.22s; }
+.card-life-2 .leg.l2{ animation-direction:alternate-reverse; }
+.card-life-2 .hopper{ transform-box:fill-box; transform-origin:50% 100%; animation:bunny .85s ease-in-out infinite; }
+@keyframes bunny{ 0%,100%{ transform:translateY(0) rotate(4deg); } 45%{ transform:translateY(-13px) rotate(-8deg); } 70%{ transform:translateY(0) rotate(2deg); } }
+@media (prefers-reduced-motion:reduce){
+  .card-life-2 *{ animation:none !important; }
+  .card-life-2 .deer{ left:8%; } .card-life-2 .rabbit{ left:30%; } .card-life-2 .tortoise{ left:46%; } .card-life-2 .lizard{ left:64%; } .card-life-2 .snake{ left:78%; }
+}
+
 /* rest everything that is off screen */
 .world:not(.awake) .scene *,.world:not(.awake) .waves *,.world:not(.awake) .card-life *{ animation-play-state:paused !important; }
 

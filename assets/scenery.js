@@ -96,12 +96,36 @@
     return city + dog + cow + cat + bowl + cycle('46%', '0s', 'bottle') + cycle('24%', '-9s', 'paper');
   }
 
+  // the wildlife card: a deer, a rabbit, a tortoise, a lizard and a snake, each walking in its own way
+  function wildScene() {
+    var legs = function (xs, y, h, w, fill) { return xs.map(function (x, i) { return '<g class="leg l' + (i % 2 ? 2 : 1) + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + w / 2 + '" fill="' + fill + '"/></g>'; }).join(''); };
+    var deer = '<svg class="pet deer wander" style="width:74px;bottom:5px" viewBox="0 0 80 64" aria-hidden="true">' + legs([20, 27, 50, 57], 38, 24, 3.6, '#9a6a3c') +
+      '<ellipse cx="14" cy="32" rx="4" ry="3" fill="#f4ead8"/><ellipse cx="36" cy="36" rx="23" ry="10.5" fill="#b98550"/><circle cx="28" cy="32" r="1.6" fill="#f4ead8"/><circle cx="38" cy="30" r="1.6" fill="#f4ead8"/><circle cx="46" cy="34" r="1.6" fill="#f4ead8"/><circle cx="33" cy="38" r="1.4" fill="#f4ead8"/>' +
+      '<path d="M50 34 L57 12 L66 15 L62 40z" fill="#b98550"/><ellipse cx="66" cy="14" rx="7.5" ry="5" transform="rotate(18 66 14)" fill="#b98550"/><circle cx="72" cy="17" r="1.8" fill="#3a2a20"/><circle cx="67" cy="12" r="1.3" fill="#3a2a20"/><path d="M60 11 l-5 -3 l2 6z" fill="#8a5a3a"/>' +
+      '<path d="M62 8 L59 0 M60 4 L55 2 M65 8 L68 0 M67 4 L72 2" fill="none" stroke="#4a3728" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    var rabbit = '<svg class="pet rabbit wander" style="width:42px;bottom:5px" viewBox="0 0 44 36" aria-hidden="true"><g class="hopper">' +
+      '<circle cx="5" cy="24" r="4" fill="#fbf6ec"/><ellipse cx="18" cy="25" rx="13" ry="9" fill="#c9b79a"/><ellipse cx="14" cy="31" rx="7" ry="3.5" fill="#b8a585"/><circle cx="33" cy="19" r="7" fill="#c9b79a"/>' +
+      '<ellipse cx="31" cy="7" rx="2.6" ry="8" transform="rotate(-8 31 7)" fill="#c9b79a"/><ellipse cx="37" cy="8" rx="2.6" ry="8" transform="rotate(10 37 8)" fill="#c9b79a"/><ellipse cx="31" cy="7" rx="1.2" ry="5.5" transform="rotate(-8 31 7)" fill="#e8b8a0"/>' +
+      '<circle cx="36" cy="18" r="1.4" fill="#3a2a20"/><circle cx="40" cy="21" r="1.5" fill="#d98b8b"/><ellipse cx="26" cy="33" rx="4" ry="2.4" fill="#b8a585"/></g></svg>';
+    var tortoise = '<svg class="pet tortoise wander" style="width:52px;bottom:4px" viewBox="0 0 56 32" aria-hidden="true">' + legs([13, 19, 36, 42], 22, 8, 5, '#8fa066') +
+      '<path d="M4 25 L1 29 L7 27z" fill="#8fa066"/><ellipse cx="51" cy="19" rx="5.5" ry="4" fill="#a9b77d"/><circle cx="53" cy="18" r="1.1" fill="#3a2a20"/><path d="M44 21 q3 -4 4 -2 l0 4z" fill="#8fa066"/>' +
+      '<path d="M7 25 Q9 3 28 3 Q47 3 49 25Z" fill="#6f8a4e"/><path d="M14 22 Q15 10 28 9 M42 22 Q41 10 28 9 M28 9 V24 M18 24 Q28 18 38 24" fill="none" stroke="#4f6b36" stroke-width="1.6"/><rect x="5" y="23" width="46" height="3.5" rx="1.7" fill="#c9b27a"/></svg>';
+    var lizard = '<svg class="pet lizard wander" style="width:58px;bottom:4px" viewBox="0 0 70 26" aria-hidden="true">' + legs([25, 30, 44, 49], 15, 9, 2.6, '#6c8257') +
+      '<path d="M19 14 Q8 14 3 22 Q2 24 5 23 Q11 18 20 18z" fill="#7e9266"/><ellipse cx="36" cy="14" rx="18" ry="5.2" fill="#7e9266"/><ellipse cx="57" cy="13" rx="8" ry="4.4" fill="#8da474"/><circle cx="59" cy="11.5" r="1.3" fill="#2d2118"/>' +
+      '<circle cx="30" cy="12" r="1.3" fill="#c9d6a0"/><circle cx="38" cy="11.5" r="1.3" fill="#c9d6a0"/><circle cx="45" cy="12.5" r="1.3" fill="#c9d6a0"/><path d="M65 14 l5 -1.5 m-5 2 l5 1.5" stroke="#c9552b" stroke-width="1" fill="none"/></svg>';
+    var d1 = 'M4 16 Q14 4 24 16 T44 16 T64 16', d2 = 'M4 16 Q14 28 24 16 T44 16 T64 16';
+    var snake = '<svg class="pet snake wander" style="width:72px;bottom:3px" viewBox="0 0 80 28" aria-hidden="true"><path d="' + d1 + '" fill="none" stroke="#8a9a4e" stroke-width="6" stroke-linecap="round">' +
+      (calm ? '' : '<animate attributeName="d" dur="1.4s" repeatCount="indefinite" values="' + d1 + ';' + d2 + ';' + d1 + '"/>') + '</path>' +
+      '<ellipse cx="68" cy="16" rx="7" ry="4.6" fill="#8a9a4e"/><circle cx="70" cy="14.5" r="1.2" fill="#2d2118"/><path d="M75 16 l5 -1.5 m-5 1.5 l5 2" stroke="#c9552b" stroke-width="1" fill="none"/></svg>';
+    return deer + rabbit + tortoise + lizard + snake;
+  }
+
   // cards get their own weather
   var cards = document.querySelectorAll('.care-card');
   [
     many(5, function (i) { return '<i class="leaf" style="left:' + (8 + i * 21) + '%;animation-delay:-' + i * 1.7 + 's"></i>'; }),
     '<svg viewBox="0 0 400 90" preserveAspectRatio="none" focusable="false">' + many(3, function (i) { return '<path class="tide t' + i + '" d="M-200 ' + (34 + i * 16) + many(8, function () { return ' q25 -16 50 0 t50 0'; }) + ' V90 H-200Z"/>'; }) + '</svg>',
-    pic('rabbit', '-22 -48 46 48', 'wander', 'width:46px;bottom:6px') + pic('deer', '-34 -92 90 92', 'wander', 'width:70px;bottom:6px;animation-delay:-9s'),
+    wildScene(),
     streetScene()
   ].forEach(function (html, i) { if (cards[i]) cards[i].appendChild(el('div', 'card-life card-life-' + i, html)); });
 
