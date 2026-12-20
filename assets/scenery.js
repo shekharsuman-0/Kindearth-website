@@ -166,7 +166,7 @@
     if (!host || !world) return;
     var cat = host.querySelector('.cat'), dog = host.querySelector('.dog'), cow = host.querySelector('.cow'), bench = host.querySelector('.bench');
     var LOOKS = [['#3d7ea6', '#3a2a20', '#e8b98f'], ['#c9552b', '#7a5230', '#c98f66'], ['#7a5af0', '#2d2118', '#e8b98f'], ['#2f8f6b', '#3a2a20', '#a8714a']];
-    var busy = false, look = LOOKS[0];
+    var busy = false, look = LOOKS[0], lastPat = {};
     var pick = function () { look = LOOKS[Math.floor(Math.random() * LOOKS.length)]; return look; };
     function walker(flip) {
       var c = look;
@@ -239,8 +239,10 @@
     function visit() {
       var next = 11000 + Math.random() * 11000;
       if (!busy && world.classList.contains('awake')) {
-        var order = [function () { return patCat(); }, function () { return patMoving(dog, 30); }, function () { return patMoving(cow, 40); }].sort(function () { return Math.random() - 0.5; });
-        for (var i = 0; i < order.length; i++) if (order[i]()) break;
+        // whoever was patted longest ago goes first, so the cat, the dog and the cow all get their turn
+        var tries = [{ n: 'cat', go: function () { return patCat(); } }, { n: 'dog', go: function () { return patMoving(dog, 30); } }, { n: 'cow', go: function () { return patMoving(cow, 40); } }]
+          .sort(function (a, b) { return (lastPat[a.n] || 0) - (lastPat[b.n] || 0) || Math.random() - 0.5; });
+        for (var i = 0; i < tries.length; i++) if (tries[i].go()) { lastPat[tries[i].n] = Date.now(); break; }
       }
       setTimeout(visit, next);
     }
