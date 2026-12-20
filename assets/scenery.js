@@ -80,7 +80,7 @@
       '<rect class="pave" x="0" y="92" width="400" height="8"/></svg>';
     var dog = '<svg class="pet dog wander" style="width:58px;bottom:4px" viewBox="0 0 64 42" aria-hidden="true"><path class="wag" d="M14 17 q-9 -4 -7 -13" fill="none" stroke="#9a6a3c" stroke-width="3.4" stroke-linecap="round"/><g class="leg l1"><rect x="19" y="26" width="4" height="13" rx="2"/></g><g class="leg l2"><rect x="25" y="26" width="4" height="13" rx="2"/></g><g class="leg l1"><rect x="37" y="26" width="4" height="13" rx="2"/></g><g class="leg l2"><rect x="43" y="26" width="4" height="13" rx="2"/></g><ellipse cx="30" cy="23" rx="17" ry="8.5" fill="#b98550"/><circle cx="49" cy="15" r="8" fill="#b98550"/><ellipse cx="56" cy="18" rx="5" ry="3.6" fill="#e0c19a"/><circle cx="59" cy="17" r="1.6" fill="#3a2a20"/><path d="M44 8 q-5 6 -1 12 q5 -3 4 -10z" fill="#7a5230"/><circle cx="51" cy="13" r="1.4" fill="#3a2a20"/></svg>';
     var cow = '<svg class="pet cow wander" style="width:96px;bottom:4px" viewBox="0 0 100 62" aria-hidden="true"><path class="tail" d="M10 22 q-7 6 -5 22" fill="none" stroke="#6b5646" stroke-width="2.4" stroke-linecap="round"/><g class="leg l1"><rect x="20" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l2"><rect x="30" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l2"><rect x="58" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><g class="leg l1"><rect x="68" y="38" width="6" height="20" rx="2.5" fill="#6b5646"/></g><rect x="12" y="18" width="66" height="26" rx="13" fill="#f4ede0"/><ellipse cx="32" cy="27" rx="9" ry="6" fill="#8a5a3a"/><ellipse cx="58" cy="35" rx="8" ry="5" fill="#8a5a3a"/><path d="M72 18 l12 -2 l7 18 q-3 8 -11 7 q-8 -2 -8 -23z" fill="#f4ede0"/><ellipse cx="86" cy="38" rx="8" ry="6" fill="#e8b8a0"/><path d="M76 15 q-3 -8 -8 -8 M84 14 q3 -8 8 -8" fill="none" stroke="#d6cdb8" stroke-width="2.6" stroke-linecap="round"/><circle cx="82" cy="27" r="1.6" fill="#3a2a20"/></svg>';
-    var cat = '<svg class="pet cat" style="width:30px;left:calc(72% + 21px);bottom:24px" viewBox="0 0 34 40" aria-hidden="true"><path class="swish" d="M24 34 q10 -2 8 -14" fill="none" stroke="#d98b3a" stroke-width="4" stroke-linecap="round"/><ellipse cx="15" cy="29" rx="9" ry="10" fill="#d98b3a"/><circle cx="15" cy="13" r="8" fill="#d98b3a"/><path d="M8 8 l1 -8 l6 5z M22 8 l-1 -8 l-6 5z" fill="#d98b3a"/><ellipse class="blink" cx="11.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/><ellipse class="blink" cx="18.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/></svg>';
+    var cat = '<svg class="pet cat" style="width:30px;left:calc(72% + 40px);bottom:24px" viewBox="0 0 34 40" aria-hidden="true"><path class="swish" d="M24 34 q10 -2 8 -14" fill="none" stroke="#d98b3a" stroke-width="4" stroke-linecap="round"/><ellipse cx="15" cy="29" rx="9" ry="10" fill="#d98b3a"/><circle cx="15" cy="13" r="8" fill="#d98b3a"/><path d="M8 8 l1 -8 l6 5z M22 8 l-1 -8 l-6 5z" fill="#d98b3a"/><ellipse class="blink" cx="11.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/><ellipse class="blink" cx="18.5" cy="13" rx="1.6" ry="2" fill="#2d2118"/></svg>';
     // a park bench with its feet on the pavement; the cat sits on the seat
     var bench = '<svg class="bench" viewBox="0 0 70 40" style="width:70px;left:72%;bottom:6px" aria-hidden="true"><rect x="9" y="4" width="4" height="20" fill="#5b4331"/><rect x="57" y="4" width="4" height="20" fill="#5b4331"/><rect x="6" y="7" width="58" height="4" rx="1.5" fill="#8a6a4a"/><rect x="6" y="13" width="58" height="4" rx="1.5" fill="#8a6a4a"/><rect x="3" y="21" width="64" height="5" rx="1.5" fill="#9a7752"/><rect x="3" y="25" width="64" height="1.5" fill="#6f5339"/><rect x="9" y="26" width="4" height="14" fill="#5b4331"/><rect x="57" y="26" width="4" height="14" fill="#5b4331"/></svg>';
     var bowl = '<svg class="bowl" viewBox="0 0 40 24" style="width:38px;left:9%;bottom:6px" aria-hidden="true"><ellipse cx="20" cy="9" rx="16" ry="4" fill="#b9c6c9"/><path d="M4 9 q2 12 16 12 q14 0 16 -12z" fill="#8aa0a6"/><ellipse class="bowl-water" cx="20" cy="9" rx="13" ry="2.8" fill="#6fb7c4"/></svg>';
@@ -159,6 +159,93 @@
   });
 
   if (calm) return;
+
+  // now and then a passer-by stops a moving dog or cow, or sits beside the cat, and pats the animal on the forehead
+  (function () {
+    var host = document.querySelector('.card-life-3'), world = host && host.closest('.world');
+    if (!host || !world) return;
+    var cat = host.querySelector('.cat'), dog = host.querySelector('.dog'), cow = host.querySelector('.cow'), bench = host.querySelector('.bench');
+    var LOOKS = [['#3d7ea6', '#3a2a20', '#e8b98f'], ['#c9552b', '#7a5230', '#c98f66'], ['#7a5af0', '#2d2118', '#e8b98f'], ['#2f8f6b', '#3a2a20', '#a8714a']];
+    var busy = false, look = LOOKS[0];
+    var pick = function () { look = LOOKS[Math.floor(Math.random() * LOOKS.length)]; return look; };
+    function walker(flip) {
+      var c = look;
+      return '<svg class="person" viewBox="0 0 26 46" style="width:34px;height:auto;display:block" aria-hidden="true"><g class="body"' + (flip ? ' transform="translate(26 0) scale(-1 1)"' : '') + '>' +
+        '<g class="leg l1"><rect x="8" y="28" width="4" height="15" rx="2"/></g><g class="leg l2"><rect x="14" y="28" width="4" height="15" rx="2"/></g>' +
+        '<rect x="6" y="13" width="14" height="19" rx="6" fill="' + c[0] + '"/><circle cx="13" cy="8" r="6" fill="' + c[2] + '"/><path d="M7 7 q1 -7 7 -7 q5 0 5 6 q-4 -3 -12 1z" fill="' + c[1] + '"/>' +
+        '<rect class="armp" x="16" y="15" width="3.4" height="13" rx="1.7" fill="' + c[2] + '"/></g></svg>';
+    }
+    function sitter() {
+      var c = look;
+      return '<svg class="sitter" viewBox="0 0 30 56" style="width:30px;height:auto;left:calc(72% + 12px)" aria-hidden="true">' +
+        '<rect x="25" y="36" width="4.5" height="17" rx="2" fill="#4a3728"/><rect x="25" y="52" width="8" height="4" rx="2" fill="#3a2a20"/><rect x="8" y="32" width="21" height="5.5" rx="2.7" fill="#4a3728"/>' +
+        '<rect x="6" y="14" width="14" height="22" rx="6" fill="' + c[0] + '"/><circle cx="13" cy="8" r="6" fill="' + c[2] + '"/><path d="M7 7 q1 -7 7 -7 q5 0 5 6 q-4 -3 -12 1z" fill="' + c[1] + '"/>' +
+        '<rect class="armp" x="16" y="17" width="3.4" height="18" rx="1.7" fill="' + c[2] + '"/></svg>';
+    }
+    function heart(x, bottom) {
+      var h = document.createElement('span'); h.className = 'pet-heart'; h.textContent = '\u2665'; h.setAttribute('aria-hidden', 'true');
+      h.style.left = x + 'px'; h.style.bottom = bottom + 'px'; host.appendChild(h); setTimeout(function () { h.remove(); }, 1600);
+    }
+    function hearts(x, bottom, n) { for (var i = 0; i < n; i++) setTimeout(function () { heart(x + (Math.random() * 10 - 5), bottom); }, i * 950); }
+    function walk(el, from, to, done) {
+      var secs = Math.max(0.5, Math.abs(to - from) / 42);
+      el.style.transition = 'none'; el.style.left = from + 'px';
+      void el.offsetWidth;
+      el.style.transition = 'left ' + secs.toFixed(2) + 's linear'; el.style.left = to + 'px';
+      setTimeout(done, secs * 1000 + 80);
+    }
+    function mk(flip, left) {
+      var el = document.createElement('span'); el.className = 'petter walking'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = walker(flip); el.style.left = left + 'px'; host.appendChild(el); return el;
+    }
+    // a dog or a cow that is walking: it stops, the stranger comes up to its head, pats it, and both go on their way
+    function patMoving(pet, bottom) {
+      var hr = host.getBoundingClientRect(), pr = pet.getBoundingClientRect(), front = pr.right - hr.left;
+      if (pr.left - hr.left < 6 || front > hr.width - 90) return false;
+      busy = true; pick(); pet.classList.add('halt');
+      var el = mk(true, hr.width + 8);
+      walk(el, hr.width + 8, front - 4, function () {
+        el.classList.remove('walking'); el.classList.add('petting'); hearts(front - 8, bottom, 4);
+        setTimeout(function () {
+          el.innerHTML = walker(false); el.classList.remove('petting'); el.classList.add('walking'); pet.classList.remove('halt');
+          walk(el, front - 4, hr.width + 8, function () { el.remove(); busy = false; });
+        }, 4200);
+      });
+      return true;
+    }
+    // the cat on the bench: someone walks over, sits down beside her and pats her
+    function patCat() {
+      if (!bench || !cat) return false;
+      var hr = host.getBoundingClientRect(), bl = bench.getBoundingClientRect().left - hr.left;
+      busy = true; pick();
+      var el = mk(false, -40), seat = host.querySelector('.sitter');
+      if (seat) seat.remove();
+      host.insertBefore(el, null);
+      walk(el, -40, bl - 14, function () {
+        el.remove(); host.insertAdjacentHTML('beforeend', sitter()); seat = host.querySelector('.sitter');
+        void seat.offsetWidth; seat.classList.add('on');
+        var cr = cat.getBoundingClientRect(); hearts(cr.left - hr.left + cr.width * 0.45, 52, 4);
+        setTimeout(function () {
+          seat.classList.remove('on');
+          setTimeout(function () {
+            seat.remove();
+            var out = mk(true, bl - 14);
+            walk(out, bl - 14, -40, function () { out.remove(); busy = false; });
+          }, 500);
+        }, 4600);
+      });
+      return true;
+    }
+    function visit() {
+      var next = 11000 + Math.random() * 11000;
+      if (!busy && world.classList.contains('awake')) {
+        var order = [function () { return patCat(); }, function () { return patMoving(dog, 30); }, function () { return patMoving(cow, 40); }].sort(function () { return Math.random() - 0.5; });
+        for (var i = 0; i < order.length; i++) if (order[i]()) break;
+      }
+      setTimeout(visit, next);
+    }
+    setTimeout(visit, 5000);
+  })();
 
   // only animate what is on screen
   if ('IntersectionObserver' in window) {

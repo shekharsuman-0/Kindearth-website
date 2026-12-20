@@ -476,7 +476,7 @@ h1 .cell{ display:inline-block; text-align:center; }
 @media (prefers-reduced-motion:reduce){ .card-life-0 *{ animation:none !important; } .card-life-0 .gust{ display:none; } }
 
 /* the wildlife card: real walking, hopping and slithering */
-.card-life-2{ height:104px; }
+.card-life-2{ height:104px; overflow:hidden; contain:paint; }
 .card-life-2 .pet{ position:absolute; overflow:visible; height:auto; }
 .card-life-2 .deer{ animation-duration:30s; animation-delay:-4s; }
 .card-life-2 .rabbit{ animation-duration:17s; animation-delay:-11s; }
@@ -695,6 +695,16 @@ html.game-lite .game *{ animation:none !important; }
 .card-life-3 .blink{ transform-box:fill-box; transform-origin:50% 50%; animation:blink 5s infinite; }
 @keyframes blink{ 0%,92%,100%{ transform:scaleY(1); } 96%{ transform:scaleY(.1); } }
 .card-life-3 svg.bench{ position:absolute; height:auto; }
+.card-life-3 .halt,.card-life-3 .halt .leg{ animation-play-state:paused !important; }
+.card-life-3 .petter{ position:absolute; bottom:6px; width:34px; z-index:3; pointer-events:none; }
+.card-life-3 .petter:not(.walking) .leg{ animation:none; }
+.card-life-3 .armp{ transform-box:fill-box; transform-origin:50% 0; }
+.card-life-3 .petting .armp{ animation:pat .4s ease-in-out infinite alternate; }
+@keyframes pat{ from{ rotate:-36deg; } to{ rotate:-62deg; } }
+.card-life-3 svg.sitter{ position:absolute; bottom:6px; opacity:0; transition:opacity .5s; pointer-events:none; }
+.card-life-3 svg.sitter.on{ opacity:1; }
+.card-life-3 .sitter.on .armp{ animation:pat2 .45s ease-in-out infinite alternate; }
+@keyframes pat2{ from{ rotate:-102deg; } to{ rotate:-124deg; } }
 .card-life-3 .pet{ transition:scale .2s ease-out; transform-box:fill-box; transform-origin:50% 100%; }
 .card-life-3 .happy{ scale:1.3; }
 .bowl-water{ transform-box:fill-box; transform-origin:50% 100%; transform:scaleY(.2); }
