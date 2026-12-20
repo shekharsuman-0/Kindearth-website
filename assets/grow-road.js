@@ -8,6 +8,8 @@
   if (!core) return;
   var svg = core.svg, rand = core.rand, T = core.T, B = core.BAND, dp = core.depth;
   var $ = function (id) { return svg.querySelector('#' + id); };
+  // depth sorting re-inserts nodes, and a re-inserted node replays its CSS animation: drop the slide-in once it has played, so standing volunteers never slide in again
+  svg.addEventListener('animationend', function (e) { if (e.animationName === 'stride' && e.target.classList) e.target.classList.remove('arrive'); });
   var W = 800, H = 560, k = 1, clock = 0, heldUntil = 0, sortIn = 0, nextWord = 0, yardTick = 0;
   var veh = [], yard = {}, cartTimer = 8, carTimer = [3, 6], honkAt = 0, waitSaid = 0, gapAt = { log: -99, sand: -99 };
 
