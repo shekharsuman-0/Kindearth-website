@@ -454,7 +454,8 @@ h1 .cell{ display:inline-block; text-align:center; }
 .home .care-card:nth-child(2){ transition-delay:.18s; }
 .home .care-card:nth-child(3){ transition-delay:.36s; }
 .js .home .care-card[data-reveal]:not(.in){ transform:translateY(70px); }
-.card-life{ position:absolute; left:0; right:0; bottom:0; height:100px; pointer-events:none; }
+.card-life{ position:absolute; left:0; right:0; bottom:0; height:100px; pointer-events:none; clip-path:inset(-300px 0 0 0); }
+.home .care-card{ isolation:isolate; clip-path:inset(0 round 1.75rem); }
 .card-life-0 .leaf{ position:absolute; top:-10px; width:13px; height:13px; border-radius:100% 0; background:var(--sage); animation:leaf-fall 8.5s linear infinite; }
 @keyframes leaf-fall{ from{ translate:0 0; rotate:0deg; opacity:0; } 15%{ opacity:.9; } to{ translate:26px 105px; rotate:320deg; opacity:0; } }
 .card-life svg:not(.bit){ width:100%; height:100%; }
