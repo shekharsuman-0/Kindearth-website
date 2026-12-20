@@ -96,6 +96,22 @@
     return city + dog + cow + cat + bowl + cycle('46%', '0s', 'bottle') + cycle('24%', '-9s', 'paper');
   }
 
+  // the trees card: a lush forest, two rows deep, swaying in a steady wind that carries leaves across
+  function forestScene() {
+    var T = function (name, left, w, bottom, op, delay, dur) {
+      return pic(name, '-28 -82 56 82', 'wind', 'left:' + left + '%;bottom:' + bottom + 'px;width:' + w + 'px;opacity:' + op + ';animation-delay:-' + delay + 's;animation-duration:' + dur + 's');
+    };
+    var back = [[-3, 'pine', 54, 0], [9, 'round', 58, 1.2], [21, 'pine', 50, 2.1], [33, 'round', 60, .4], [46, 'pine', 56, 3], [58, 'round', 54, 1.7], [70, 'pine', 52, 2.6], [82, 'round', 60, .9], [93, 'pine', 54, 3.3]]
+      .map(function (t, i) { return T(t[1], t[0], t[2], 20, 0.55, t[3], 4 + (i % 3) * 0.7); }).join('');
+    var front = [[2, 'round', 92, 0], [22, 'pine', 80, 1.4], [40, 'round', 70, 2.4], [62, 'pine', 88, .8], [80, 'round', 96, 2.9]]
+      .map(function (t, i) { return T(t[1], t[0], t[2], -4, 1, t[3], 3.4 + (i % 2) * 0.8); }).join('');
+    var bushes = many(9, function (i) { return pic('tuft', '-12 -19 26 20', 'wind', 'left:' + (i * 11.5) + '%;bottom:-2px;width:' + rand(30, 46) + 'px;animation-delay:-' + rand(0, 4) + 's;animation-duration:' + rand(2.4, 3.6) + 's'); });
+    var leaves = many(12, function (i) {
+      return '<i class="gust" style="top:' + rand(8, 62) + '%;width:' + (8 + i % 3 * 3) + 'px;height:' + (8 + i % 3 * 3) + 'px;background:' + ['#7E9266', '#9bb27a', '#b7c58f', '#6d8456'][i % 4] + ';animation-delay:-' + rand(0, 9) + 's;animation-duration:' + rand(6, 10) + 's"></i>';
+    });
+    return back + front + bushes + leaves;
+  }
+
   // the wildlife card: a deer, a rabbit, a tortoise, a lizard and a snake, each walking in its own way
   function wildScene() {
     var legs = function (xs, y, h, w, fill) { return xs.map(function (x, i) { return '<g class="leg l' + (i % 2 ? 2 : 1) + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + w / 2 + '" fill="' + fill + '"/></g>'; }).join(''); };
@@ -123,7 +139,7 @@
   // cards get their own weather
   var cards = document.querySelectorAll('.care-card');
   [
-    many(5, function (i) { return '<i class="leaf" style="left:' + (8 + i * 21) + '%;animation-delay:-' + i * 1.7 + 's"></i>'; }),
+    forestScene(),
     '<svg viewBox="0 0 400 90" preserveAspectRatio="none" focusable="false">' + many(3, function (i) { return '<path class="tide t' + i + '" d="M-200 ' + (34 + i * 16) + many(8, function () { return ' q25 -16 50 0 t50 0'; }) + ' V90 H-200Z"/>'; }) + '</svg>',
     wildScene(),
     streetScene()

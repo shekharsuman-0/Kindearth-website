@@ -465,6 +465,15 @@ h1 .cell{ display:inline-block; text-align:center; }
 .card-life .wander{ position:absolute; left:-90px; overflow:visible; animation:wander 19s linear infinite; }
 @keyframes wander{ to{ left:110%; } }
 
+/* the trees card: a forest in a steady wind */
+.card-life-0{ height:130px; }
+.card-life-0 .bit{ position:absolute; overflow:visible; transform-origin:50% 100%; transform-box:fill-box; animation:wind 3.8s ease-in-out infinite alternate; }
+@keyframes wind{ from{ rotate:-1.2deg; } to{ rotate:3.6deg; } }
+.card-life-0 .gust{ position:absolute; left:-4%; border-radius:100% 0; animation:gust 8s linear infinite; opacity:0; }
+@keyframes gust{ 0%{ translate:0 0; rotate:0deg; opacity:0; } 8%{ opacity:.85; } 35%{ translate:120px -14px; rotate:160deg; } 65%{ translate:250px 16px; rotate:330deg; } 100%{ translate:400px -4px; rotate:520deg; opacity:0; } }
+:root[data-theme="night"] .card-life-0 .bit{ filter:brightness(.7); }
+@media (prefers-reduced-motion:reduce){ .card-life-0 *{ animation:none !important; } .card-life-0 .gust{ display:none; } }
+
 /* the wildlife card: real walking, hopping and slithering */
 .card-life-2{ height:104px; }
 .card-life-2 .pet{ position:absolute; overflow:visible; height:auto; }
