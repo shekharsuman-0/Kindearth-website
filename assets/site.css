@@ -477,14 +477,15 @@ h1 .cell{ display:inline-block; text-align:center; }
 
 /* the wildlife card: real walking, hopping and slithering */
 .card-life-2{ height:104px; overflow:hidden; contain:paint; }
-.card-life-2 .pet{ position:absolute; overflow:visible; height:auto; }
+.card-life-2 .pet{ position:absolute; overflow:visible; }
+.card-life-2 svg.pet{ height:auto; }
 /* each animal strolls from edge to edge of its own width, so it can never poke out of the card; it fades in and out at the ends */
 .card-life-2 .pet{ animation-name:stroll; left:0; }
 @keyframes stroll{ 0%{ left:0; translate:0 0; opacity:0; } 7%{ opacity:1; } 93%{ opacity:1; } 100%{ left:100%; translate:-100% 0; opacity:0; } }
 /* three depth rows so they do not walk through each other */
-.card-life-2 .deer{ bottom:30px !important; }
-.card-life-2 .rabbit,.card-life-2 .lizard{ bottom:17px !important; }
-.card-life-2 .tortoise,.card-life-2 .snake{ bottom:4px !important; }
+.card-life-2 .deer{ bottom:24px !important; }
+.card-life-2 .rabbit,.card-life-2 .lizard{ bottom:13px !important; }
+.card-life-2 .tortoise,.card-life-2 .snake{ bottom:3px !important; }
 .card-life-2 .deer{ animation-duration:30s; animation-delay:-4s; }
 .card-life-2 .rabbit{ animation-duration:17s; animation-delay:-11s; }
 .card-life-2 .tortoise{ animation-duration:54s; animation-delay:-30s; }
