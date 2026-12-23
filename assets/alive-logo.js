@@ -33,7 +33,8 @@
     var kind = new Uint8Array(n), i, k;
     for (i = 0, k = 0; i < n; i++, k += 4) {
       if (p[k + 3] < 8) continue;
-      kind[i] = p[k + 1] > p[k] + 4 ? (p[k + 2] > p[k] + 25 ? 2 : 1) : 3;
+      // water is blue-green (blue at least as strong as green); sage leaves are yellow-green. Pale teal edge pixels used to be mistaken for leaf and got left behind as streaks when the water moved
+      kind[i] = p[k + 1] > p[k] + 4 ? (p[k + 2] >= p[k + 1] - 6 && p[k + 2] > p[k] + 8 ? 2 : 1) : 3;
     }
 
     // Soft outline pixels belong to the leaf or water they edge, or they would be left behind
