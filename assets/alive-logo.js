@@ -114,7 +114,7 @@
     var tree = treeMask(kind);
     var letters = only(3, function (j) { return !tree[j]; }).img;
     var wood = only(3, function (j) { return !!tree[j]; }).img;
-    return { leaves: leaves, water: only(2), letters: letters, wood: wood, flowers: seats(tree), sway: rig(tree) };
+    return { leaves: leaves, water: only(2), letters: letters, wood: wood, flowers: seats(tree), sway: rig(tree, leaves) };
   }
 
   // The tree is the K: every brown shape that reaches the left edge. The other letters do not.
@@ -165,12 +165,15 @@
   }
 
   // How far each point of the tree can move: nothing at the trunk, most at the far twigs
-  function rig(tree) {
+  function rig(tree, leaves) {
     var row = Math.round(H * 0.68), sum = 0, count = 0, i, x, y, maxX = 0;
     for (x = 0; x < W * 0.3; x++) if (tree[row * W + x]) { sum += x; count++; }
     var px = count ? sum / count : W * 0.12, py = row;
     for (i = 0; i < W * H; i++) if (tree[i] && i % W > maxX) maxX = i % W;
-    var rw = Math.min(W + PAD * 2, maxX + PAD * 3), rh = H + PAD * 2;
+    // the picture must reach past the farthest leaf too, or a leaf at the twig tip is cut off with a hard edge
+    var edge = maxX;
+    leaves.forEach(function (l) { edge = Math.max(edge, l.x + l.img.width); });
+    var rw = Math.min(W + PAD * 2, edge + PAD * 3), rh = H + PAD * 2;
     var reach = Math.hypot(maxX - px, py);
     var weight = new Float32Array(rw * rh);
     for (y = 0; y < rh; y++) {
